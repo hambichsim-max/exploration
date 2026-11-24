@@ -1,0 +1,58 @@
+# 씬 세팅
+
+## 0. 태그·레이어
+
+- 태그 `Player` (플레이어 루트)
+- 레이어 `Obstacle` (벽·기둥: 화염 공격과 몬스터 시야를 막음), `Enemy`, `Interactable`
+
+## 1. 에셋 만들기
+
+- `Create > BelowTheFlame > Fire Config` → `FireConfig`
+- `Create > BelowTheFlame > Enemy Config` 2개
+  - `ShadowGuardian`: 속도 2, baseDetect 5, lightReaction = RepelledByHighFlame, attackRange 1.5
+  - `FlameStalker`: 속도 2.7, baseDetect 3, lightReaction = AttractedByLight, lightDetect 2/5/8, attackRange 1.2
+
+## 2. GameManager
+
+빈 오브젝트 `GameManager` + `GameManager`, `DebugHUD`. Inspector에 Player / PlayerHealth / Fire 연결.
+
+## 3. 플레이어
+
+`Player` (태그 Player) 한 오브젝트에:
+- CharacterController
+- PlayerInputReader, PlayerController, PlayerInteraction, PlayerHealth
+- FireController (FireConfig, 자식 횃불의 Point Light·불꽃 파티클 연결)
+- FireAttack (origin = 횃불 끝, obstacleMask = Obstacle)
+
+참조는 같은 오브젝트의 컴포넌트끼리 Inspector에서 연결한다.
+
+## 4. 카메라
+
+Main Camera + Cinemachine Brain, Cinemachine Camera(ThirdPersonFollow: 거리 3.5, 오른쪽 어깨 오프셋,
+수직 -30~+55°, FOV 65, Deoccluder로 벽 충돌). PlayerController·PlayerInteraction의 카메라 칸은 비워두면 Main Camera를 쓴다.
+
+## 5. 몬스터
+
+캡슐/로우폴리 모델 + NavMeshAgent + EnemyController(Config, 순찰 지점들, eye, obstacleMask).
+바닥에 NavMeshSurface를 두고 Bake. 문에는 NavMeshObstacle(Carve).
+
+## 6. 퍼즐
+
+- 퍼즐마다 빈 오브젝트 + `PuzzleController` (puzzleId는 고유하게, parts에 파트 컴포넌트들)
+- 압력판: Trigger 콜라이더 + `PressurePlate` (puzzle, 원위치시킬 blocksToReset)
+- 돌 블록: Rigidbody + BoxCollider + `PushableBlock`
+- 석판: 콜라이더(Trigger 아님) + `RotatingStone` (startState ≠ targetState)
+- 화로: 콜라이더 + `Brazier`, PuzzleController.brazierOrder에 정답 순서대로
+- `onSolved`에 `Door.Open` 연결. 최종 제단은 `GameManager.ClearGame`도 연결
+
+## 7. 월드
+
+- 재점화 지점: Trigger + `Checkpoint` (spawnPoint, zoneName). 구역 입구마다 + 화로 퍼즐 근처
+- 보급품: Trigger + `FuelPickup`
+- 가시: 발판 Trigger + `TrapController(Spike)`, 가시 메쉬에 Trigger + `TrapHitbox`
+- 진자: `TrapController(Pendulum, pivot)`, 추에 Trigger + `TrapHitbox(knockback 2)`
+
+## 8. UI
+
+Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들(연료, 불 상태, 구역, 퍼즐 진행, 상호작용 안내),
+일시정지·게임오버·클리어 패널. 버튼 OnClick → `HUDView.OnClickResume / OnClickRestart / OnClickQuit`.

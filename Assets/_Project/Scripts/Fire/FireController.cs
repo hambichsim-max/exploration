@@ -1,0 +1,146 @@
+using BelowTheFlame.Core;
+using UnityEngine;
+
+namespace BelowTheFlame.Fire
+{
+    /// <summary>
+    /// SYS-02 불 자원. Fuel / FlameMode / ReserveFuel 세 변수를 관리한다.
+    /// Fuel_next = max(0, Fuel - r*dt - C)
+    /// 틱: Fire 그룹. 조명 보간은 LateUpdate(표현).
+    /// </summary>
+    public class FireController : MonoBehaviour, ITickable
+    {
+        [SerializeField] private FireConfig config;
+        [SerializeField] private Light torchLight;
+        [SerializeField] private ParticleSystem flameParticles;
+
+        public FireConfig Config => config;
+        public float Fuel { get; private set; }
+        public FlameMode Mode { get; private set; } = FlameMode.Mid;
+        public int Reserve { get; private set; }
+        public bool IsLit { get; private set; } = true;
+
+        /// <summary>현재 시야 반경. 꺼져 있으면 0.</summary>
+        public float LightRadius => IsLit ? config.RadiusOf(Mode) : 0f;
+
+        private int lastReportedFuel = -1;
+        private bool lowRaised;
+
+        private void Awake()
+        {
+            Fuel = config.startFuel;
+        }
+
+        private void OnEnable() => GameManager.Register(TickGroup.Fire, this);
+        private void OnDisable() => GameManager.Unregister(TickGroup.Fire, this);
+
+        private void Start()
+        {
+            ReportAll();
+            if (torchLight != null) torchLight.range = LightRadius;
+        }
+
+        public void Tick(TickGroup group, float dt)
+        {
+            if (!IsLit) return;
+            SetFuel(Fuel - config.RateOf(Mode) * dt);
+        }
+
+        // ---------- 플레이어 조작 ----------
+
+        /// <summary>F: 약 → 중 → 강 순환.</summary>
+        public void CycleMode()
+        {
+            Mode = (FlameMode)(((int)Mode + 1) % 3);
+            GameEvents.RaiseFlameModeChanged(Mode);
+        }
+
+        /// <summary>즉시 소모(공격·점화). 불이 꺼졌거나 연료가 모자라면 false.</summary>
+        public bool TrySpend(float cost)
+        {
+            if (!IsLit || Fuel < cost) return false;
+            SetFuel(Fuel - cost);
+            return true;
+        }
+
+        /// <summary>R: 보유 연료 1개 사용(+35). 꺼져 있었다면 다시 켠다.</summary>
+        public bool UseReserve()
+        {
+            if (Reserve <= 0 || Fuel >= config.maxFuel) return false;
+            Reserve--;
+            GameEvents.RaiseReserveChanged(Reserve);
+            SetFuel(Fuel + config.reserveAmount);
+            Relight();
+            return true;
+        }
+
+        /// <summary>FuelPickup에서 호출. 최대 보유 수를 넘으면 false(줍지 않음).</summary>
+        public bool AddReserve()
+        {
+            if (Reserve >= config.maxReserve) return false;
+            Reserve++;
+            GameEvents.RaiseReserveChanged(Reserve);
+            return true;
+        }
+
+        /// <summary>재점화 지점·체크포인트 복원: 연료를 최소 값까지 채우고 다시 켠다.</summary>
+        public void EnsureMinimumFuel(float min)
+        {
+            if (Fuel < min) SetFuel(min);
+            Relight();
+        }
+
+        // ---------- 내부 ----------
+
+        private void SetFuel(float value)
+        {
+            Fuel = Mathf.Clamp(value, 0f, config.maxFuel);
+
+            int rounded = Mathf.CeilToInt(Fuel);
+            if (rounded != lastReportedFuel)
+            {
+                lastReportedFuel = rounded;
+                GameEvents.RaiseFuelChanged(rounded);
+            }
+
+            if (Fuel <= config.lowFuelThreshold && !lowRaised) { lowRaised = true; GameEvents.RaiseFuelLow(); }
+            else if (Fuel > config.lowFuelThreshold) lowRaised = false;
+
+            if (Fuel <= 0f && IsLit) Extinguish();
+        }
+
+        private void Extinguish()
+        {
+            IsLit = false;
+            if (flameParticles != null) flameParticles.Stop();
+            GameEvents.RaiseExtinguished();
+        }
+
+        private void Relight()
+        {
+            if (IsLit || Fuel <= 0f) return;
+            IsLit = true;
+            if (flameParticles != null) flameParticles.Play();
+            GameEvents.RaiseRelit();
+        }
+
+        private void ReportAll()
+        {
+            lastReportedFuel = -1;
+            SetFuel(Fuel);
+            GameEvents.RaiseFlameModeChanged(Mode);
+            GameEvents.RaiseReserveChanged(Reserve);
+        }
+
+        // 표현: 일시정지 중에도 보간이 멈추도록 Playing일 때만
+        private void LateUpdate()
+        {
+            if (torchLight == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
+            float targetRange = LightRadius;
+            float targetIntensity = IsLit ? config.IntensityOf(Mode) : 0f;
+            float k = config.lightLerpTime <= 0f ? 1f : Time.deltaTime / config.lightLerpTime;
+            torchLight.range = Mathf.Lerp(torchLight.range, targetRange, Mathf.Clamp01(k * 3f));
+            torchLight.intensity = Mathf.Lerp(torchLight.intensity, targetIntensity, Mathf.Clamp01(k * 3f));
+        }
+    }
+}
