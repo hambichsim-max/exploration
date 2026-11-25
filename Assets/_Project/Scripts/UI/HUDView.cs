@@ -147,7 +147,17 @@ namespace BelowTheFlame.UI
         // 버튼 연결용
         public void OnClickResume() => GameManager.Instance.SetState(GameState.Playing);
         public void OnClickRestart() => GameManager.Instance.RestartFromCheckpoint();
-        public void OnClickQuit() => Application.Quit();
+        /// <summary>클리어 화면: 처음부터 다시 (씬 다시 불러오기).</summary>
+        public void OnClickRestartGame() =>
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        public void OnClickQuit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
 
         private static void SetActive(GameObject go, bool on) { if (go != null) go.SetActive(on); }
     }

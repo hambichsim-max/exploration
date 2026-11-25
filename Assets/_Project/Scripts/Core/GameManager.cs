@@ -114,6 +114,7 @@ namespace BelowTheFlame.Core
             foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                 if (mb is IResettable r) r.ResetState();
 
+            GameEvents.RaisePuzzleProgress(null);   // 초기화된 퍼즐의 이전 진행 문구가 남지 않게
             SetState(GameState.Playing);
         }
 

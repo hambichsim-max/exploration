@@ -1,0 +1,168 @@
+using BelowTheFlame.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace BelowTheFlame.EditorTools
+{
+    /// <summary>
+    /// D10 (T28): 열린 씬에 HUD Canvas를 만든다 (기존 "HUD"는 지우고 다시).
+    /// 9장 HUD: 배경 없이 모서리에 작게. 하트 3, 연료바(점멸), 불 상태, 구역, 퍼즐 진행, 중앙 상호작용 안내.
+    /// 화면: 일시정지(계속/체크포인트에서 다시/종료), 게임오버(체크포인트에서 다시/종료), 클리어(시간·사망, 처음부터/종료).
+    /// </summary>
+    public static class HudBuilder
+    {
+        private static readonly Color Ink = new Color(1f, 0.93f, 0.82f);
+        private static readonly Color Ember = new Color(1f, 0.55f, 0.2f);
+
+        [MenuItem("BelowTheFlame/Build HUD")]
+        public static void Build()
+        {
+            if (Application.isPlaying) { Debug.LogError("플레이 모드에서는 HUD를 만들 수 없습니다."); return; }
+            var old = GameObject.Find("HUD");
+            if (old != null) Object.DestroyImmediate(old);
+
+            var root = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 10;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            var hud = root.AddComponent<HUDView>();
+            var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            // --- 왼쪽 위: 하트 3 + 연료바 + 불 상태 ---
+            var hearts = new Image[3];
+            for (int i = 0; i < 3; i++)
+            {
+                hearts[i] = Img(root.transform, "Heart" + (i + 1), new Color(0.9f, 0.2f, 0.15f), sprite);
+                Place(hearts[i].rectTransform, new Vector2(0, 1), new Vector2(40 + i * 44, -40), new Vector2(34, 34));
+            }
+            var barBg = Img(root.transform, "FuelBarBg", new Color(0f, 0f, 0f, 0.45f), sprite);
+            Place(barBg.rectTransform, new Vector2(0, 1), new Vector2(40, -88), new Vector2(300, 18), pivot: new Vector2(0, 0.5f));
+            var bar = Img(barBg.transform, "FuelBar", Ember, sprite);
+            bar.type = Image.Type.Filled; bar.fillMethod = Image.FillMethod.Horizontal; bar.fillAmount = 1f;
+            Stretch(bar.rectTransform, 2f);
+            var fuelText = Txt(root.transform, "FuelText", "100", 26, TextAlignmentOptions.Left);
+            Place(fuelText.rectTransform, new Vector2(0, 1), new Vector2(352, -88), new Vector2(80, 30), pivot: new Vector2(0, 0.5f));
+            var flameText = Txt(root.transform, "FlameText", "중불 · 연료 0/2", 24, TextAlignmentOptions.Left);
+            Place(flameText.rectTransform, new Vector2(0, 1), new Vector2(40, -124), new Vector2(420, 32), pivot: new Vector2(0, 0.5f));
+
+            // --- 위 가운데: 구역 / 오른쪽 위: 퍼즐 진행 ---
+            var zoneText = Txt(root.transform, "ZoneText", "", 30, TextAlignmentOptions.Center);
+            Place(zoneText.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(700, 40));
+            var puzzleText = Txt(root.transform, "PuzzleText", "", 26, TextAlignmentOptions.Right);
+            Place(puzzleText.rectTransform, new Vector2(1, 1), new Vector2(-40, -44), new Vector2(700, 36), pivot: new Vector2(1, 0.5f));
+
+            // --- 중앙 아래: 상호작용 안내 ---
+            var prompt = Txt(root.transform, "InteractPrompt", "", 30, TextAlignmentOptions.Center);
+            Place(prompt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -140), new Vector2(600, 44));
+
+            // --- 화면 3개 ---
+            var pause = Panel(root.transform, "PausePanel", "일시정지", null, sprite,
+                ("계속", (UnityAction)hud.OnClickResume), ("체크포인트에서 다시", hud.OnClickRestart), ("종료", hud.OnClickQuit));
+            var over = Panel(root.transform, "GameOverPanel", "불씨가 꺼졌다", "마지막 재점화 지점에서 다시 시작한다", sprite,
+                ("다시 시작", (UnityAction)hud.OnClickRestart), ("종료", hud.OnClickQuit));
+            var clear = Panel(root.transform, "ClearPanel", "첫 불씨를 되찾았다", "클리어 시간 0:00\n사망 0회", sprite,
+                ("처음부터", (UnityAction)hud.OnClickRestartGame), ("종료", hud.OnClickQuit));
+
+            var so = new SerializedObject(hud);
+            var h = so.FindProperty("hearts"); h.arraySize = 3;
+            for (int i = 0; i < 3; i++) h.GetArrayElementAtIndex(i).objectReferenceValue = hearts[i];
+            so.FindProperty("fuelBar").objectReferenceValue = bar;
+            so.FindProperty("fuelText").objectReferenceValue = fuelText;
+            so.FindProperty("flameText").objectReferenceValue = flameText;
+            so.FindProperty("zoneText").objectReferenceValue = zoneText;
+            so.FindProperty("puzzleText").objectReferenceValue = puzzleText;
+            so.FindProperty("interactPrompt").objectReferenceValue = prompt;
+            so.FindProperty("pausePanel").objectReferenceValue = pause;
+            so.FindProperty("gameOverPanel").objectReferenceValue = over;
+            so.FindProperty("clearPanel").objectReferenceValue = clear;
+            so.FindProperty("clearStatsText").objectReferenceValue = clear.transform.Find("Body").GetComponent<TMP_Text>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // --- EventSystem (Input System 전용 프로젝트이므로 InputSystemUIInputModule) ---
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                es.transform.SetAsLastSibling();
+            }
+
+            // F3 디버그 HUD는 기본 숨김
+            var dbg = Object.FindFirstObjectByType<DebugHUD>();
+            if (dbg != null)
+            {
+                var dso = new SerializedObject(dbg);
+                dso.FindProperty("visible").boolValue = false;
+                dso.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            EditorSceneManager.MarkSceneDirty(root.scene);
+            Debug.Log("HUD 생성 완료");
+        }
+
+        private static GameObject Panel(Transform parent, string name, string title, string body, Sprite sprite, params (string label, UnityAction action)[] buttons)
+        {
+            var dim = Img(parent, name, new Color(0f, 0f, 0f, 0.7f), null);
+            Stretch(dim.rectTransform, 0f);
+            var t = Txt(dim.transform, "Title", title, 64, TextAlignmentOptions.Center);
+            t.color = Ember;
+            Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 180), new Vector2(1200, 90));
+            var b = Txt(dim.transform, "Body", body ?? "", 30, TextAlignmentOptions.Center);
+            Place(b.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1200, 90));
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var btnImg = Img(dim.transform, "Button_" + buttons[i].label, new Color(0.18f, 0.12f, 0.08f, 0.95f), sprite);
+                btnImg.type = Image.Type.Sliced;
+                btnImg.raycastTarget = true;   // 버튼은 클릭을 받아야 한다
+                Place(btnImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -10 - i * 76), new Vector2(380, 60));
+                var btn = btnImg.gameObject.AddComponent<Button>();
+                var colors = btn.colors; colors.highlightedColor = new Color(1f, 0.75f, 0.5f); btn.colors = colors;
+                UnityEventTools.AddPersistentListener(btn.onClick, buttons[i].action);
+                var label = Txt(btnImg.transform, "Label", buttons[i].label, 28, TextAlignmentOptions.Center);
+                Stretch(label.rectTransform, 0f);
+            }
+            dim.gameObject.SetActive(false);
+            return dim.gameObject;
+        }
+
+        private static Image Img(Transform parent, string name, Color color, Sprite sprite)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = color; img.sprite = sprite; img.raycastTarget = false;
+            return img;
+        }
+
+        private static TextMeshProUGUI Txt(Transform parent, string name, string text, float size, TextAlignmentOptions align)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var t = go.GetComponent<TextMeshProUGUI>();
+            t.text = text; t.fontSize = size; t.alignment = align; t.color = Ink; t.raycastTarget = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            return t;
+        }
+
+        private static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size, Vector2? pivot = null)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = pivot ?? new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+        }
+
+        private static void Stretch(RectTransform rt, float inset)
+        {
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(inset, inset); rt.offsetMax = new Vector2(-inset, -inset);
+        }
+    }
+}

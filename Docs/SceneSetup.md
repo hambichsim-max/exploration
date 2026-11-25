@@ -124,5 +124,14 @@
 
 ## 8. UI
 
+**Main.unity는 `BelowTheFlame > Build HUD`로 만든다** (`Assets/_Project/Editor/HudBuilder.cs`, 기존 "HUD"는 지우고 다시).
+- TMP Essential Resources(`Assets/TextMesh Pro`)가 필요하다
+- 한글: TMP 기본 폰트에 한글이 없어서 실행 시 OS의 "맑은 고딕"을 대체 폰트로 붙인다 (`KoreanFontFallback`).
+  폰트 파일은 저장소에 넣지 않는다. 한글 폰트가 없는 OS에서는 네모로 보이므로 배포 전에는 OFL 폰트(예: Noto Sans KR)로 바꿀 것
+- EventSystem은 `InputSystemUIInputModule` (Input System 전용 프로젝트)
+- 클리어 화면 "처음부터"는 씬을 다시 불러온다 (`HUDView.OnClickRestartGame`)
+
+아래는 손으로 만들 때의 구성이다.
+
 Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들(연료, 불 상태, 구역, 퍼즐 진행, 상호작용 안내),
 일시정지·게임오버·클리어 패널. 버튼 OnClick → `HUDView.OnClickResume / OnClickRestart / OnClickQuit`.
