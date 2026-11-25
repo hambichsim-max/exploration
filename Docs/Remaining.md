@@ -6,8 +6,9 @@
 
 ## 처음 한 번
 
-- [ ] 저장소를 받고 Unity로 열기 → Main.unity에 스토리 UI가 자동으로 만들어짐 (안 되면 메뉴 `BelowTheFlame/Build Story, Title and Audio`) → 바뀐 Main.unity 커밋
-- [ ] 콘솔에 컴파일 오류가 없는지 확인, Test Runner의 PlayMode 테스트 실행
+- [x] 저장소를 받고 Unity로 열기 → Main.unity에 스토리 UI가 자동으로 만들어짐 (안 되면 메뉴 `BelowTheFlame/Build Story, Title and Audio`) → 바뀐 Main.unity 커밋
+- [x] 콘솔에 컴파일 오류가 없는지 확인, Test Runner의 PlayMode 테스트 실행 (22개 통과: 검증 기준 9, 조작 키 9, 타이틀~엔딩 4)
+- 새 에셋을 커밋할 때는 `.meta`도 함께 커밋한다 (빠지면 다른 PC에서 GUID가 새로 생겨 씬 연결이 깨진다)
 
 ## 디자인 (임시 → 실제)
 

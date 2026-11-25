@@ -32,6 +32,8 @@ namespace BelowTheFlame.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                // 배치 모드(빌드·CI)에서는 씬을 바꾸거나 대화상자를 띄우지 않는다
+                if (Application.isBatchMode) return;
                 if (Application.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return;
                 if (!File.Exists(MainScene) || File.ReadAllText(MainScene).Contains("m_Name: StoryUI")) return;
                 if (SessionState.GetBool("BTF_StoryAutoBuild", false)) return;
@@ -240,7 +242,12 @@ namespace BelowTheFlame.EditorTools
             // E1이 끝나면 클리어
             var e1Done = OnFinished(e1);
             Clean(e1Done);
-            if (gm != null) UnityEventTools.AddPersistentListener(e1Done, gm.ClearGame);
+            if (gm != null)
+            {
+                // 레벨을 다시 만들 때마다 WireLevel이 불리므로 이미 있는 연결은 지우고 하나만 둔다
+                UnityEventTools.RemovePersistentListener(e1Done, gm.ClearGame);
+                UnityEventTools.AddPersistentListener(e1Done, gm.ClearGame);
+            }
             EditorUtility.SetDirty(e1);
 
             // 최종 제단 퍼즐: ClearGame 대신 H4 재생 (H4 → E1 → ClearGame)
