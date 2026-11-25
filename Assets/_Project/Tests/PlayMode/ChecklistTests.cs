@@ -2,6 +2,7 @@ using System.Collections;
 using BelowTheFlame.Core;
 using BelowTheFlame.Dev;
 using BelowTheFlame.Enemy;
+using BelowTheFlame.Fire;
 using BelowTheFlame.Puzzle;
 using BelowTheFlame.World;
 using NUnit.Framework;
@@ -191,6 +192,43 @@ namespace BelowTheFlame.Tests
             Assert.IsTrue(GameObject.Find("Door_1").GetComponent<Door>().IsOpen, "해결한 퍼즐의 문은 열린 채");
             Assert.Less(Vector3.Distance(blockA.position, start), 0.1f, "미해결 퍼즐 블록은 원위치");
             Assert.Less(Vector3.Distance(Player.transform.position, new Vector3(0f, 1.08f, 39f)), 0.5f, "마지막 재점화 지점에서 시작");
+        }
+
+        // 8-2. 사망 시 보유 보급품은 사라지고, 재시작하면 맵의 보급품이 다시 생긴다
+        [UnityTest]
+        public IEnumerator C08b_Death_ClearsReserve_RespawnsPickups()
+        {
+            yield return LoadScene(MainScene);
+            foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None)) d.Open();
+            KeepAway("ShadowGuardian", new Vector3(9f, 0f, 56f));
+            var cpPos = new Vector3(0f, 1.08f, 39f);            // 보관실 재점화 지점
+            Teleport(cpPos);
+            yield return WaitGameTime(0.2f);
+
+            // 보관실에서 재점화 지점과 가장 먼 보급품 (재시작 위치에서 바로 다시 줍지 않도록)
+            FuelPickup pickup = null;
+            foreach (var p in Object.FindObjectsByType<FuelPickup>(FindObjectsSortMode.None))
+            {
+                var z = p.transform.position.z;
+                if (z < 36f || z > 66f) continue;
+                if (pickup == null || Vector3.Distance(p.transform.position, cpPos) > Vector3.Distance(pickup.transform.position, cpPos))
+                    pickup = p;
+            }
+            Assert.IsNotNull(pickup, "보관실 보급품");
+            Assert.Greater(Vector3.Distance(pickup.transform.position, cpPos), 3f);
+
+            int before = Fire.Reserve;
+            Teleport(pickup.transform.position + Vector3.up * 0.68f);
+            yield return WaitGameTime(0.2f);
+            Assert.AreEqual(before + 1, Fire.Reserve, "보급품을 주움");
+            Assert.IsFalse(pickup.gameObject.activeSelf);
+
+            for (int i = 0; i < 3; i++) { Health.TakeDamage(1); yield return WaitGameTime(1.3f); }
+            Assert.AreEqual(GameState.GameOver, Gm.State);
+            Gm.RestartFromCheckpoint();
+            yield return WaitGameTime(0.2f);
+            Assert.AreEqual(0, Fire.Reserve, "보유 보급품은 사망 시 사라짐");
+            Assert.IsTrue(pickup.gameObject.activeSelf, "주웠던 보급품이 다시 생김");
         }
 
         // 9. 재점화: 연료가 부족해도 진행 가능

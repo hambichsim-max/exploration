@@ -109,6 +109,14 @@ namespace BelowTheFlame.Fire
             return true;
         }
 
+        /// <summary>사망 후 재시작: 가지고 있던 보급품을 모두 잃는다.</summary>
+        public void ClearReserve()
+        {
+            if (Reserve == 0) return;
+            Reserve = 0;
+            GameEvents.RaiseReserveChanged(Reserve);
+        }
+
         /// <summary>재점화 지점·체크포인트 복원: 연료를 최소 값까지 채우고 다시 켠다.</summary>
         public void EnsureMinimumFuel(float min)
         {
