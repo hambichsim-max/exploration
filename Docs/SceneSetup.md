@@ -1,5 +1,8 @@
 # 씬 세팅
 
+씬과 프리팹이 어떻게 구성되어 있는지 정리한 참고 문서다. 레벨·HUD·스토리 UI는 빌더 메뉴와 프리팹으로 만들어져 있으니
+처음부터 손으로 만들 필요는 없다. 아래 0~7은 각 오브젝트에 어떤 컴포넌트가 붙어 있는지 확인할 때 본다.
+
 ## 본 레벨 (Main.unity)
 
 `Assets/_Project/Scenes/Main.unity`가 실제 게임 씬이다 (Build Settings 0번).
@@ -24,12 +27,10 @@
 - 태그 `Player` (플레이어 루트)
 - 레이어 `Obstacle` (벽·기둥: 화염 공격과 몬스터 시야를 막음), `Enemy`, `Interactable`
 
-## 1. 에셋 만들기
+## 1. 설정 에셋
 
-- `Create > BelowTheFlame > Fire Config` → `FireConfig`
-- `Create > BelowTheFlame > Enemy Config` 2개
-  - `ShadowGuardian`: 속도 2, baseDetect 5, lightReaction = RepelledByHighFlame, attackRange 1.5
-  - `FlameStalker`: 속도 2.7, baseDetect 3, lightReaction = AttractedByLight, lightDetect 2/5/8, attackRange 1.2
+`Assets/_Project/Data`: `FireConfig`, `ShadowGuardian`·`FlameStalker`(EnemyConfig). 수치는 인스펙터에서 고친다.
+- 새로 만들 때: `Create > BelowTheFlame > Fire Config / Enemy Config`
 
 ## 2. GameManager
 
@@ -141,11 +142,6 @@
   - 라이선스: SIL Open Font License 1.1 — 배포할 때 `Fonts/OFL.txt`(공식 라이선스 전문)를 함께 둔다
 - EventSystem은 `InputSystemUIInputModule` (Input System 전용 프로젝트)
 - 클리어 화면 "처음부터"는 씬을 다시 불러온다 (`HUDView.OnClickRestartGame`)
-
-아래는 손으로 만들 때의 구성이다.
-
-Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들(연료, 불 상태, 구역, 퍼즐 진행, 상호작용 안내),
-일시정지·게임오버·클리어 패널. 버튼 OnClick → `HUDView.OnClickResume / OnClickRestart / OnClickQuit`.
 
 ## 9. 타이틀, 스토리 2D 컷, 임시 사운드
 
