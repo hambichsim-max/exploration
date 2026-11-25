@@ -88,7 +88,13 @@
 - 재점화 지점: Trigger + `Checkpoint` (spawnPoint, zoneName). 구역 입구마다 + 화로 퍼즐 근처
 - 보급품: Trigger + `FuelPickup`
 - 가시: 발판 Trigger + `TrapController(Spike)`, 가시 메쉬에 Trigger + `TrapHitbox`
+  - 발판 위에 머물러 있으면 복귀 후 자동으로 다시 작동한다 (OnTriggerStay)
+  - `warningVisual`(빨간 발광판 + 작은 Point Light)은 경고 0.6초 동안 8Hz로 깜빡인다
+  - `warningSound`(AudioSource)에 클립이 없으면 코드로 만든 비프음을 쓴다 (사운드 T33 전까지)
+  - 가시 묶음은 바닥 아래(-0.55)에 두고, 상승 시 +0.6 올라와 발을 덮게 한다
 - 진자: `TrapController(Pendulum, pivot)`, 추에 Trigger + `TrapHitbox(knockback 2)`
+  - pivot의 로컬 Z축으로 흔들린다. 여러 진자는 phaseOffset으로 엇갈리게 (주기 3초면 1.5 = 반대 위상)
+- 참고 씬: `Assets/_Project/Scenes/D8_Traps.unity` (가시 2, 진자 2)
 
 ## 7-1. 테스트 전용 (Scripts/Dev)
 

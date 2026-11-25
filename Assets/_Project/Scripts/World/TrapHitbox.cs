@@ -20,7 +20,7 @@ namespace BelowTheFlame.World
         {
             if (trap == null || !trap.IsDangerous || !other.CompareTag("Player")) return;
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || gm.PlayerHealth == null) return;
             if (gm.PlayerHealth.TakeDamage(damage) && knockback > 0f)
             {
                 var cc = other.GetComponent<CharacterController>();
