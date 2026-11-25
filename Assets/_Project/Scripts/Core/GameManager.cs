@@ -89,7 +89,11 @@ namespace BelowTheFlame.Core
 
         // ---------- 진행 / 체크포인트 ----------
 
-        public void SetCheckpoint(Checkpoint cp) => lastCheckpoint = cp;
+        public void SetCheckpoint(Checkpoint cp)
+        {
+            lastCheckpoint = cp;
+            FuelPickup.CommitTaken();     // 여기까지 주운 보급품은 재시작해도 그대로
+        }
 
         public void MarkPuzzleSolved(string id)
         {
@@ -109,6 +113,8 @@ namespace BelowTheFlame.Core
             if (lastCheckpoint != null) player.Teleport(lastCheckpoint.SpawnPoint);
             playerHealth.HealFull();
             fire.EnsureMinimumFuel(50f);
+            fire.ClearReserve();          // 보유 보급품은 사망 시 사라지고
+            FuelPickup.RespawnSinceCheckpoint();   // 체크포인트 이후 주운 보급품만 다시 생긴다
 
             // 몬스터 초기 위치, 함정 초기화, 미해결 퍼즐 초기화. 해결한 퍼즐·열린 문은 각자 유지.
             foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))

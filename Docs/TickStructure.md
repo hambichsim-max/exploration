@@ -32,8 +32,8 @@ HealthChanged, InteractPromptChanged, PuzzleSolved, ZoneEntered, PuzzleProgress,
 
 1. 체력 0 → `GameState.GameOver`, 게임오버 화면
 2. 재시작 버튼 → `GameManager.RestartFromCheckpoint()`
-3. 마지막 체크포인트로 이동, 체력 3, 연료 최소 50
+3. 마지막 체크포인트로 이동, 체력 3, 연료 최소 50, 보유 보급품 0
 4. 모든 `IResettable.ResetState()`: 몬스터 초기 위치, 함정 초기화, 미해결 퍼즐 초기화(블록 원위치)
-5. 해결한 퍼즐·열린 문은 유지 → `Playing`
+5. 마지막 체크포인트 이후 주운 보급품만 다시 생긴다 (체크포인트 전에 주운 것은 주운 상태 유지, `FuelPickup`)
+6. 해결한 퍼즐·열린 문은 유지 → `Playing`
 
-미결: 사망 시 보유 보급품과 이미 주운 보급품 처리 (현재 코드는 그대로 유지).
