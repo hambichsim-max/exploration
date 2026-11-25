@@ -61,6 +61,7 @@ namespace BelowTheFlame.EditorTools
             if (camTarget != null) camTarget.rotation = Quaternion.identity;
 
             BakeNavMesh();
+            StoryBuilder.WireLevel();   // 스토리 UI가 있으면 회상·엔딩을 다시 연결
             EditorSceneManager.MarkSceneDirty(level.scene);
             Debug.Log("그레이박스 레벨 생성 완료");
         }

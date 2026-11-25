@@ -136,20 +136,17 @@
 Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들(연료, 불 상태, 구역, 퍼즐 진행, 상호작용 안내),
 일시정지·게임오버·클리어 패널. 버튼 OnClick → `HUDView.OnClickResume / OnClickRestart / OnClickQuit`.
 
-## 9. 타이틀과 스토리 2D 컷 (프로토타입)
+## 9. 타이틀, 스토리 2D 컷, 임시 사운드
 
-- `Create > BelowTheFlame > Story Sequence`로 시퀀스 에셋을 만든다: S1, S2, S3, H1~H4, E1 (내용은 [Story2D.md](Story2D.md))
-  - 패널마다 그림(Sprite), 자막, 모션(ZoomIn/PanDown 등), 불꽃 깜빡임 여부
-  - 프로토타입 그림은 세계관 슬라이드를 잘라 `Assets/_Project/Art/Story/`에 넣고 Texture Type = Sprite
-- StoryPlayer용 Canvas (Sort Order 높게, Screen Space Overlay):
-  `StoryRoot`(CanvasGroup) > `Background`(검정 Image, 전체) > `Frame`(RectMask2D, 전체) > `PanelImage`(Image, 전체, Preserve Aspect)
-  > `FlameOverlay`(주황 Image, 선택) > `Caption`(TMP, 하단) > `Hint`(TMP "클릭하여 계속 · Esc 건너뛰기")
-  빈 오브젝트에 `StoryPlayer`를 붙이고 root=StoryRoot, panelRect/panelImage=PanelImage, caption, flameOverlay 연결
-- 타이틀: 같은 Canvas에 `TitlePanel`(단면도 그림 + 로고 + 시작·종료 버튼) + `TitleScreen`
-  (titlePanel, firstFlameGlow, prologue = [S1, S2, S3]). 버튼 OnClick → `OnClickStart` / `OnClickQuit`
-  에디터에서 타이틀을 건너뛰려면 skipInEditor 체크
-- 회상 H1~H3: 각 구역 재점화 지점 옆에 Trigger + `StoryTrigger`(sequence)
-- 엔딩: 최종 PuzzleController.onSolved → H4 `StoryTrigger.PlayNow` (playOnTriggerEnter 해제)
-  → H4 onFinished → E1 `StoryTrigger.PlayNow` → E1 onFinished → `GameManager.ClearGame`
-- 상태: 타이틀은 `GameState.Title`, 컷 재생 중은 `GameState.Cutscene` (게임플레이 틱과 몬스터가 멈춤)
+메뉴 **BelowTheFlame/Build Story, Title and Audio** 한 번이면 Main.unity에 모두 붙는다 (여러 번 실행해도 됨).
+저장소를 받은 뒤 Main.unity에 스토리 UI가 없으면 에디터가 처음 열릴 때 자동으로 한 번 실행된다. 끝나면 Main.unity가 저장되니 커밋한다.
 
+- `Art/Story/*.png`: 세계관 슬라이드를 잘라 둔 임시 그림 → Sprite로 설정
+- `Data/Story/Story_*.asset`: 시퀀스 S1~S3, H1~H4, E1 (그림·자막·모션은 여기서 고친다)
+- `StoryUI` Canvas(정렬 20): `StoryPlayer` + `TitlePanel`(`TitleScreen`) + `StoryEnding`(H4, E1 트리거)
+- `Audio`: `SfxPlayer` (코드로 만든 임시 효과음, overrides에 실제 클립을 넣으면 교체)
+- 회상 H1~H3: `Checkpoint_Storage`, `Checkpoint_Corridor`, `Checkpoint_Altar`에 `StoryTrigger`
+- 엔딩: `Puzzle_FinalAltar`.onSolved → H4 → E1 → `GameManager.ClearGame`
+- 그레이박스 레벨을 다시 만들면 회상·엔딩 연결도 자동으로 다시 된다
+- 에디터에서 타이틀을 건너뛰려면 `StoryUI`의 TitleScreen에서 skipInEditor 체크
+- 자동 테스트는 `StoryPlayer.DisabledForTests`로 타이틀과 컷을 건너뛴다 (BtfTestBase)

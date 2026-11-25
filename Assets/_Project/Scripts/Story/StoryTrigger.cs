@@ -25,7 +25,8 @@ namespace BelowTheFlame.Story
 
         public void PlayNow()
         {
-            if (sequence == null || played.Contains(sequence.id)) return;
+            // 이미 본 컷(또는 시퀀스 없음)은 건너뛰고 뒤에 이어질 동작만 실행한다 (엔딩 → 클리어 등)
+            if (sequence == null || played.Contains(sequence.id)) { onFinished?.Invoke(); return; }
             if (StoryPlayer.Instance == null)
             {
                 Debug.LogWarning("StoryPlayer가 씬에 없습니다", this);
@@ -38,6 +39,6 @@ namespace BelowTheFlame.Story
 
         // 에디터에서 플레이를 다시 시작할 때 기록 초기화 (Enter Play Mode 옵션 대비)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetPlayed() => played.Clear();
+        public static void ResetPlayed() => played.Clear();
     }
 }

@@ -1,4 +1,5 @@
 using BelowTheFlame.Core;
+using BelowTheFlame.Audio;
 using BelowTheFlame.Fire;
 using UnityEngine;
 using UnityEngine.AI;
@@ -273,6 +274,7 @@ namespace BelowTheFlame.Enemy
         private void PlayAlert()
         {
             if (alertSound != null) alertSound.Play();
+            else Sfx.Play(SfxId.EnemyAlert, 0.8f);
         }
 
         private void SetEyeGlow(bool on)

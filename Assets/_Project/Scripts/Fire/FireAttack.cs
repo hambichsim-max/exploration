@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BelowTheFlame.Audio;
 using BelowTheFlame.Core;
 using BelowTheFlame.Player;
 using UnityEngine;
@@ -64,6 +65,7 @@ namespace BelowTheFlame.Fire
 
             cooldown = cfg.attackCooldown;
             if (attackVfx != null) attackVfx.Play();
+            Sfx.Play(SfxId.FlameShock);
             return Fire(cfg);
         }
 

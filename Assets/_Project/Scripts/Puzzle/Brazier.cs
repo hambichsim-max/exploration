@@ -1,4 +1,5 @@
 using BelowTheFlame.Fire;
+using BelowTheFlame.Audio;
 using UnityEngine;
 
 namespace BelowTheFlame.Puzzle
@@ -30,6 +31,7 @@ namespace BelowTheFlame.Puzzle
 
         private void SetLit(bool on)
         {
+            if (on && !IsLit) Sfx.Play(SfxId.Ignite);
             IsLit = on;
             if (flameVisual != null) flameVisual.SetActive(on);
             if (flameLight != null) flameLight.enabled = on;

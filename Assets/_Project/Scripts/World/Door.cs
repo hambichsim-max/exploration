@@ -1,4 +1,5 @@
 using UnityEngine;
+using BelowTheFlame.Audio;
 
 namespace BelowTheFlame.World
 {
@@ -29,6 +30,7 @@ namespace BelowTheFlame.World
             if (IsOpen) return;
             IsOpen = true;
             t = 0f;
+            Sfx.Play(SfxId.DoorOpen);
             if (blocker != null) blocker.enabled = false;
             var obstacle = GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>();
             if (obstacle != null) obstacle.enabled = false;

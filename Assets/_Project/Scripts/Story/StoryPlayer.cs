@@ -31,6 +31,9 @@ namespace BelowTheFlame.Story
 
         public bool IsPlaying { get; private set; }
 
+        /// <summary>자동 테스트에서 켠다: 타이틀과 컷을 건너뛰고 바로 다음 동작으로 넘어간다.</summary>
+        public static bool DisabledForTests;
+
         private GameState stateBefore;
 
         private void Awake()
@@ -42,7 +45,7 @@ namespace BelowTheFlame.Story
         /// <summary>시퀀스를 재생하고 끝나면 onFinished를 부른다. 재생 전 게임 상태로 돌아간다.</summary>
         public void Play(StorySequence seq, Action onFinished = null, bool restorePreviousState = true)
         {
-            if (seq == null || IsPlaying) { onFinished?.Invoke(); return; }
+            if (seq == null || IsPlaying || DisabledForTests) { onFinished?.Invoke(); return; }
             StartCoroutine(PlayRoutine(seq, onFinished, restorePreviousState));
         }
 

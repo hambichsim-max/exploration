@@ -21,6 +21,7 @@ namespace BelowTheFlame.Story
 
         private void Start()
         {
+            if (StoryPlayer.DisabledForTests) { titlePanel.SetActive(false); return; }
 #if UNITY_EDITOR
             if (skipInEditor) { titlePanel.SetActive(false); return; }
 #endif
@@ -40,6 +41,7 @@ namespace BelowTheFlame.Story
         public void OnClickStart()
         {
             titlePanel.SetActive(false);
+            StoryTrigger.ResetPlayed();   // 새 게임이면 회상 컷을 다시 본다
             prologueIndex = 0;
             PlayNextPrologue();
         }

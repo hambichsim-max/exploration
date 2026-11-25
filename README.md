@@ -12,6 +12,7 @@
 | [Docs/GDD.md](Docs/GDD.md) | 핵심 수치 요약 (원본 상세 시스템 기획서 v0.3 기준) |
 | [Docs/TickStructure.md](Docs/TickStructure.md) | 프레임 틱 순서, 이벤트, 일시정지·체크포인트 규칙 |
 | [Docs/Tickets.md](Docs/Tickets.md) | D1~D14 개발 티켓 진행 순서 (P0/P1) |
+| [Docs/Remaining.md](Docs/Remaining.md) | **지금 남은 일** (디자인·플레이 테스트·제출) |
 | [Docs/Story2D.md](Docs/Story2D.md) | 타이틀·프롤로그·회상·엔딩 2D 컷 배치 |
 | [Docs/SceneSetup.md](Docs/SceneSetup.md) | 스크립트를 씬에 붙이는 방법 |
 | [Docs/Checklist.md](Docs/Checklist.md) | 시스템 검증 기준, 지연 시 우선순위 |
@@ -37,6 +38,7 @@ Assets/_Project/Scripts/
   World/   TrapController, TrapHitbox, Checkpoint, Door
   UI/      HUDView, DebugHUD(F3)
   Story/   StorySequence(SO), StoryPlayer(2D 컷 재생), StoryTrigger, TitleScreen
+  Audio/   SfxPlayer (코드로 만든 임시 효과음, 실제 클립으로 교체 가능)
 ```
 
 ## 조작

@@ -32,12 +32,19 @@ namespace BelowTheFlame.Tests
         protected FireAttack Attack => Player.GetComponent<FireAttack>();
         protected PlayerHealth Health => Player.GetComponent<PlayerHealth>();
 
+        public override void TearDown()
+        {
+            BelowTheFlame.Story.StoryPlayer.DisabledForTests = false;
+            base.TearDown();
+        }
+
         public override void Setup()
         {
             base.Setup();
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
             Application.runInBackground = true;   // 에디터 창이 포커스를 잃어도 프레임이 돈다
+            BelowTheFlame.Story.StoryPlayer.DisabledForTests = true;   // 타이틀·스토리 컷 건너뛰기
         }
 
         protected IEnumerator LoadScene(string path)
