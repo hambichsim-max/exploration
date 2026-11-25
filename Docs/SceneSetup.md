@@ -22,9 +22,19 @@
 - CharacterController
 - PlayerInputReader, PlayerController, PlayerInteraction, PlayerHealth
 - FireController (FireConfig, 자식 횃불의 Point Light·불꽃 파티클 연결)
+  - 횃불 구조: `Torch`(오른손 위치) > `Stick`, `FlameTip` > `TorchLight`(Point, 주황, Soft Shadow) + `FlameParticles`(M_Flame)
+  - 파티클 크기·양은 불 크기에 따라 0.6 / 1 / 1.6배 (FireController.particleScale)
 - FireAttack (origin = 횃불 끝, obstacleMask = Obstacle)
 
 참조는 같은 오브젝트의 컴포넌트끼리 Inspector에서 연결한다.
+
+## 3-1. 조명 (어둠)
+
+- Directional Light 없음. 빛은 횃불과 화로·문양 발광만
+- Lighting > Environment: Ambient = Color (0.17, 0.17, 0.21), Reflection Intensity = 0
+  (반사를 끄지 않으면 기본 하늘 반사 때문에 바닥이 밝게 보인다)
+- Fog Exponential 0.04 (거의 검정), 카메라 배경 Solid Color 검정
+- 참고 씬: `Assets/_Project/Scenes/D2_Fire.unity`
 
 ## 4. 카메라
 

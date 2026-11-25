@@ -23,12 +23,29 @@ namespace BelowTheFlame.Fire
         /// <summary>현재 시야 반경. 꺼져 있으면 0.</summary>
         public float LightRadius => IsLit ? config.RadiusOf(Mode) : 0f;
 
+        [Header("불꽃 파티클 크기 배율 (Low, Mid, High)")]
+        [SerializeField] private float[] particleScale = { 0.6f, 1f, 1.6f };
+
         private int lastReportedFuel = -1;
         private bool lowRaised;
+        private float baseStartSize = 1f;
+        private float baseEmission = 10f;
 
         private void Awake()
         {
+            if (config == null)
+            {
+                Debug.LogError($"{name}: FireController에 FireConfig가 연결되지 않았습니다.", this);
+                enabled = false;
+                return;
+            }
             Fuel = config.startFuel;
+
+            if (flameParticles != null)
+            {
+                baseStartSize = flameParticles.main.startSizeMultiplier;
+                baseEmission = flameParticles.emission.rateOverTimeMultiplier;
+            }
         }
 
         private void OnEnable() => GameManager.Register(TickGroup.Fire, this);
@@ -37,7 +54,12 @@ namespace BelowTheFlame.Fire
         private void Start()
         {
             ReportAll();
-            if (torchLight != null) torchLight.range = LightRadius;
+            if (torchLight != null)
+            {
+                torchLight.range = LightRadius;
+                torchLight.intensity = IsLit ? config.IntensityOf(Mode) : 0f;
+            }
+            ApplyParticleScale();
         }
 
         public void Tick(TickGroup group, float dt)
@@ -52,6 +74,7 @@ namespace BelowTheFlame.Fire
         public void CycleMode()
         {
             Mode = (FlameMode)(((int)Mode + 1) % 3);
+            ApplyParticleScale();
             GameEvents.RaiseFlameModeChanged(Mode);
         }
 
@@ -124,6 +147,17 @@ namespace BelowTheFlame.Fire
             GameEvents.RaiseRelit();
         }
 
+        /// <summary>T06: 불 크기에 따라 불꽃 파티클 크기·양을 바꾼다.</summary>
+        private void ApplyParticleScale()
+        {
+            if (flameParticles == null || particleScale == null || particleScale.Length < 3) return;
+            float s = particleScale[(int)Mode];
+            var main = flameParticles.main;
+            main.startSizeMultiplier = baseStartSize * s;
+            var emission = flameParticles.emission;
+            emission.rateOverTimeMultiplier = baseEmission * s;
+        }
+
         private void ReportAll()
         {
             lastReportedFuel = -1;
@@ -135,7 +169,7 @@ namespace BelowTheFlame.Fire
         // 표현: 일시정지 중에도 보간이 멈추도록 Playing일 때만
         private void LateUpdate()
         {
-            if (torchLight == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
+            if (config == null || torchLight == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
             float targetRange = LightRadius;
             float targetIntensity = IsLit ? config.IntensityOf(Mode) : 0f;
             float k = config.lightLerpTime <= 0f ? 1f : Time.deltaTime / config.lightLerpTime;
