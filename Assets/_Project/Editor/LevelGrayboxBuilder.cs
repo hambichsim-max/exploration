@@ -464,6 +464,7 @@ namespace BelowTheFlame.EditorTools
             eye.GetComponent<Renderer>().sharedMaterial = Mat("M_Dev_EnemyEye");
             var agent = e.AddComponent<NavMeshAgent>();
             agent.baseOffset = 1f; agent.radius = 0.4f; agent.height = 2f; agent.speed = cfg.moveSpeed; agent.angularSpeed = 360f; agent.acceleration = 12f;
+            agent.enabled = false;   // EnemyController.Start에서 켠다 (빌드에서 NavMesh보다 먼저 생성되는 문제)
             var ec = e.AddComponent<EnemyController>();
             Set(ec, "config", cfg);
             var so = new SerializedObject(ec);

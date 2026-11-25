@@ -78,13 +78,25 @@ namespace BelowTheFlame.Enemy
         // NavMeshAgent는 틱과 무관하게 움직이므로 일시정지·게임오버 때 직접 멈춘다
         private void OnGameStateChanged(GameState s)
         {
-            if (agent == null) return;
+            // 타이틀 등으로 상태가 Start보다 먼저 바뀔 수 있다. NavMesh에 올라가기 전에는 건드리지 않는다
+            if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
             agent.isStopped = s != GameState.Playing || State == EnemyState.Alert || State == EnemyState.Stunned;
             // isStopped만으로는 남은 속도로 미끄러지며 감속한다 (2.4m/s에서 약 0.25m). 일시정지는 즉시 멈춘다.
             if (s != GameState.Playing) agent.velocity = Vector3.zero;
         }
 
-        private void Start() => EnterState(EnemyState.Patrol);
+        private void Start()
+        {
+            // 빌드에서는 씬 로드 때 NavMeshAgent가 NavMeshSurface보다 먼저 만들어져
+            // "Failed to create agent because there is no valid NavMesh"로 NavMesh 밖에 남는다.
+            // 에이전트는 꺼 둔 채 두고(레벨 빌더), 모든 OnEnable이 끝난 Start에서 켜고 올린다.
+            if (!agent.enabled) agent.enabled = true;
+            if (!agent.isOnNavMesh) agent.Warp(transform.position);
+            if (!agent.isOnNavMesh) { Debug.LogWarning($"{name}: NavMesh 위에 올리지 못했습니다", this); return; }
+            EnterState(EnemyState.Patrol);
+            var gm = GameManager.Instance;
+            if (gm != null) OnGameStateChanged(gm.State);
+        }
 
         public void Tick(TickGroup group, float dt)
         {

@@ -41,5 +41,9 @@
 ## 제출
 
 - [ ] 최종 빌드 — 에디터 없이 시작부터 엔딩까지 (T38)
+  - 빌드: File > Build Profiles > Windows, 씬은 Main 하나 → `Builds/Windows/BelowTheFlame.exe` (Builds는 git 제외)
+  - 그레이박스 상태로 빌드·실행 확인함: 그래픽 켜고 실행 시 오류 없음.
+    빌드에서만 생기던 "몬스터가 NavMesh에 못 올라감" 문제는 고침 (`EnemyController.Start`)
+  - 남은 확인: 빌드로 타이틀부터 엔딩까지 직접 플레이 (검증 기준 10번)
 - [ ] 시연 리허설 (T39)
-- [ ] 발표 자료 (T40)
+- [ ] 발표 자료 (T40) — 초안: [Presentation.md](Presentation.md)
