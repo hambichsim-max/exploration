@@ -34,6 +34,9 @@ namespace BelowTheFlame.Player
         private void Awake()
         {
             cc = GetComponent<CharacterController>();
+            if (input == null) input = GetComponent<PlayerInputReader>();
+            if (interaction == null) interaction = GetComponent<PlayerInteraction>();
+            if (fire == null) fire = GetComponent<FireController>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
@@ -42,11 +45,15 @@ namespace BelowTheFlame.Player
 
         public void Tick(TickGroup group, float dt)
         {
+            if (input == null) return;
             bool holding = interaction != null && interaction.IsHoldingBlock;
 
-            // 불 조작 (F, R)
-            if (input.FlameCyclePressed) fire.CycleMode();
-            if (input.RefuelPressed) fire.UseReserve();
+            // 불 조작 (F, R). 불이 없는 테스트 씬에서도 이동은 동작해야 한다.
+            if (fire != null)
+            {
+                if (input.FlameCyclePressed) fire.CycleMode();
+                if (input.RefuelPressed) fire.UseReserve();
+            }
 
             // 카메라 기준 방향
             Vector3 camF = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
