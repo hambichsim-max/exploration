@@ -67,7 +67,14 @@ namespace BelowTheFlame.Puzzle
             if (brazierOrder != null && brazierOrder.Length > 0)
             {
                 if (nextBrazier < brazierOrder.Length && brazierOrder[nextBrazier] == b) nextBrazier++;
-                else { ResetBraziers(); return; }
+                else
+                {
+                    ResetBraziers();
+                    // 꺼지는 이유를 알려준다 (HUD 퍼즐 진행 문구)
+                    if (!string.IsNullOrEmpty(progressLabel))
+                        GameEvents.RaisePuzzleProgress($"{progressLabel} 순서가 틀렸다 · 불이 꺼졌다");
+                    return;
+                }
             }
             NotifyChanged();
         }

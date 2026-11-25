@@ -72,7 +72,15 @@
 - 플레이어에 `PlayerInteraction`이 있어야 E 상호작용이 된다 (D1~D3 테스트 씬에는 없음)
 - 참고 씬: `Assets/_Project/Scenes/D4_Puzzle.unity` (압력판 2, 블록 2, 문, 밀 수 없는 상자)
 - 석판: 콜라이더(Trigger 아님) + `RotatingStone` (startState ≠ targetState)
+  - 레이어 Interactable. 회전은 rotor의 로컬 Z축이라 석판 앞면이 플레이어 쪽(-Z)을 보게 둔다
+  - 문양 머티리얼은 Emission을 켜 두고 기본 Emission 색은 검정 (강불 8m 안에서만 발광)
+  - 퍼즐이 풀리면 더 돌릴 수 없다
 - 화로: 콜라이더 + `Brazier`, PuzzleController.brazierOrder에 정답 순서대로
+  - 화염 충격 한 번에 화로 여러 개가 맞으면 가까운 것부터 점화된다 (순서 퍼즐이면 의도치 않은 실패가 날 수 있으니
+    화로 간격은 3.5m 넘게 두는 것을 권장)
+  - 순서가 틀리면 "화로 순서가 틀렸다 · 불이 꺼졌다" 진행 문구가 뜬다 (progressLabel이 있을 때)
+  - 화로·석판 주변은 경사로·단 같은 높이 차가 없게 둔다 (플레이어가 높이 서면 화염 충격 사거리가 줄어든다)
+- 참고 씬: `Assets/_Project/Scenes/D7_StoneBrazier.unity` (석판 3, 화로 3 순서 B2→B1→B3, 문 2, 재점화 지점)
 - `onSolved`에 `Door.Open` 연결. 최종 제단은 `GameManager.ClearGame`도 연결
 
 ## 7. 월드

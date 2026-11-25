@@ -22,7 +22,10 @@ namespace BelowTheFlame.Puzzle
         public int State { get; private set; }
         public bool IsSatisfied => State == targetState;
         public string Prompt => "E · 석판 회전";
-        public bool CanInteract => !rotating;
+        // 회전 중(연속 입력 방지)이거나 퍼즐이 이미 풀렸으면 돌릴 수 없다
+        public bool CanInteract => !rotating && (puzzle == null || !puzzle.IsSolved);
+        public bool IsRotating => rotating;
+        public bool GlyphLit { get; private set; }
 
         private bool rotating;
         private float t;
@@ -39,7 +42,7 @@ namespace BelowTheFlame.Puzzle
 
         public void Interact(PlayerInteraction by)
         {
-            if (rotating) return;
+            if (!CanInteract) return;
             State = (State + 1) % 4;
             from = rotor.localRotation;
             to = Quaternion.Euler(0f, 0f, State * 90f);
@@ -59,14 +62,15 @@ namespace BelowTheFlame.Puzzle
                 if (t >= 1f) { rotating = false; if (puzzle != null) puzzle.NotifyChanged(); }
             }
 
-            UpdateGlyph(gm.Fire, gm.Player.transform.position);
+            if (gm.Fire != null && gm.Player != null) UpdateGlyph(gm.Fire, gm.Player.transform.position);
         }
 
         private void UpdateGlyph(FireController fire, Vector3 playerPos)
         {
-            if (glyphRenderer == null) return;
             bool lit = fire.IsLit && fire.Mode == FlameMode.High
                        && Vector3.Distance(playerPos, transform.position) <= fire.LightRadius;
+            GlyphLit = lit;
+            if (glyphRenderer == null) return;
             glyphRenderer.GetPropertyBlock(mpb);
             mpb.SetColor(EmissionId, lit ? glyphGlow : Color.black);
             glyphRenderer.SetPropertyBlock(mpb);

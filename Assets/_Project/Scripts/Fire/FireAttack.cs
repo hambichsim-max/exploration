@@ -75,13 +75,18 @@ namespace BelowTheFlame.Fire
 
             hitThisAttack.Clear();
             int n = Physics.OverlapSphereNonAlloc(o, cfg.attackRange, hits, targetMask, QueryTriggerInteraction.Collide);
+            // 가까운 대상부터 처리한다. OverlapSphere 결과 순서는 정해져 있지 않아서,
+            // 화로 두 개가 한 번에 맞으면 점화 순서(=퍼즐 성공/실패)가 매번 달라질 수 있다.
+            SortByDistance(n, o);
             for (int i = 0; i < n; i++)
             {
                 var target = hits[i].GetComponentInParent<IFlameTarget>();
                 if (target == null || hitThisAttack.Contains(target)) continue;
 
                 // 각도·벽 판정은 콜라이더에서 기준점에 가장 가까운 점으로 (큰 대상도 가장자리에 닿으면 맞음)
-                Vector3 p = hits[i].ClosestPoint(o);
+                var col = hits[i];
+                bool concaveMesh = col is MeshCollider mc && !mc.convex;  // ClosestPoint 미지원
+                Vector3 p = concaveMesh ? col.bounds.ClosestPoint(o) : col.ClosestPoint(o);
                 if ((p - o).sqrMagnitude < 0.0001f) p = hits[i].bounds.center;
                 Vector3 to = p - o;
                 Vector3 flat = new Vector3(to.x, 0f, to.z);
@@ -95,6 +100,20 @@ namespace BelowTheFlame.Fire
                 target.OnFlameHit(flat.normalized);
             }
             return hitThisAttack.Count;
+        }
+
+        // 할당 없는 삽입 정렬 (n ≤ 32). 바닥·벽(볼록하지 않은 MeshCollider 포함)도 섞여 있으므로
+        // Collider.ClosestPoint 대신 bounds 기준으로 거리를 잰다.
+        private void SortByDistance(int n, Vector3 o)
+        {
+            for (int i = 1; i < n; i++)
+            {
+                var c = hits[i];
+                float d = c.bounds.SqrDistance(o);
+                int j = i - 1;
+                while (j >= 0 && hits[j].bounds.SqrDistance(o) > d) { hits[j + 1] = hits[j]; j--; }
+                hits[j + 1] = c;
+            }
         }
 
         private void OnDrawGizmosSelected()
