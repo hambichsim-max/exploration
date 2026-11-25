@@ -1,0 +1,154 @@
+using System;
+using System.Collections;
+using BelowTheFlame.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace BelowTheFlame.Story
+{
+    /// <summary>
+    /// 2D 스토리 컷 재생기 (프로토타입).
+    /// 그림 한 장 + 자막, 팬/줌 모션, 페이드. 클릭·Space로 다음 컷, Esc로 전체 건너뛰기.
+    /// 재생 중에는 GameState.Cutscene이라 게임플레이 틱이 멈춘다.
+    ///
+    /// UI 구성: 전체 화면 Canvas(정렬 순서 높게) > Root(CanvasGroup)
+    ///   > Background(검정 Image) > Frame(RectMask2D) > PanelImage(Image, 화면보다 약간 크게)
+    ///   > FlameOverlay(선택, 주황 Image) > Caption(TMP) > Hint(TMP, "클릭하여 계속 · Esc 건너뛰기")
+    /// </summary>
+    public class StoryPlayer : MonoBehaviour
+    {
+        public static StoryPlayer Instance { get; private set; }
+
+        [SerializeField] private CanvasGroup root;
+        [SerializeField] private RectTransform panelRect;
+        [SerializeField] private Image panelImage;
+        [SerializeField] private TMP_Text caption;
+        [SerializeField] private Image flameOverlay;
+        [SerializeField] private float zoomAmount = 0.12f;   // 줌 모션 크기
+        [SerializeField] private float panAmount = 80f;      // 팬 모션 거리(px)
+
+        public bool IsPlaying { get; private set; }
+
+        private GameState stateBefore;
+
+        private void Awake()
+        {
+            Instance = this;
+            if (root != null) { root.alpha = 0f; root.gameObject.SetActive(false); }
+        }
+
+        /// <summary>시퀀스를 재생하고 끝나면 onFinished를 부른다. 재생 전 게임 상태로 돌아간다.</summary>
+        public void Play(StorySequence seq, Action onFinished = null, bool restorePreviousState = true)
+        {
+            if (seq == null || IsPlaying) { onFinished?.Invoke(); return; }
+            StartCoroutine(PlayRoutine(seq, onFinished, restorePreviousState));
+        }
+
+        private IEnumerator PlayRoutine(StorySequence seq, Action onFinished, bool restore)
+        {
+            IsPlaying = true;
+            var gm = GameManager.Instance;
+            stateBefore = gm != null ? gm.State : GameState.Playing;
+            gm?.SetState(GameState.Cutscene);
+
+            root.gameObject.SetActive(true);
+            yield return Fade(0f, 1f, seq.fadeTime);
+
+            bool skipped = false;
+            foreach (var panel in seq.panels)
+            {
+                if (panel == null) continue;
+                ShowPanel(panel);
+
+                float t = 0f;
+                // 한 프레임 넘겨서 이전 클릭이 바로 넘기지 않게
+                yield return null;
+                while (true)
+                {
+                    t += Time.unscaledDeltaTime;
+                    ApplyMotion(panel, Mathf.Clamp01(t / Mathf.Max(0.01f, panel.motionTime)));
+                    Flicker(panel);
+
+                    if (EscPressed()) { skipped = true; break; }
+                    if (NextPressed()) break;
+                    yield return null;
+                }
+                if (skipped) break;
+            }
+
+            yield return Fade(1f, 0f, seq.fadeTime);
+            root.gameObject.SetActive(false);
+            IsPlaying = false;
+
+            if (restore && gm != null) gm.SetState(stateBefore == GameState.Cutscene ? GameState.Playing : stateBefore);
+            onFinished?.Invoke();
+        }
+
+        private void ShowPanel(StoryPanel p)
+        {
+            panelImage.sprite = p.image;
+            panelImage.enabled = p.image != null;
+            caption.text = p.caption;
+            panelRect.anchoredPosition = Vector2.zero;
+            panelRect.localScale = Vector3.one;
+            if (flameOverlay != null) flameOverlay.enabled = p.flameFlicker;
+        }
+
+        private void ApplyMotion(StoryPanel p, float k)
+        {
+            float e = Mathf.SmoothStep(0f, 1f, k);
+            float baseScale = 1f + zoomAmount; // 팬할 여유를 위해 살짝 크게
+            switch (p.motion)
+            {
+                case PanelMotion.ZoomIn: panelRect.localScale = Vector3.one * Mathf.Lerp(1f, 1f + zoomAmount, e); break;
+                case PanelMotion.ZoomOut: panelRect.localScale = Vector3.one * Mathf.Lerp(1f + zoomAmount, 1f, e); break;
+                case PanelMotion.PanLeft: Pan(baseScale, new Vector2(panAmount, 0f), new Vector2(-panAmount, 0f), e); break;
+                case PanelMotion.PanRight: Pan(baseScale, new Vector2(-panAmount, 0f), new Vector2(panAmount, 0f), e); break;
+                case PanelMotion.PanUp: Pan(baseScale, new Vector2(0f, panAmount), new Vector2(0f, -panAmount), e); break;
+                case PanelMotion.PanDown: Pan(baseScale, new Vector2(0f, -panAmount), new Vector2(0f, panAmount), e); break;
+            }
+        }
+
+        private void Pan(float scale, Vector2 from, Vector2 to, float e)
+        {
+            panelRect.localScale = Vector3.one * scale;
+            panelRect.anchoredPosition = Vector2.Lerp(from, to, e);
+        }
+
+        private void Flicker(StoryPanel p)
+        {
+            if (flameOverlay == null || !p.flameFlicker) return;
+            var c = flameOverlay.color;
+            c.a = 0.10f + 0.08f * Mathf.PerlinNoise(Time.unscaledTime * 3f, 0f);
+            flameOverlay.color = c;
+        }
+
+        private IEnumerator Fade(float from, float to, float time)
+        {
+            float t = 0f;
+            while (t < time)
+            {
+                t += Time.unscaledDeltaTime;
+                root.alpha = Mathf.Lerp(from, to, t / time);
+                yield return null;
+            }
+            root.alpha = to;
+        }
+
+        private static bool NextPressed()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            return (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                   || (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame));
+        }
+
+        private static bool EscPressed()
+        {
+            var kb = Keyboard.current;
+            return kb != null && kb.escapeKey.wasPressedThisFrame;
+        }
+    }
+}
