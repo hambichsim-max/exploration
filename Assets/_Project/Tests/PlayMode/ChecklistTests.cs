@@ -194,18 +194,28 @@ namespace BelowTheFlame.Tests
             Assert.Less(Vector3.Distance(Player.transform.position, new Vector3(0f, 1.08f, 39f)), 0.5f, "마지막 재점화 지점에서 시작");
         }
 
-        // 8-2. 사망 시 보유 보급품은 사라지고, 재시작하면 맵의 보급품이 다시 생긴다
+        // 8-2. 사망 시 보유 보급품은 사라지고, 마지막 체크포인트 이후 주운 보급품만 다시 생긴다
         [UnityTest]
-        public IEnumerator C08b_Death_ClearsReserve_RespawnsPickups()
+        public IEnumerator C08b_Death_ClearsReserve_RespawnsPickupsSinceCheckpoint()
         {
             yield return LoadScene(MainScene);
             foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None)) d.Open();
             KeepAway("ShadowGuardian", new Vector3(9f, 0f, 56f));
             var cpPos = new Vector3(0f, 1.08f, 39f);            // 보관실 재점화 지점
+
+            // 체크포인트 전: 입구 보급품을 먼저 줍는다
+            FuelPickup early = null;
+            foreach (var p in Object.FindObjectsByType<FuelPickup>(FindObjectsSortMode.None))
+                if (p.transform.position.z < 28f) { early = p; break; }
+            Assert.IsNotNull(early, "입구 보급품");
+            Teleport(early.transform.position + Vector3.up * 0.68f);
+            yield return WaitGameTime(0.2f);
+            Assert.IsFalse(early.gameObject.activeSelf, "입구 보급품을 주움");
+
             Teleport(cpPos);
             yield return WaitGameTime(0.2f);
 
-            // 보관실에서 재점화 지점과 가장 먼 보급품 (재시작 위치에서 바로 다시 줍지 않도록)
+            // 체크포인트 후: 보관실에서 재점화 지점과 가장 먼 보급품 (재시작 위치에서 바로 다시 줍지 않도록)
             FuelPickup pickup = null;
             foreach (var p in Object.FindObjectsByType<FuelPickup>(FindObjectsSortMode.None))
             {
@@ -228,7 +238,8 @@ namespace BelowTheFlame.Tests
             Gm.RestartFromCheckpoint();
             yield return WaitGameTime(0.2f);
             Assert.AreEqual(0, Fire.Reserve, "보유 보급품은 사망 시 사라짐");
-            Assert.IsTrue(pickup.gameObject.activeSelf, "주웠던 보급품이 다시 생김");
+            Assert.IsTrue(pickup.gameObject.activeSelf, "체크포인트 이후 주운 보급품은 다시 생김");
+            Assert.IsFalse(early.gameObject.activeSelf, "체크포인트 전에 주운 보급품은 그대로 먹은 상태");
         }
 
         // 9. 재점화: 연료가 부족해도 진행 가능
