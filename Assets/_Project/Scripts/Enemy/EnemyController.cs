@@ -216,6 +216,7 @@ namespace BelowTheFlame.Enemy
             var gm = GameManager.Instance;
             if (canSeePlayer && gm != null && gm.Player != null) lastSeenPos = gm.Player.transform.position;
             EnterState(EnemyState.Stunned);
+            GameEvents.RaiseEnemyStunned(transform.position + Vector3.up * 0.6f);
         }
 
         // ---------- 상태 전환 ----------

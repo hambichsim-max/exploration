@@ -133,6 +133,11 @@ namespace BelowTheFlame.EditorTools
             Box(geometry, "MidWall_R", new Vector3(3.75f, WallH / 2f, 114f), new Vector3(4.5f, WallH, WallT), obstacleLayer, null);
             Wire(stones, Door(z, "Door_3a", new Vector3(0f, 0f, 114f)).Open);
 
+            // 재앙 4컷 벽화 (동쪽 벽, 서쪽을 봄). 강불을 비추면 발광 (T44)
+            string[] murals = { "S2_1_left_with_fire", "S2_2_fading_fire", "S2_3_dead_brazier", "S2_4_frozen_time" };
+            for (int i = 0; i < murals.Length; i++)
+                Mural(z, "Mural_" + (i + 1), murals[i], new Vector3(5.98f, 2f, 102.5f + i * 3.2f), 90f);
+
             Enemy(z, "FlameStalker", "Assets/_Project/Data/FlameStalker.asset", "M_Dev_Stalker",
                 new Vector3(-3f, 0f, 102f), new Vector3(3f, 0f, 102f), new Vector3(3f, 0f, 112f), new Vector3(-3f, 0f, 112f));
 
@@ -468,6 +473,37 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("obstacleMask").intValue = 1 << obstacleLayer;
             so.FindProperty("eyeRenderer").objectReferenceValue = eye.GetComponent<Renderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>벽화 한 장. yaw 90 = 서쪽(-X)을 봄. 그림은 Art/Story, 머티리얼은 Materials/Murals에 만든다.</summary>
+        private static void Mural(Transform zone, string name, string art, Vector3 pos, float yaw)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Story/{art}.png");
+            if (tex == null) { Debug.LogWarning($"벽화 그림 없음: {art}"); return; }
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Materials/Murals")) AssetDatabase.CreateFolder("Assets/_Project/Materials", "Murals");
+            string path = $"Assets/_Project/Materials/Murals/M_Mural_{art}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat.SetTexture("_BaseMap", tex);
+                mat.SetColor("_BaseColor", new Color(0.55f, 0.5f, 0.45f));   // 어둠 속 벽화라 어둡게
+                mat.SetFloat("_Smoothness", 0.1f);
+                mat.EnableKeyword("_EMISSION");
+                mat.SetTexture("_EmissionMap", tex);
+                mat.SetColor("_EmissionColor", Color.black);
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            Object.DestroyImmediate(q.GetComponent<MeshCollider>());
+            q.transform.SetParent(zone, false);
+            q.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            float aspect = (float)tex.width / Mathf.Max(1, tex.height);
+            q.transform.localScale = new Vector3(2.4f, 2.4f / Mathf.Max(0.4f, aspect), 1f);
+            q.GetComponent<Renderer>().sharedMaterial = mat;
+            q.AddComponent<Mural>();
         }
 
         // ---------------------------------------------------------------- 공통

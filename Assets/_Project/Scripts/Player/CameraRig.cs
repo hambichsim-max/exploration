@@ -15,8 +15,17 @@ namespace BelowTheFlame.Player
         [SerializeField] private float minPitch = -30f;
         [SerializeField] private float maxPitch = 55f;
 
+        [Header("공격 시 카메라 반응 (T34)")]
+        [SerializeField] private float kickPitch = 2.5f;      // 위로 튀는 각도 (초안)
+        [SerializeField] private float kickShake = 0.8f;      // 좌우 흔들림 (초안)
+        [SerializeField] private float kickTime = 0.18f;
+
         private float yaw;
         private float pitch;
+        private float kickLeft;
+
+        /// <summary>지금 더해지고 있는 반동 각도 (테스트·디버그용).</summary>
+        public float KickOffset { get; private set; }
 
         private void Awake()
         {
@@ -24,16 +33,33 @@ namespace BelowTheFlame.Player
             yaw = transform.eulerAngles.y;
         }
 
+        private void OnEnable() => GameEvents.FlameShockFired += OnShock;
+        private void OnDisable() => GameEvents.FlameShockFired -= OnShock;
+
+        private void OnShock(Vector3 origin, Vector3 dir) => kickLeft = kickTime;
+
         private void LateUpdate()
         {
             var gm = GameManager.Instance;
-            if (input != null && (gm == null || gm.IsPlaying))
+            bool playing = gm == null || gm.IsPlaying;
+            if (input != null && playing)
             {
                 Vector2 look = input.Look;
                 yaw += look.x * sensitivity;
                 pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
             }
-            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            // 반동은 조준값(pitch/yaw)에 쌓지 않고 표시에만 더한다 → 끝나면 원래 조준으로 돌아온다
+            float kp = 0f, ky = 0f;
+            if (kickLeft > 0f && playing)
+            {
+                kickLeft -= Time.deltaTime;
+                float k = Mathf.Clamp01(kickLeft / kickTime);
+                kp = -kickPitch * k;
+                ky = Mathf.Sin(kickLeft * 90f) * kickShake * k;
+            }
+            KickOffset = Mathf.Abs(kp) + Mathf.Abs(ky);
+            transform.rotation = Quaternion.Euler(pitch + kp, yaw + ky, 0f);
         }
     }
 }
