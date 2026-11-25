@@ -1,5 +1,6 @@
 using System;
 using BelowTheFlame.Fire;
+using UnityEngine;
 
 namespace BelowTheFlame.Core
 {
@@ -27,6 +28,13 @@ namespace BelowTheFlame.Core
 
         // 게임 상태
         public static event Action<GameState> GameStateChanged;
+
+        // 연출 (T32 VFX, T34 카메라 반응). 위치·방향만 넘긴다
+        public static event Action<Vector3, Vector3> FlameShockFired;   // 발사 위치, 방향
+        public static event Action<Vector3> EnemyStunned;               // 경직된 몬스터 위치
+
+        public static void RaiseFlameShockFired(Vector3 origin, Vector3 dir) => FlameShockFired?.Invoke(origin, dir);
+        public static void RaiseEnemyStunned(Vector3 pos) => EnemyStunned?.Invoke(pos);
 
         public static void RaiseFuelChanged(int v) => FuelChanged?.Invoke(v);
         public static void RaiseFuelLow() => FuelLow?.Invoke();

@@ -51,8 +51,10 @@ namespace BelowTheFlame.EditorTools
             Stretch(bar.rectTransform, 2f);
             var fuelText = Txt(root.transform, "FuelText", "100", 26, TextAlignmentOptions.Left);
             Place(fuelText.rectTransform, new Vector2(0, 1), new Vector2(352, -88), new Vector2(80, 30), pivot: new Vector2(0, 0.5f));
+            var flameIcon = Img(root.transform, "FlameIcon", new Color(1f, 0.55f, 0.2f), null);   // HudFx가 그림을 채운다
+            Place(flameIcon.rectTransform, new Vector2(0, 1), new Vector2(56, -128), new Vector2(30, 30));
             var flameText = Txt(root.transform, "FlameText", "중불 · 연료 0/2", 24, TextAlignmentOptions.Left);
-            Place(flameText.rectTransform, new Vector2(0, 1), new Vector2(40, -124), new Vector2(420, 32), pivot: new Vector2(0, 0.5f));
+            Place(flameText.rectTransform, new Vector2(0, 1), new Vector2(80, -128), new Vector2(420, 32), pivot: new Vector2(0, 0.5f));
 
             // --- 위 가운데: 구역 / 오른쪽 위: 퍼즐 진행 ---
             var zoneText = Txt(root.transform, "ZoneText", "", 30, TextAlignmentOptions.Center);
@@ -86,6 +88,19 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("clearPanel").objectReferenceValue = clear;
             so.FindProperty("clearStatsText").objectReferenceValue = clear.transform.Find("Body").GetComponent<TMP_Text>();
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // T45 HUD 2D 연출
+            var overGroup = over.AddComponent<CanvasGroup>();
+            var ember = Img(over.transform, "Ember", new Color(1f, 0.55f, 0.2f), null);
+            Place(ember.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(90, 110));
+            var fx = root.AddComponent<HudFx>();
+            var fso = new SerializedObject(fx);
+            fso.FindProperty("flameIcon").objectReferenceValue = flameIcon;
+            var fh = fso.FindProperty("hearts"); fh.arraySize = 3;
+            for (int i = 0; i < 3; i++) fh.GetArrayElementAtIndex(i).objectReferenceValue = hearts[i];
+            fso.FindProperty("gameOverGroup").objectReferenceValue = overGroup;
+            fso.FindProperty("gameOverEmber").objectReferenceValue = ember;
+            fso.ApplyModifiedPropertiesWithoutUndo();
 
             // --- EventSystem (Input System 전용 프로젝트이므로 InputSystemUIInputModule) ---
             if (Object.FindFirstObjectByType<EventSystem>() == null)

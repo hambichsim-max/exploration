@@ -20,6 +20,9 @@ namespace BelowTheFlame.Fire
         public int Reserve { get; private set; }
         public bool IsLit { get; private set; } = true;
 
+        /// <summary>횃불 불꽃 위치 (소화 연기 등 연출용).</summary>
+        public Vector3 TorchPosition => torchLight != null ? torchLight.transform.position : transform.position + Vector3.up;
+
         /// <summary>현재 시야 반경. 꺼져 있으면 0.</summary>
         public float LightRadius => IsLit ? config.RadiusOf(Mode) : 0f;
 

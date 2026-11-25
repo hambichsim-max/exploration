@@ -66,6 +66,9 @@ namespace BelowTheFlame.Fire
             cooldown = cfg.attackCooldown;
             if (attackVfx != null) attackVfx.Play();
             Sfx.Play(SfxId.FlameShock);
+            Vector3 fxFrom = origin != null ? origin.position : SenseOrigin;
+            Vector3 fxDir = transform.forward; fxDir.y = 0f;
+            GameEvents.RaiseFlameShockFired(fxFrom, fxDir.normalized);
             return Fire(cfg);
         }
 
