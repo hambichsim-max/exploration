@@ -126,8 +126,12 @@
 
 **Main.unity는 `BelowTheFlame > Build HUD`로 만든다** (`Assets/_Project/Editor/HudBuilder.cs`, 기존 "HUD"는 지우고 다시).
 - TMP Essential Resources(`Assets/TextMesh Pro`)가 필요하다
-- 한글: TMP 기본 폰트에 한글이 없어서 실행 시 OS의 "맑은 고딕"을 대체 폰트로 붙인다 (`KoreanFontFallback`).
-  폰트 파일은 저장소에 넣지 않는다. 한글 폰트가 없는 OS에서는 네모로 보이므로 배포 전에는 OFL 폰트(예: Noto Sans KR)로 바꿀 것
+- 한글: TMP 기본 폰트(LiberationSans)에 한글이 없어서 `Fonts/NotoSansKR SDF`(Noto Sans KR, OFL)를
+  **TMP Settings의 Fallback Font Assets**에 등록해 두었다. 에디터·플레이·빌드 모두 같은 폰트로 나온다.
+  - 동적 폰트라 필요한 글자만 아틀라스에 채운다. 빌드할 때 채워진 데이터를 비운다 (Clear Dynamic Data On Build)
+  - 가변 폰트 기본 굵기가 가늘어서 머티리얼 Face Dilate 0.18로 두껍게 했다
+  - 다른 한글 폰트로 바꾸려면 Window > TextMeshPro > Font Asset Creator로 만들고 TMP Settings의 Fallback을 교체
+  - 라이선스: SIL Open Font License 1.1 — 배포할 때 `Fonts/OFL.txt`(공식 라이선스 전문)를 함께 둔다
 - EventSystem은 `InputSystemUIInputModule` (Input System 전용 프로젝트)
 - 클리어 화면 "처음부터"는 씬을 다시 불러온다 (`HUDView.OnClickRestartGame`)
 
