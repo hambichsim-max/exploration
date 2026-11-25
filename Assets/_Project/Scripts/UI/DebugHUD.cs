@@ -40,17 +40,37 @@ namespace BelowTheFlame.UI
 
             style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 14 };
 
+            // 아직 씬에 없는 시스템(D2엔 체력·몬스터·퍼즐 없음)은 "-"로 표시한다.
             sb.Clear();
-            var f = gm.Fire;
-            sb.AppendLine($"State {gm.State}   GameTime {gm.GameTime:0.0}s");
-            sb.AppendLine($"Fuel {f.Fuel:0.0}  Mode {f.Mode}  Lit {f.IsLit}  Reserve {f.Reserve}  Radius {f.LightRadius:0.0}m");
-            sb.AppendLine($"HP {gm.PlayerHealth.Current}/{gm.PlayerHealth.Max}  Pos {gm.Player.transform.position:F1}");
-            sb.AppendLine("-- Enemies");
-            foreach (var e in enemies) if (e != null) sb.AppendLine($"{e.name} ({e.Config.displayName}): {e.State}");
-            sb.AppendLine("-- Puzzles");
-            foreach (var p in puzzles) if (p != null) sb.AppendLine($"{p.name}: {(p.IsSolved ? "완료" : "진행 중")}");
+            int lines = 0;
+            sb.AppendLine($"State {gm.State}   GameTime {gm.GameTime:0.0}s"); lines++;
 
-            GUI.Box(new Rect(10, 10, 520, 24 + 18 * (6 + enemies.Length + puzzles.Length)), sb.ToString(), style);
+            var f = gm.Fire;
+            if (f != null && f.Config != null)
+                sb.AppendLine($"Fuel {f.Fuel:0.0}  Mode {f.Mode}  Lit {f.IsLit}  Reserve {f.Reserve}  Radius {f.LightRadius:0.0}m  Drain {(f.IsLit ? f.Config.RateOf(f.Mode) : 0f):0.00}/s");
+            else
+                sb.AppendLine("Fuel -");
+            lines++;
+
+            string hp = gm.PlayerHealth != null ? $"{gm.PlayerHealth.Current}/{gm.PlayerHealth.Max}" : "-";
+            string pos = gm.Player != null ? gm.Player.transform.position.ToString("F1") : "-";
+            sb.AppendLine($"HP {hp}  Pos {pos}"); lines++;
+
+            sb.AppendLine("-- Enemies"); lines++;
+            foreach (var e in enemies)
+            {
+                if (e == null) continue;
+                string kind = e.Config != null ? e.Config.displayName : "?";
+                sb.AppendLine($"{e.name} ({kind}): {e.State}"); lines++;
+            }
+            sb.AppendLine("-- Puzzles"); lines++;
+            foreach (var p in puzzles)
+            {
+                if (p == null) continue;
+                sb.AppendLine($"{p.name}: {(p.IsSolved ? "완료" : "진행 중")}"); lines++;
+            }
+
+            GUI.Box(new Rect(10, 10, 560, 24 + 18 * lines), sb.ToString(), style);
         }
     }
 }
