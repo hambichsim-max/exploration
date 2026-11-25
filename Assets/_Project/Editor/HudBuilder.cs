@@ -21,10 +21,43 @@ namespace BelowTheFlame.EditorTools
         private static readonly Color Ink = new Color(1f, 0.93f, 0.82f);
         private static readonly Color Ember = new Color(1f, 0.55f, 0.2f);
 
+        public const string PrefabPath = "Assets/_Project/Prefabs/UI/HUD.prefab";
+
+        /// <summary>
+        /// HUD는 프리팹(Prefabs/UI/HUD.prefab)이다. 배치·색·글꼴은 프리팹을 열어 에디터에서 고친다.
+        /// 이 메뉴는 프리팹이 없을 때 기본 HUD를 한 번 만들고, 씬에 없으면 프리팹을 놓기만 한다 (기존 것은 덮어쓰지 않는다).
+        /// </summary>
         [MenuItem("BelowTheFlame/Build HUD")]
         public static void Build()
         {
             if (Application.isPlaying) { Debug.LogError("플레이 모드에서는 HUD를 만들 수 없습니다."); return; }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (prefab != null)
+            {
+                if (GameObject.Find("HUD") == null)
+                {
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    inst.name = "HUD";
+                    EditorSceneManager.MarkSceneDirty(inst.scene);
+                    Debug.Log("HUD 프리팹을 씬에 놓았습니다.");
+                }
+                else Debug.Log("HUD가 이미 있습니다. 배치는 HUD 프리팹을 열어 고치세요. (처음부터 다시 만들려면 Rebuild HUD Prefab)");
+                SceneSetup();
+                return;
+            }
+            CreateDefault();
+        }
+
+        [MenuItem("BelowTheFlame/Rebuild HUD Prefab (덮어쓰기)")]
+        public static void Rebuild()
+        {
+            if (!EditorUtility.DisplayDialog("HUD 프리팹 덮어쓰기",
+                    "HUD 프리팹을 기본 배치로 다시 만듭니다. 프리팹에서 손으로 고친 배치·그림이 모두 사라집니다.", "덮어쓰기", "취소")) return;
+            CreateDefault();
+        }
+
+        private static void CreateDefault()
+        {
             var old = GameObject.Find("HUD");
             if (old != null) Object.DestroyImmediate(old);
 
@@ -52,7 +85,7 @@ namespace BelowTheFlame.EditorTools
             var fuelText = Txt(root.transform, "FuelText", "100", 26, TextAlignmentOptions.Left);
             Place(fuelText.rectTransform, new Vector2(0, 1), new Vector2(352, -88), new Vector2(80, 30), pivot: new Vector2(0, 0.5f));
             var flameIcon = Img(root.transform, "FlameIcon", new Color(1f, 0.55f, 0.2f), null);   // HudFx가 그림을 채운다
-            Place(flameIcon.rectTransform, new Vector2(0, 1), new Vector2(56, -128), new Vector2(30, 30));
+            Place(flameIcon.rectTransform, new Vector2(0, 1), new Vector2(56, -128), new Vector2(30, 38));
             var flameText = Txt(root.transform, "FlameText", "중불 · 연료 0/2", 24, TextAlignmentOptions.Left);
             Place(flameText.rectTransform, new Vector2(0, 1), new Vector2(80, -128), new Vector2(420, 32), pivot: new Vector2(0, 0.5f));
 
@@ -89,9 +122,11 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("clearStatsText").objectReferenceValue = clear.transform.Find("Body").GetComponent<TMP_Text>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // T45 HUD 2D 연출
+            // T45 HUD 2D 연출 (임시 원 그림은 에셋으로 넣어 에디터에서도 보이고 바로 교체할 수 있게)
+            var dot = UiSprites.SoftDot();
+            flameIcon.sprite = dot;
             var overGroup = over.AddComponent<CanvasGroup>();
-            var ember = Img(over.transform, "Ember", new Color(1f, 0.55f, 0.2f), null);
+            var ember = Img(over.transform, "Ember", new Color(1f, 0.55f, 0.2f), dot);
             Place(ember.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(90, 110));
             var fx = root.AddComponent<HudFx>();
             var fso = new SerializedObject(fx);
@@ -102,6 +137,16 @@ namespace BelowTheFlame.EditorTools
             fso.FindProperty("gameOverEmber").objectReferenceValue = ember;
             fso.ApplyModifiedPropertiesWithoutUndo();
 
+            UiSprites.EnsureFolder(System.IO.Path.GetDirectoryName(PrefabPath).Replace('\\', '/'));
+            PrefabUtility.SaveAsPrefabAssetAndConnect(root, PrefabPath, InteractionMode.AutomatedAction);
+            SceneSetup();
+            EditorSceneManager.MarkSceneDirty(root.scene);
+            Debug.Log("HUD 프리팹 생성 완료: " + PrefabPath);
+        }
+
+        /// <summary>씬 쪽 준비: EventSystem, F3 디버그 HUD 숨김.</summary>
+        private static void SceneSetup()
+        {
             // --- EventSystem (Input System 전용 프로젝트이므로 InputSystemUIInputModule) ---
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {
@@ -117,9 +162,6 @@ namespace BelowTheFlame.EditorTools
                 dso.FindProperty("visible").boolValue = false;
                 dso.ApplyModifiedPropertiesWithoutUndo();
             }
-
-            EditorSceneManager.MarkSceneDirty(root.scene);
-            Debug.Log("HUD 생성 완료");
         }
 
         private static GameObject Panel(Transform parent, string name, string title, string body, Sprite sprite, params (string label, UnityAction action)[] buttons)

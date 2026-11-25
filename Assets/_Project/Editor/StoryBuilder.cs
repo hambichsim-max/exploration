@@ -24,33 +24,33 @@ namespace BelowTheFlame.EditorTools
     /// - 회상 H1~H3 → 재점화 지점, 엔딩 H4 → E1 → ClearGame
     /// 그래이박스 레벨을 다시 만들면 LevelGrayboxBuilder가 WireLevel을 다시 부른다.
     /// </summary>
-    [InitializeOnLoad]
+    // 에디터를 열 때 자동으로 실행하던 기능은 없앴다 (씬·UI를 코드가 몰래 다시 만들지 않게).
+    // StoryUI는 프리팹(Prefabs/UI/StoryUI.prefab), 컷 내용은 Data/Story/Story_*.asset을 에디터에서 직접 고친다.
     public static class StoryBuilder
     {
-        // 저장소를 받은 뒤 처음 열 때 Main.unity에 스토리 UI가 없으면 한 번 자동으로 만든다.
-        static StoryBuilder()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                // 배치 모드(빌드·CI)에서는 씬을 바꾸거나 대화상자를 띄우지 않는다
-                if (Application.isBatchMode) return;
-                if (Application.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return;
-                if (!File.Exists(MainScene) || File.ReadAllText(MainScene).Contains("m_Name: StoryUI")) return;
-                if (SessionState.GetBool("BTF_StoryAutoBuild", false)) return;
-                SessionState.SetBool("BTF_StoryAutoBuild", true);
-                Debug.Log("Main.unity에 스토리 UI가 없어 자동으로 만듭니다 (BelowTheFlame/Build Story, Title and Audio).");
-                Build();
-            };
-        }
-
+        public const string PrefabPath = "Assets/_Project/Prefabs/UI/StoryUI.prefab";
         private const string MainScene = "Assets/_Project/Scenes/Main.unity";
         private const string ArtDir = "Assets/_Project/Art/Story";
         private const string DataDir = "Assets/_Project/Data/Story";
         private static readonly Color Ink = new Color(1f, 0.93f, 0.82f);
         private static readonly Color Ember = new Color(1f, 0.55f, 0.2f);
 
+        /// <summary>
+        /// 없는 것만 만든다: 컷 시퀀스 에셋, StoryUI 프리팹(없으면 기본 배치로 생성), 씬의 StoryUI·Audio, 회상·엔딩 연결.
+        /// 이미 있는 시퀀스 에셋과 프리팹은 덮어쓰지 않는다.
+        /// </summary>
         [MenuItem("BelowTheFlame/Build Story, Title and Audio")]
-        public static void Build()
+        public static void Build() => BuildInternal(overwritePrefab: false);
+
+        [MenuItem("BelowTheFlame/Rebuild StoryUI Prefab (덮어쓰기)")]
+        public static void Rebuild()
+        {
+            if (!EditorUtility.DisplayDialog("StoryUI 프리팹 덮어쓰기",
+                    "타이틀·컷신 UI 프리팹을 기본 배치로 다시 만듭니다. 프리팹에서 손으로 고친 배치·그림이 사라집니다.\n(컷 시퀀스 에셋은 그대로 둡니다)", "덮어쓰기", "취소")) return;
+            BuildInternal(overwritePrefab: true);
+        }
+
+        private static void BuildInternal(bool overwritePrefab)
         {
             if (Application.isPlaying) { Debug.LogError("플레이 모드에서는 실행할 수 없습니다."); return; }
             if (EditorSceneManager.GetActiveScene().path != MainScene)
@@ -62,17 +62,28 @@ namespace BelowTheFlame.EditorTools
             ImportSprites();
             var seq = BuildSequences();
 
-            var old = GameObject.Find("StoryUI"); if (old != null) Object.DestroyImmediate(old);
-            var oldAudio = GameObject.Find("Audio"); if (oldAudio != null) Object.DestroyImmediate(oldAudio);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var existing = GameObject.Find("StoryUI");
+            if (prefab == null || overwritePrefab)
+            {
+                if (existing != null) Object.DestroyImmediate(existing);
+                var root = BuildStoryUI(seq);
+                UiSprites.EnsureFolder(Path.GetDirectoryName(PrefabPath).Replace('\\', '/'));
+                PrefabUtility.SaveAsPrefabAssetAndConnect(root, PrefabPath, InteractionMode.AutomatedAction);
+            }
+            else if (existing == null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                inst.name = "StoryUI";
+            }
 
-            BuildStoryUI(seq);
-            new GameObject("Audio", typeof(SfxPlayer));
+            if (GameObject.Find("Audio") == null) new GameObject("Audio", typeof(SfxPlayer));
             WireLevel();
 
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("스토리·타이틀·임시 사운드 생성 완료 (Main.unity 저장됨)");
+            Debug.Log("스토리·타이틀·임시 사운드 준비 완료 (Main.unity 저장됨)");
         }
 
         // ---------------------------------------------------------------- 그림
@@ -136,17 +147,19 @@ namespace BelowTheFlame.EditorTools
 
         private static StorySequence Seq(string id, string title, params StoryPanel[] panels)
         {
+            // 이미 있으면 그대로 쓴다 — 자막·그림·모션은 에셋에서 고친 값이 우선 (코드가 덮어쓰지 않게)
             string path = $"{DataDir}/Story_{id}.asset";
             var a = AssetDatabase.LoadAssetAtPath<StorySequence>(path);
-            if (a == null) { a = ScriptableObject.CreateInstance<StorySequence>(); AssetDatabase.CreateAsset(a, path); }
+            if (a != null) return a;
+            a = ScriptableObject.CreateInstance<StorySequence>();
             a.id = id; a.title = title; a.panels = panels; a.fadeTime = 0.6f;
-            EditorUtility.SetDirty(a);
+            AssetDatabase.CreateAsset(a, path);
             return a;
         }
 
         // ---------------------------------------------------------------- UI
 
-        private static void BuildStoryUI(Seqs seq)
+        private static GameObject BuildStoryUI(Seqs seq)
         {
             var root = new GameObject("StoryUI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 20; // HUD(10) 위
@@ -221,6 +234,7 @@ namespace BelowTheFlame.EditorTools
             UnityEventTools.AddPersistentListener(OnFinished(h4), e1.PlayNow);
 
             // 회상 시퀀스는 WireLevel에서 쓰도록 이름으로 찾는다
+            return root;
         }
 
         // ---------------------------------------------------------------- 레벨 연결

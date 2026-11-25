@@ -18,10 +18,17 @@ namespace BelowTheFlame.UI
         [SerializeField] private Image[] hearts;
         [SerializeField] private CanvasGroup gameOverGroup;
         [SerializeField] private Image gameOverEmber;
-        [SerializeField] private float[] modeScale = { 0.7f, 1f, 1.35f };   // 약, 중, 강
+        [Tooltip("에디터에서 정한 아이콘 크기에 곱하는 배율 (약, 중, 강)")]
+        [SerializeField] private float[] modeScale = { 0.7f, 1f, 1.35f };
+        [SerializeField] private float outScale = 0.55f;
+        [Tooltip("소화됐을 때 아이콘 색. 불이 켜졌을 때 색은 에디터에서 Image에 정한 색")]
+        [SerializeField] private Color smokeColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
 
-        private static readonly Color FlameColor = new Color(1f, 0.55f, 0.2f);
-        private static readonly Color SmokeColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
+        // 에디터에서 정한 값 (코드는 이 값을 기준으로만 움직인다)
+        private Vector3 iconBaseScale = Vector3.one;
+        private Color flameColor = new Color(1f, 0.55f, 0.2f);
+        private Vector3 emberBaseScale = Vector3.one;
+        private Color emberColor = new Color(1f, 0.55f, 0.2f);
 
         private FlameMode mode = FlameMode.Mid;
         private bool extinguished;
@@ -29,7 +36,8 @@ namespace BelowTheFlame.UI
         private int lastHp = int.MaxValue;
         private float gameOverT = -1f;
 
-        public float FlameIconScale => flameIcon != null ? flameIcon.rectTransform.localScale.x : 0f;
+        /// <summary>에디터 기준 크기 대비 현재 배율.</summary>
+        public float FlameIconScale => flameIcon != null ? flameIcon.rectTransform.localScale.x / Mathf.Max(0.0001f, iconBaseScale.x) : 0f;
         public bool FlameIconIsSmoke => extinguished;
         public int ActiveHeartBreaks { get; private set; }
         public float GameOverAlpha => gameOverGroup != null ? gameOverGroup.alpha : 0f;
@@ -54,8 +62,19 @@ namespace BelowTheFlame.UI
 
         private void Awake()
         {
-            if (flameIcon != null && flameIcon.sprite == null) flameIcon.sprite = SoftDot();
-            if (gameOverEmber != null && gameOverEmber.sprite == null) gameOverEmber.sprite = SoftDot();
+            // 그림이 비어 있을 때만 임시 원을 쓴다 (프리팹에 그림을 넣으면 그 그림을 쓴다)
+            if (flameIcon != null)
+            {
+                if (flameIcon.sprite == null) flameIcon.sprite = SoftDot();
+                iconBaseScale = flameIcon.rectTransform.localScale;
+                flameColor = flameIcon.color;
+            }
+            if (gameOverEmber != null)
+            {
+                if (gameOverEmber.sprite == null) gameOverEmber.sprite = SoftDot();
+                emberBaseScale = gameOverEmber.rectTransform.localScale;
+                emberColor = gameOverEmber.color;
+            }
         }
 
         private void OnMode(FlameMode m) => mode = m;
@@ -84,11 +103,11 @@ namespace BelowTheFlame.UI
             // 불꽃 아이콘
             if (flameIcon != null)
             {
-                float target = extinguished ? 0.55f : modeScale[(int)mode];
+                float target = extinguished ? outScale : modeScale[(int)mode];
                 iconScale = Mathf.MoveTowards(iconScale, target, dt * 3f);
                 float flicker = extinguished ? 1f : 1f + 0.08f * (Mathf.PerlinNoise(Time.unscaledTime * 6f, 0f) - 0.5f) * 2f;
-                flameIcon.rectTransform.localScale = new Vector3(iconScale, iconScale * 1.25f * flicker, 1f);
-                flameIcon.color = Color.Lerp(flameIcon.color, extinguished ? SmokeColor : FlameColor, dt * 6f);
+                flameIcon.rectTransform.localScale = Vector3.Scale(iconBaseScale, new Vector3(iconScale, iconScale * flicker, 1f));
+                flameIcon.color = Color.Lerp(flameIcon.color, extinguished ? smokeColor : flameColor, dt * 6f);
             }
 
             // 게임오버: 0.8초 동안 나타나고, 불씨는 1.6초에 걸쳐 꺼진다
@@ -99,8 +118,8 @@ namespace BelowTheFlame.UI
                 if (gameOverEmber != null)
                 {
                     float k = Mathf.Clamp01(gameOverT / 1.6f);
-                    gameOverEmber.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0.05f, k);
-                    gameOverEmber.color = Color.Lerp(FlameColor, new Color(0.2f, 0.2f, 0.2f, 0f), k);
+                    gameOverEmber.rectTransform.localScale = emberBaseScale * Mathf.Lerp(1f, 0.05f, k);
+                    gameOverEmber.color = Color.Lerp(emberColor, new Color(0.2f, 0.2f, 0.2f, 0f), k);
                 }
             }
         }
@@ -120,11 +139,12 @@ namespace BelowTheFlame.UI
             float t = 0f;
             var rt = img.rectTransform;
             Color c0 = img.color;
+            Vector3 s0 = rt.localScale;
             while (t < 0.45f)
             {
                 t += Time.unscaledDeltaTime;
                 float k = t / 0.45f;
-                rt.localScale = Vector3.one * (1f + 0.8f * k);
+                rt.localScale = s0 * (1f + 0.8f * k);
                 rt.localRotation = Quaternion.Euler(0f, 0f, 25f * k);
                 img.color = new Color(1f, Mathf.Lerp(c0.g, 0.9f, k), Mathf.Lerp(c0.b, 0.9f, k), 1f - k);
                 yield return null;

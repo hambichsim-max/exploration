@@ -6,7 +6,7 @@
 
 ## 처음 한 번
 
-- [x] 저장소를 받고 Unity로 열기 → Main.unity에 스토리 UI가 자동으로 만들어짐 (안 되면 메뉴 `BelowTheFlame/Build Story, Title and Audio`) → 바뀐 Main.unity 커밋
+- [x] 저장소를 받고 Unity로 열기 → Main.unity에 HUD·StoryUI 프리팹이 들어 있음 (UI는 `Prefabs/UI`에서 고친다)
 - [x] 콘솔에 컴파일 오류가 없는지 확인, Test Runner의 PlayMode 테스트 실행 (22개 통과: 검증 기준 9, 조작 키 9, 타이틀~엔딩 4)
 - 새 에셋을 커밋할 때는 `.meta`도 함께 커밋한다 (빠지면 다른 PC에서 GUID가 새로 생겨 씬 연결이 깨진다)
 
@@ -40,10 +40,8 @@
 
 ## 제출
 
-- [ ] 최종 빌드 — 에디터 없이 시작부터 엔딩까지 (T38)
-  - 빌드: File > Build Profiles > Windows, 씬은 Main 하나 → `Builds/Windows/BelowTheFlame.exe` (Builds는 git 제외)
-  - 그레이박스 상태로 빌드·실행 확인함: 그래픽 켜고 실행 시 오류 없음.
-    빌드에서만 생기던 "몬스터가 NavMesh에 못 올라감" 문제는 고침 (`EnemyController.Start`)
-  - 남은 확인: 빌드로 타이틀부터 엔딩까지 직접 플레이 (검증 기준 10번)
+- [ ] 최종 빌드 — 에디터 없이 시작부터 엔딩까지 (T38, 아트가 들어온 뒤)
+  - 빌드: File > Build Profiles > Windows, 씬은 Main 하나 → `Builds/` (git 제외)
+  - 참고: 빌드에서만 생기던 "몬스터가 NavMesh에 못 올라감" 문제는 미리 고쳐 둠 (`EnemyController.Start`)
 - [ ] 시연 리허설 (T39)
 - [ ] 발표 자료 (T40) — 초안: [Presentation.md](Presentation.md)
