@@ -24,7 +24,9 @@
 - FireController (FireConfig, 자식 횃불의 Point Light·불꽃 파티클 연결)
   - 횃불 구조: `Torch`(오른손 위치) > `Stick`, `FlameTip` > `TorchLight`(Point, 주황, Soft Shadow) + `FlameParticles`(M_Flame)
   - 파티클 크기·양은 불 크기에 따라 0.6 / 1 / 1.6배 (FireController.particleScale)
-- FireAttack (origin = 횃불 끝, obstacleMask = Obstacle)
+- FireAttack (origin = 횃불 끝(VFX 위치), obstacleMask = Obstacle)
+  - 판정 기준점은 횃불 끝이 아니라 플레이어 가슴(중심 + 0.5m). 횃불 끝은 벽에 붙으면 벽 안에 들어가
+    벽 너머 대상이 맞는 문제가 있어서 바꿨다.
 
 참조는 같은 오브젝트의 컴포넌트끼리 Inspector에서 연결한다.
 
@@ -66,6 +68,13 @@
 - 보급품: Trigger + `FuelPickup`
 - 가시: 발판 Trigger + `TrapController(Spike)`, 가시 메쉬에 Trigger + `TrapHitbox`
 - 진자: `TrapController(Pendulum, pivot)`, 추에 Trigger + `TrapHitbox(knockback 2)`
+
+## 7-1. 테스트 전용 (Scripts/Dev)
+
+본 레벨에는 넣지 않는다. 시스템이 생기기 전 확인용.
+- `FlameTargetDummy`: 화염 충격을 맞으면 횟수를 세고 주황색으로 빛남 (몬스터 대용)
+- `DamageZone`: 머무는 동안 피해 1 (함정 대용, 무적 1.2초는 PlayerHealth가 처리)
+- 참고 씬: `Assets/_Project/Scenes/D3_Combat.unity` (판정 지점 2곳, 피해 구역, 보급품 3개, 재점화 지점)
 
 ## 8. UI
 

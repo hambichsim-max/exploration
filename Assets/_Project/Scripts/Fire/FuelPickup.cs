@@ -16,7 +16,7 @@ namespace BelowTheFlame.Fire
         {
             if (!other.CompareTag("Player")) return;
             var gm = GameManager.Instance;
-            if (gm == null || !gm.IsPlaying) return;
+            if (gm == null || !gm.IsPlaying || gm.Fire == null) return;
             if (gm.Fire.AddReserve()) gameObject.SetActive(false);
         }
     }

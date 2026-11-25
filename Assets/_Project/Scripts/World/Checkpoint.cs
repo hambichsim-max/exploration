@@ -30,8 +30,8 @@ namespace BelowTheFlame.World
             if (gm == null || !gm.IsPlaying) return;
 
             gm.SetCheckpoint(this);
-            gm.PlayerHealth.HealFull();
-            gm.Fire.EnsureMinimumFuel(gm.Fire.Config.checkpointMinFuel);
+            if (gm.PlayerHealth != null) gm.PlayerHealth.HealFull();
+            if (gm.Fire != null && gm.Fire.Config != null) gm.Fire.EnsureMinimumFuel(gm.Fire.Config.checkpointMinFuel);
             if (litVisual != null) litVisual.SetActive(true);
             GameEvents.RaiseZoneEntered(zoneName);
         }

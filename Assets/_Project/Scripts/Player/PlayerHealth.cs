@@ -18,11 +18,10 @@ namespace BelowTheFlame.Player
 
         private float invulnerableUntil;
 
-        private void Start()
-        {
-            Current = maxHealth;
-            GameEvents.RaiseHealthChanged(Current);
-        }
+        // 다른 컴포넌트가 Start 전에 읽어도 0이 아니도록 Awake에서 채우고, 이벤트는 구독이 끝난 Start에서 보낸다.
+        private void Awake() => Current = maxHealth;
+
+        private void Start() => GameEvents.RaiseHealthChanged(Current);
 
         /// <returns>실제로 피해를 입었으면 true</returns>
         public bool TakeDamage(int amount = 1)
