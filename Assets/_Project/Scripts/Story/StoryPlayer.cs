@@ -36,16 +36,27 @@ namespace BelowTheFlame.Story
 
         private GameState stateBefore;
 
+        // 재생 중에 들어온 요청은 버리지 않고 차례로 재생한다
+        // (버리면 StoryTrigger가 '이미 봄'으로 기록해 다시는 볼 수 없게 된다)
+        private readonly System.Collections.Generic.Queue<(StorySequence seq, Action done, bool restore)> pending =
+            new System.Collections.Generic.Queue<(StorySequence, Action, bool)>();
+
         private void Awake()
         {
             Instance = this;
             if (root != null) { root.alpha = 0f; root.gameObject.SetActive(false); }
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
         /// <summary>시퀀스를 재생하고 끝나면 onFinished를 부른다. 재생 전 게임 상태로 돌아간다.</summary>
         public void Play(StorySequence seq, Action onFinished = null, bool restorePreviousState = true)
         {
-            if (seq == null || IsPlaying || DisabledForTests) { onFinished?.Invoke(); return; }
+            if (seq == null || DisabledForTests) { onFinished?.Invoke(); return; }
+            if (IsPlaying) { pending.Enqueue((seq, onFinished, restorePreviousState)); return; }
             StartCoroutine(PlayRoutine(seq, onFinished, restorePreviousState));
         }
 
@@ -87,6 +98,13 @@ namespace BelowTheFlame.Story
 
             if (restore && gm != null) gm.SetState(stateBefore == GameState.Cutscene ? GameState.Playing : stateBefore);
             onFinished?.Invoke();
+
+            // onFinished가 새 컷을 바로 재생하지 않았다면 기다리던 요청을 이어서 재생
+            if (!IsPlaying && pending.Count > 0)
+            {
+                var next = pending.Dequeue();
+                Play(next.seq, next.done, next.restore);
+            }
         }
 
         private void ShowPanel(StoryPanel p)

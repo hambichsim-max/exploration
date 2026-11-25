@@ -46,7 +46,14 @@ namespace BelowTheFlame.Story
             PlayNextPrologue();
         }
 
-        public void OnClickQuit() => Application.Quit();
+        public void OnClickQuit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
 
         private void PlayNextPrologue()
         {

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e61158f4bac276f41a04c8e45559af14, type: 3}
+  m_Name: Story_H1
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Story.StorySequence
+  id: H1
+  title: "\uD68C\uC0C1 \u2460"
+  panels:
+  - image: {fileID: 21300000, guid: 5d0716fb898e4b54db8764b964a9b898, type: 3}
+    caption: "\uC544\uB0B4\uB294 \uC2E0\uC758 \uC11D\uD654 \uC800\uC8FC\uB85C \uC8FD\uC5B4\uAC00\uACE0
+      \uC788\uC5C8\uB2E4."
+    motion: 1
+    motionTime: 6
+    flameFlicker: 0
+  fadeTime: 0.6
