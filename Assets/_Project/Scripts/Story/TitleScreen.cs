@@ -18,6 +18,12 @@ namespace BelowTheFlame.Story
         [SerializeField] private bool skipInEditor = false;
 
         private int prologueIndex;
+        private float baseGlowAlpha = 0.6f;   // 에디터에서 정한 불빛 투명도를 기준으로 깜빡인다
+
+        private void Awake()
+        {
+            if (firstFlameGlow != null) baseGlowAlpha = firstFlameGlow.color.a;
+        }
 
         private void Start()
         {
@@ -33,7 +39,7 @@ namespace BelowTheFlame.Story
         {
             if (firstFlameGlow == null || !titlePanel.activeSelf) return;
             var c = firstFlameGlow.color;
-            c.a = 0.55f + 0.25f * Mathf.PerlinNoise(Time.unscaledTime * 2.5f, 0.3f);
+            c.a = baseGlowAlpha * (0.9f + 0.4f * Mathf.PerlinNoise(Time.unscaledTime * 2.5f, 0.3f));
             firstFlameGlow.color = c;
         }
 

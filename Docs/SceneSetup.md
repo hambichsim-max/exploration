@@ -124,7 +124,14 @@
 
 ## 8. UI
 
-**Main.unity는 `BelowTheFlame > Build HUD`로 만든다** (`Assets/_Project/Editor/HudBuilder.cs`, 기존 "HUD"는 지우고 다시).
+**HUD는 프리팹이다: `Assets/_Project/Prefabs/UI/HUD.prefab`.** 배치·색·그림·글꼴은 프리팹을 열어 에디터에서 고친다.
+- 실행 중 연출(`HudFx`, `HUDView`)은 에디터에서 정한 위치·크기·색을 기준으로 그 위에서만 움직인다 (코드가 레이아웃을 덮어쓰지 않음)
+  - 불꽃 아이콘: 에디터 크기 × 불 단계 배율(`HudFx.modeScale`), 켜진 색 = Image 색, 꺼진 색 = `smokeColor`
+  - 연료바 점멸: Image 투명도 기준
+  - 화면 문구("약불/중불/강불", "연료 0/2", 클리어 통계)는 `HUDView` 인스펙터의 문구 칸에서 바꾼다
+- 임시 그림 `UI/Sprites/UI_SoftDot.png` (불꽃 아이콘·게임오버 불씨). 그림이 오면 Image의 sprite만 바꾼다
+- 메뉴 `BelowTheFlame > Build HUD`: 프리팹이 없을 때만 기본 HUD를 만들고, 씬에 없으면 프리팹을 놓는다. 기존 것은 덮어쓰지 않는다
+  - 기본 배치로 되돌리려면 `Rebuild HUD Prefab (덮어쓰기)` (확인 창이 뜬다)
 - TMP Essential Resources(`Assets/TextMesh Pro`)가 필요하다
 - 한글: TMP 기본 폰트(LiberationSans)에 한글이 없어서 `Fonts/NotoSansKR SDF`(Noto Sans KR, OFL)를
   **TMP Settings의 Fallback Font Assets**에 등록해 두었다. 에디터·플레이·빌드 모두 같은 폰트로 나온다.
@@ -142,11 +149,14 @@ Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들
 
 ## 9. 타이틀, 스토리 2D 컷, 임시 사운드
 
-메뉴 **BelowTheFlame/Build Story, Title and Audio** 한 번이면 Main.unity에 모두 붙는다 (여러 번 실행해도 됨).
-저장소를 받은 뒤 Main.unity에 스토리 UI가 없으면 에디터가 처음 열릴 때 자동으로 한 번 실행된다. 끝나면 Main.unity가 저장되니 커밋한다.
+**타이틀·컷신 UI는 프리팹이다: `Assets/_Project/Prefabs/UI/StoryUI.prefab`.** 배치·그림은 프리팹에서, 컷 내용은 시퀀스 에셋에서 고친다.
+에디터를 열 때 자동으로 만들던 기능은 없앴다 (코드가 씬·UI를 몰래 다시 만들지 않게).
 
+- 메뉴 **BelowTheFlame/Build Story, Title and Audio**: 없는 것만 만든다 (시퀀스 에셋, StoryUI 프리팹, 씬의 StoryUI·Audio, 회상·엔딩 연결).
+  이미 있는 시퀀스 에셋과 프리팹은 덮어쓰지 않는다. 기본 배치로 되돌리려면 `Rebuild StoryUI Prefab (덮어쓰기)`
+- 컷 그림의 위치·크기, 불빛 투명도는 프리팹에서 정한 값이 기준이다. 팬/줌 모션은 그 위에 더해진다
 - `Art/Story/*.png`: 세계관 슬라이드를 잘라 둔 임시 그림 → Sprite로 설정
-- `Data/Story/Story_*.asset`: 시퀀스 S1~S3, H1~H4, E1 (그림·자막·모션은 여기서 고친다)
+- `Data/Story/Story_*.asset`: 시퀀스 S1~S3, H1~H4, E1 (그림·자막·모션은 여기서 고친다 — 메뉴를 다시 실행해도 유지)
 - `StoryUI` Canvas(정렬 20): `StoryPlayer` + `TitlePanel`(`TitleScreen`) + `StoryEnding`(H4, E1 트리거)
 - `Audio`: `SfxPlayer` (코드로 만든 임시 효과음, overrides에 실제 클립을 넣으면 교체)
 - 회상 H1~H3: `Checkpoint_Storage`, `Checkpoint_Corridor`, `Checkpoint_Altar`에 `StoryTrigger`

@@ -31,6 +31,19 @@ namespace BelowTheFlame.UI
 
         [SerializeField] private float maxFuel = 100f;
 
+        [Header("문구 (코드 수정 없이 여기서 바꾼다)")]
+        [SerializeField] private string lowLabel = "약불";
+        [SerializeField] private string midLabel = "중불";
+        [SerializeField] private string highLabel = "강불";
+        [SerializeField] private string outLabel = "소화";
+        [Tooltip("{0} = 불 상태, {1} = 보유 보급품, {2} = 최대 보급품")]
+        [SerializeField] private string flameFormat = "{0} · 연료 {1}/{2}";
+        [Tooltip("{0} = 분, {1} = 초(두 자리), {2} = 사망 횟수")]
+        [SerializeField] private string clearStatsFormat = "클리어 시간 {0}:{1:00}\n사망 {2}회";
+        [SerializeField] private int maxReserve = 2;
+
+        private float fuelBarBaseAlpha = 1f;   // 에디터에서 정한 연료바 투명도 기준으로 점멸
+
         private bool fuelLow;
         private FlameMode mode = FlameMode.Mid;
         private int reserve;
@@ -67,6 +80,11 @@ namespace BelowTheFlame.UI
             GameEvents.GameStateChanged -= OnState;
         }
 
+        private void Awake()
+        {
+            if (fuelBar != null) fuelBarBaseAlpha = fuelBar.color.a;
+        }
+
         private void Start()
         {
             SetActive(pausePanel, false);
@@ -92,13 +110,13 @@ namespace BelowTheFlame.UI
         private void RefreshFlame()
         {
             if (flameText == null) return;
-            string m = extinguished ? "소화" : mode switch
+            string m = extinguished ? outLabel : mode switch
             {
-                FlameMode.Low => "약불",
-                FlameMode.High => "강불",
-                _ => "중불"
+                FlameMode.Low => lowLabel,
+                FlameMode.High => highLabel,
+                _ => midLabel
             };
-            flameText.text = $"{m} · 연료 {reserve}/2";
+            flameText.text = string.Format(flameFormat, m, reserve, maxReserve);
         }
 
         private void OnHealth(int hp)
@@ -132,7 +150,7 @@ namespace BelowTheFlame.UI
             if (s == GameState.Clear && clearStatsText != null && GameManager.Instance != null)
             {
                 float t = GameManager.Instance.GameTime;
-                clearStatsText.text = $"클리어 시간 {(int)(t / 60)}:{(int)(t % 60):00}\n사망 {deaths}회";
+                clearStatsText.text = string.Format(clearStatsFormat, (int)(t / 60), (int)(t % 60), deaths);
             }
         }
 
@@ -141,7 +159,7 @@ namespace BelowTheFlame.UI
         {
             if (fuelBar == null) return;
             float a = fuelLow && !extinguished ? 0.4f + 0.6f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6f)) : 1f;
-            var c = fuelBar.color; c.a = a; fuelBar.color = c;
+            var c = fuelBar.color; c.a = fuelBarBaseAlpha * a; fuelBar.color = c;
         }
 
         // 버튼 연결용

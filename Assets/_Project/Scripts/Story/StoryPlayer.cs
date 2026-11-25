@@ -41,9 +41,16 @@ namespace BelowTheFlame.Story
         private readonly System.Collections.Generic.Queue<(StorySequence seq, Action done, bool restore)> pending =
             new System.Collections.Generic.Queue<(StorySequence, Action, bool)>();
 
+        // 에디터에서 잡아 둔 그림 위치·크기·불빛 투명도. 모션은 이 값을 기준으로 더한다 (코드가 레이아웃을 덮어쓰지 않게)
+        private Vector2 basePos;
+        private Vector3 baseScale = Vector3.one;
+        private float baseOverlayAlpha = 0.14f;
+
         private void Awake()
         {
             Instance = this;
+            if (panelRect != null) { basePos = panelRect.anchoredPosition; baseScale = panelRect.localScale; }
+            if (flameOverlay != null) baseOverlayAlpha = flameOverlay.color.a;
             if (root != null) { root.alpha = 0f; root.gameObject.SetActive(false); }
         }
 
@@ -112,37 +119,37 @@ namespace BelowTheFlame.Story
             panelImage.sprite = p.image;
             panelImage.enabled = p.image != null;
             caption.text = p.caption;
-            panelRect.anchoredPosition = Vector2.zero;
-            panelRect.localScale = Vector3.one;
+            panelRect.anchoredPosition = basePos;
+            panelRect.localScale = baseScale;
             if (flameOverlay != null) flameOverlay.enabled = p.flameFlicker;
         }
 
         private void ApplyMotion(StoryPanel p, float k)
         {
             float e = Mathf.SmoothStep(0f, 1f, k);
-            float baseScale = 1f + zoomAmount; // 팬할 여유를 위해 살짝 크게
+            float panScale = 1f + zoomAmount; // 팬할 여유를 위해 살짝 크게 (에디터 기준 크기에 곱함)
             switch (p.motion)
             {
-                case PanelMotion.ZoomIn: panelRect.localScale = Vector3.one * Mathf.Lerp(1f, 1f + zoomAmount, e); break;
-                case PanelMotion.ZoomOut: panelRect.localScale = Vector3.one * Mathf.Lerp(1f + zoomAmount, 1f, e); break;
-                case PanelMotion.PanLeft: Pan(baseScale, new Vector2(panAmount, 0f), new Vector2(-panAmount, 0f), e); break;
-                case PanelMotion.PanRight: Pan(baseScale, new Vector2(-panAmount, 0f), new Vector2(panAmount, 0f), e); break;
-                case PanelMotion.PanUp: Pan(baseScale, new Vector2(0f, panAmount), new Vector2(0f, -panAmount), e); break;
-                case PanelMotion.PanDown: Pan(baseScale, new Vector2(0f, -panAmount), new Vector2(0f, panAmount), e); break;
+                case PanelMotion.ZoomIn: panelRect.localScale = baseScale * Mathf.Lerp(1f, 1f + zoomAmount, e); break;
+                case PanelMotion.ZoomOut: panelRect.localScale = baseScale * Mathf.Lerp(1f + zoomAmount, 1f, e); break;
+                case PanelMotion.PanLeft: Pan(panScale, new Vector2(panAmount, 0f), new Vector2(-panAmount, 0f), e); break;
+                case PanelMotion.PanRight: Pan(panScale, new Vector2(-panAmount, 0f), new Vector2(panAmount, 0f), e); break;
+                case PanelMotion.PanUp: Pan(panScale, new Vector2(0f, panAmount), new Vector2(0f, -panAmount), e); break;
+                case PanelMotion.PanDown: Pan(panScale, new Vector2(0f, -panAmount), new Vector2(0f, panAmount), e); break;
             }
         }
 
         private void Pan(float scale, Vector2 from, Vector2 to, float e)
         {
-            panelRect.localScale = Vector3.one * scale;
-            panelRect.anchoredPosition = Vector2.Lerp(from, to, e);
+            panelRect.localScale = baseScale * scale;
+            panelRect.anchoredPosition = basePos + Vector2.Lerp(from, to, e);
         }
 
         private void Flicker(StoryPanel p)
         {
             if (flameOverlay == null || !p.flameFlicker) return;
             var c = flameOverlay.color;
-            c.a = 0.10f + 0.08f * Mathf.PerlinNoise(Time.unscaledTime * 3f, 0f);
+            c.a = baseOverlayAlpha * (0.7f + 0.6f * Mathf.PerlinNoise(Time.unscaledTime * 3f, 0f));
             flameOverlay.color = c;
         }
 
