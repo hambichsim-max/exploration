@@ -1,5 +1,24 @@
 # 씬 세팅
 
+## 본 레벨 (Main.unity)
+
+`Assets/_Project/Scenes/Main.unity`가 실제 게임 씬이다 (Build Settings 0번).
+레벨 배치는 에디터 스크립트로 만든다: **`BelowTheFlame > Build Graybox Level`** (`Assets/_Project/Editor/LevelGrayboxBuilder.cs`).
+
+- 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`Main_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
+- 씬에 Player·카메라·GameManager가 있어야 한다 (Level 밖에 있으므로 다시 만들어도 유지)
+- `Level/Geometry` = 바닥·벽만 (NavMesh 베이크 대상), `Level/Gameplay` = 구역별 퍼즐·함정·몬스터·재점화 지점·보급품
+- 문·블록·화로·석판은 NavMeshObstacle(Carve)이라 닫힌 문은 몬스터 길도 막는다
+
+| 구역 | z | 내용 |
+| --- | --- | --- |
+| 입구 | 0~28 | 시작 재점화 지점, 보급품 1, 화로 1개 튜토리얼 → 문 1 |
+| 석재 보관실 | 36~66 | 재점화 지점, 압력판 2 + 블록 2 → 문 2, 그림자 수호자, 보급품 2 |
+| 봉인의 회랑 | 74~124 | 재점화 지점, 폭 4m 함정 통로(가시 2·진자 2), 석판 3 → 문 3a, 불꽃 추적자, 화로 3(B2→B1→B3) + 재점화 지점 → 문 3b, 보급품 2 |
+| 최종 제단 | 132~158 | 재점화 지점, 압력판·석판·화로 조합 → 첫 불씨 점등 + `GameManager.ClearGame`, 보급품 1 |
+
+구역 사이는 폭 3m, 길이 8m 통로. 수치는 모두 초안이며 밸런싱(T36)에서 조정한다.
+
 ## 0. 태그·레이어
 
 - 태그 `Player` (플레이어 루트)
