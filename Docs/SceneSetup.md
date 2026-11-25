@@ -28,8 +28,13 @@
 
 ## 4. 카메라
 
-Main Camera + Cinemachine Brain, Cinemachine Camera(ThirdPersonFollow: 거리 3.5, 오른쪽 어깨 오프셋,
-수직 -30~+55°, FOV 65, Deoccluder로 벽 충돌). PlayerController·PlayerInteraction의 카메라 칸은 비워두면 Main Camera를 쓴다.
+- Player 자식 `CameraTarget`(높이 0.6) + `CameraRig`: 마우스로 이 대상을 돌린다 (수직 -30~+55°)
+- Main Camera + Cinemachine Brain
+- Cinemachine Camera(Follow = CameraTarget, FOV 65) + ThirdPersonFollow
+  (거리 3.5, 어깨 오프셋 (0.6, 0.2, 0), Avoid Obstacles 켬, Collision Filter = Obstacle, Ignore Tag = Player)
+- 벽 충돌은 Deoccluder 대신 ThirdPersonFollow 내장 Avoid Obstacles를 쓴다 (Cinemachine 3 권장 방식)
+- PlayerController·PlayerInteraction의 카메라 칸은 비워두면 Main Camera를 쓴다.
+- 참고 씬: `Assets/_Project/Scenes/D1_Movement.unity` (그레이박스, 1m·1.6m 단, 경사로, 좁은 통로)
 
 ## 5. 몬스터
 
