@@ -19,7 +19,9 @@ namespace BelowTheFlame.Core
         Playing,
         Paused,
         GameOver,
-        Clear
+        Clear,
+        Title,      // 타이틀 화면
+        Cutscene    // 2D 스토리 컷 재생 중 (StoryPlayer)
     }
 
     /// <summary>GameManager가 호출하는 갱신 대상. 한 컴포넌트가 여러 그룹에 등록될 수 있다.</summary>

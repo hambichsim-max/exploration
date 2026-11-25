@@ -135,3 +135,21 @@
 
 Canvas + `HUDView`: 하트 Image 3개, 연료바(Image Filled), TMP 텍스트들(연료, 불 상태, 구역, 퍼즐 진행, 상호작용 안내),
 일시정지·게임오버·클리어 패널. 버튼 OnClick → `HUDView.OnClickResume / OnClickRestart / OnClickQuit`.
+
+## 9. 타이틀과 스토리 2D 컷 (프로토타입)
+
+- `Create > BelowTheFlame > Story Sequence`로 시퀀스 에셋을 만든다: S1, S2, S3, H1~H4, E1 (내용은 [Story2D.md](Story2D.md))
+  - 패널마다 그림(Sprite), 자막, 모션(ZoomIn/PanDown 등), 불꽃 깜빡임 여부
+  - 프로토타입 그림은 세계관 슬라이드를 잘라 `Assets/_Project/Art/Story/`에 넣고 Texture Type = Sprite
+- StoryPlayer용 Canvas (Sort Order 높게, Screen Space Overlay):
+  `StoryRoot`(CanvasGroup) > `Background`(검정 Image, 전체) > `Frame`(RectMask2D, 전체) > `PanelImage`(Image, 전체, Preserve Aspect)
+  > `FlameOverlay`(주황 Image, 선택) > `Caption`(TMP, 하단) > `Hint`(TMP "클릭하여 계속 · Esc 건너뛰기")
+  빈 오브젝트에 `StoryPlayer`를 붙이고 root=StoryRoot, panelRect/panelImage=PanelImage, caption, flameOverlay 연결
+- 타이틀: 같은 Canvas에 `TitlePanel`(단면도 그림 + 로고 + 시작·종료 버튼) + `TitleScreen`
+  (titlePanel, firstFlameGlow, prologue = [S1, S2, S3]). 버튼 OnClick → `OnClickStart` / `OnClickQuit`
+  에디터에서 타이틀을 건너뛰려면 skipInEditor 체크
+- 회상 H1~H3: 각 구역 재점화 지점 옆에 Trigger + `StoryTrigger`(sequence)
+- 엔딩: 최종 PuzzleController.onSolved → H4 `StoryTrigger.PlayNow` (playOnTriggerEnter 해제)
+  → H4 onFinished → E1 `StoryTrigger.PlayNow` → E1 onFinished → `GameManager.ClearGame`
+- 상태: 타이틀은 `GameState.Title`, 컷 재생 중은 `GameState.Cutscene` (게임플레이 틱과 몬스터가 멈춤)
+
