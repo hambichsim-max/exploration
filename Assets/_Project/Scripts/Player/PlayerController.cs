@@ -60,6 +60,12 @@ namespace BelowTheFlame.Player
             Vector3 camR = cameraTransform != null ? cameraTransform.right : Vector3.right;
             camF.y = 0f; camR.y = 0f; camF.Normalize(); camR.Normalize();
             Vector3 dir = camF * input.Move.y + camR * input.Move.x;
+            // 블록을 잡은 동안은 바라보는 방향의 앞뒤(밀기·당기기)로만 움직인다
+            if (holding)
+            {
+                Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
+                dir = fwd * Vector3.Dot(dir, fwd);
+            }
 
             float speed = holding ? holdingSpeed : (input.Run ? runSpeed : walkSpeed);
             PlanarVelocity = dir * speed;

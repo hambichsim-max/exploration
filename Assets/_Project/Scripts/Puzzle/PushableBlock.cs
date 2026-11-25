@@ -10,7 +10,13 @@ namespace BelowTheFlame.Puzzle
     [RequireComponent(typeof(Rigidbody))]
     public class PushableBlock : MonoBehaviour
     {
+        // 잡은 동안 바닥 마찰 때문에 블록이 플레이어보다 느려져(2.0 → 1.76 m/s) 간격이 벌어지므로
+        // 잡은 동안만 마찰 0 재질로 바꾼다. 놓으면 원래 재질로 돌아가 제자리에 선다.
+        private static PhysicsMaterial frictionless;
+
         private Rigidbody rb;
+        private Collider col;
+        private PhysicsMaterial originalMaterial;
         private Vector3 targetVelocity;
         private bool grabbed;
         private Vector3 startPos;
@@ -21,19 +27,36 @@ namespace BelowTheFlame.Puzzle
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            col = GetComponent<Collider>();
             rb.constraints = RigidbodyConstraints.FreezeRotation;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             startPos = transform.position;
             startRot = transform.rotation;
+            if (col != null) originalMaterial = col.sharedMaterial;
+            if (frictionless == null)
+            {
+                frictionless = new PhysicsMaterial("PushableBlock_Grabbed")
+                {
+                    dynamicFriction = 0f,
+                    staticFriction = 0f,
+                    frictionCombine = PhysicsMaterialCombine.Minimum
+                };
+            }
         }
 
-        public void Grab() { grabbed = true; targetVelocity = Vector3.zero; }
+        public void Grab()
+        {
+            grabbed = true;
+            targetVelocity = Vector3.zero;
+            if (col != null) col.sharedMaterial = frictionless;
+        }
 
         public void Release()
         {
             grabbed = false;
             targetVelocity = Vector3.zero;
             rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            if (col != null) col.sharedMaterial = originalMaterial;
         }
 
         public void SetTargetVelocity(Vector3 planar) => targetVelocity = new Vector3(planar.x, 0f, planar.z);
@@ -53,6 +76,7 @@ namespace BelowTheFlame.Puzzle
         public void ResetToStart()
         {
             grabbed = false;
+            if (col != null) col.sharedMaterial = originalMaterial;
             rb.linearVelocity = Vector3.zero;
             rb.position = startPos;
             rb.rotation = startRot;

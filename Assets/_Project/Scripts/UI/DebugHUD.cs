@@ -56,6 +56,13 @@ namespace BelowTheFlame.UI
             string pos = gm.Player != null ? gm.Player.transform.position.ToString("F1") : "-";
             sb.AppendLine($"HP {hp}  Pos {pos}"); lines++;
 
+            var inter = gm.Player != null ? gm.Player.GetComponent<BelowTheFlame.Player.PlayerInteraction>() : null;
+            if (inter != null)
+            {
+                string held = inter.IsHoldingBlock ? inter.HeldBlock.name : "-";
+                sb.AppendLine($"Prompt {inter.CurrentPrompt ?? "-"}  Holding {held}"); lines++;
+            }
+
             sb.AppendLine("-- Enemies"); lines++;
             foreach (var e in enemies)
             {

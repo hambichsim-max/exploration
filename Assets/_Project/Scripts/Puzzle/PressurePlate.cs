@@ -56,7 +56,8 @@ namespace BelowTheFlame.Puzzle
 
         public void ResetPart()
         {
-            foreach (var b in blocksToReset) if (b != null) b.ResetToStart();
+            if (blocksToReset != null)
+                foreach (var b in blocksToReset) if (b != null) b.ResetToStart();
             inside.Clear();
             OnStateChanged();
         }

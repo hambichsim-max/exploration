@@ -24,15 +24,21 @@ namespace BelowTheFlame.Player
         [SerializeField] private Transform rayOrigin;      // 비워두면 메인 카메라
         [SerializeField] private float range = 3f;         // 초안
         [SerializeField] private LayerMask interactMask = ~0;
+        [Tooltip("잡은 블록이 이 거리보다 멀어지면(벽에 걸리는 등) 자동으로 놓는다")]
+        [SerializeField] private float releaseDistance = 2.5f;   // 초안
 
         public bool IsHoldingBlock => heldBlock != null;
         public PushableBlock HeldBlock => heldBlock;
+        public string CurrentPrompt => currentPrompt;
 
         private PushableBlock heldBlock;
         private string currentPrompt;
+        private readonly RaycastHit[] rayHits = new RaycastHit[8];
 
         private void Awake()
         {
+            if (input == null) input = GetComponent<PlayerInputReader>();
+            if (controller == null) controller = GetComponent<PlayerController>();
             if (rayOrigin == null && Camera.main != null) rayOrigin = Camera.main.transform;
         }
 
@@ -41,11 +47,13 @@ namespace BelowTheFlame.Player
 
         public void Tick(TickGroup group, float dt)
         {
-            // 잡고 있는 동안: E에서 손을 떼면 놓는다. 블록 속도는 플레이어 이동을 따른다.
+            if (input == null) return;
+
+            // 잡고 있는 동안: E에서 손을 떼거나 블록이 너무 멀어지면 놓는다. 블록 속도는 플레이어 이동을 따른다.
             if (heldBlock != null)
             {
-                if (!input.InteractHeld) ReleaseBlock();
-                else heldBlock.SetTargetVelocity(controller.PlanarVelocity);
+                if (!input.InteractHeld || PlanarDistance(heldBlock.transform.position) > releaseDistance) ReleaseBlock();
+                else heldBlock.SetTargetVelocity(controller != null ? controller.PlanarVelocity : Vector3.zero);
                 SetPrompt(null);
                 return;
             }
@@ -54,7 +62,7 @@ namespace BelowTheFlame.Player
             if (block != null)
             {
                 SetPrompt("E · 돌 블록 잡기");
-                if (input.InteractPressed) { heldBlock = block; block.Grab(); }
+                if (input.InteractPressed) GrabBlock(block);
                 return;
             }
 
@@ -62,18 +70,42 @@ namespace BelowTheFlame.Player
             if (target != null && target.CanInteract && input.InteractPressed) target.Interact(this);
         }
 
-        private IInteractable FindTarget(out PushableBlock block)
+        /// <summary>블록을 잡는다. E 입력 처리와 테스트에서 쓴다.</summary>
+        public void GrabBlock(PushableBlock block)
+        {
+            if (block == null || heldBlock != null) return;
+            heldBlock = block;
+            block.Grab();
+        }
+
+        /// <summary>지금 조준 중인 대상 (블록이면 block, 그 외 IInteractable이면 반환값).</summary>
+        public IInteractable FindTarget(out PushableBlock block)
         {
             block = null;
             if (rayOrigin == null) return null;
             // 3인칭 카메라는 플레이어 뒤에 있으므로 카메라~플레이어 거리만큼 사거리를 늘린다
             float extra = Vector3.Distance(rayOrigin.position, transform.position);
-            if (!Physics.Raycast(rayOrigin.position, rayOrigin.forward, out var hit, range + extra, interactMask, QueryTriggerInteraction.Ignore))
-                return null;
-            if (Vector3.Distance(hit.point, transform.position) > range) return null;
+            int n = Physics.RaycastNonAlloc(rayOrigin.position, rayOrigin.forward, rayHits, range + extra, interactMask, QueryTriggerInteraction.Ignore);
 
-            block = hit.collider.GetComponentInParent<PushableBlock>();
-            return block != null ? null : hit.collider.GetComponentInParent<IInteractable>();
+            // 가장 가까운 것부터, 플레이어 자신의 콜라이더는 건너뛴다
+            RaycastHit best = default;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (rayHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (rayHits[i].distance < bestDist) { bestDist = rayHits[i].distance; best = rayHits[i]; }
+            }
+            if (best.collider == null) return null;
+            if (Vector3.Distance(best.point, transform.position) > range) return null;
+
+            block = best.collider.GetComponentInParent<PushableBlock>();
+            return block != null ? null : best.collider.GetComponentInParent<IInteractable>();
+        }
+
+        private float PlanarDistance(Vector3 p)
+        {
+            Vector3 d = p - transform.position; d.y = 0f;
+            return d.magnitude;
         }
 
         public void ReleaseBlock()
