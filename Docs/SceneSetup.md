@@ -58,6 +58,9 @@
 - 몬스터가 오를 수 있는 단 높이는 약 0.75m. 길을 막을 낮은 벽은 1m 이상으로 (0.8m는 NavMesh가 이어짐)
 - 추적 중 멈추는 거리 = 공격 거리 × 0.8 (EnemyController.chaseStopRatio)
 - 참고 씬: `Assets/_Project/Scenes/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
+- 에셋: `Data/ShadowGuardian.asset`, `Data/FlameStalker.asset` (위 "1. 에셋 만들기"의 값 그대로)
+  - 같은 프리팹 구조에 Config·재질·순찰 지점만 바꾸면 2종이 된다 (NavMeshAgent Speed는 Config.moveSpeed와 맞춘다)
+- 참고 씬: `Assets/_Project/Scenes/D6_EnemyTypes.unity` (수호자 + 추적자)
 
 ## 6. 퍼즐
 
