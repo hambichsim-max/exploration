@@ -52,6 +52,12 @@
 
 캡슐/로우폴리 모델 + NavMeshAgent + EnemyController(Config, 순찰 지점들, eye, obstacleMask).
 바닥에 NavMeshSurface를 두고 Bake. 문에는 NavMeshObstacle(Carve).
+- 레이어 Enemy. 캡슐 피벗이 중심이면 NavMeshAgent Base Offset = 1
+- `eye`는 높이 1.5m 근처. 시야는 eye → 플레이어 가슴(+1.2m) Linecast, 벽(Obstacle)에 막힌다
+- NavMeshSurface는 `Environment`에 두고 Collect Objects = Children (플레이어·몬스터가 베이크에 들어가지 않게)
+- 몬스터가 오를 수 있는 단 높이는 약 0.75m. 길을 막을 낮은 벽은 1m 이상으로 (0.8m는 NavMesh가 이어짐)
+- 추적 중 멈추는 거리 = 공격 거리 × 0.8 (EnemyController.chaseStopRatio)
+- 참고 씬: `Assets/_Project/Scenes/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
 
 ## 6. 퍼즐
 

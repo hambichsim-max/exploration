@@ -22,8 +22,14 @@ namespace BelowTheFlame.Enemy
         [SerializeField] private Renderer eyeRenderer;          // 발견 시 눈 발광 (선택)
         [SerializeField] private AudioSource alertSound;        // 발견 경고음 (선택)
 
+        [Tooltip("추적 중 멈추는 거리 = 공격 거리 × 이 값. 0이면 플레이어를 계속 밀어붙인다")]
+        [SerializeField] private float chaseStopRatio = 0.8f;   // 초안
+
         public EnemyState State { get; private set; } = EnemyState.Patrol;
         public EnemyConfig Config => config;
+        public bool CanSeePlayer => canSeePlayer;
+        public Vector3 LastSeenPosition => lastSeenPos;
+        public float CurrentDetectRange => GameManager.Instance != null ? DetectRange(GameManager.Instance.Fire) : 0f;
 
         private NavMeshAgent agent;
         private Vector3 spawnPos;
@@ -45,6 +51,12 @@ namespace BelowTheFlame.Enemy
             agent = GetComponent<NavMeshAgent>();
             spawnPos = transform.position;
             spawnRot = transform.rotation;
+            if (config == null)
+            {
+                Debug.LogError($"{name}: EnemyController에 EnemyConfig가 연결되지 않았습니다.", this);
+                enabled = false;
+                return;
+            }
             senseTimer = Random.Range(0f, config.senseInterval); // 몬스터마다 감지 시점 분산
         }
 
@@ -67,6 +79,8 @@ namespace BelowTheFlame.Enemy
         {
             if (agent == null) return;
             agent.isStopped = s != GameState.Playing || State == EnemyState.Alert || State == EnemyState.Stunned;
+            // isStopped만으로는 남은 속도로 미끄러지며 감속한다 (2.4m/s에서 약 0.25m). 일시정지는 즉시 멈춘다.
+            if (s != GameState.Playing) agent.velocity = Vector3.zero;
         }
 
         private void Start() => EnterState(EnemyState.Patrol);
@@ -86,6 +100,7 @@ namespace BelowTheFlame.Enemy
             senseTimer += config.senseInterval;
 
             var gm = GameManager.Instance;
+            if (gm == null || gm.Player == null) { canSeePlayer = false; return; }
             var player = gm.Player.transform;
             Vector3 eyePos = eye != null ? eye.position : transform.position + Vector3.up * 1.5f;
             Vector3 target = player.position + Vector3.up * 1.2f;
@@ -98,6 +113,7 @@ namespace BelowTheFlame.Enemy
 
         private float DetectRange(FireController fire)
         {
+            if (fire == null) return config.baseDetectRange;
             if (!fire.IsLit) return config.darkDetectRange; // 소화: 두 몬스터 모두 8m
             if (config.lightReaction == LightReaction.AttractedByLight)
                 return Mathf.Max(config.baseDetectRange, config.lightDetectRange[(int)fire.Mode]);
@@ -146,19 +162,21 @@ namespace BelowTheFlame.Enemy
         private void ChaseTick(float dt)
         {
             var gm = GameManager.Instance;
+            if (gm == null || gm.Player == null) return;
             var fire = gm.Fire;
+            bool lit = fire == null || fire.IsLit;
             Vector3 playerPos = gm.Player.transform.position;
 
             lostTimer = canSeePlayer ? 0f : lostTimer + dt;
             if (lostTimer >= config.loseTargetTime) { EnterState(EnemyState.Return); return; }
 
-            agent.speed = config.moveSpeed * (fire.IsLit ? 1f : config.darkChaseSpeedMultiplier);
+            agent.speed = config.moveSpeed * (lit ? 1f : config.darkChaseSpeedMultiplier);
 
             float dist = Vector3.Distance(transform.position, playerPos);
 
             // 그림자 수호자: 강불 4m 이내면 접근 지연(멈추고 경계)
             bool repelled = config.lightReaction == LightReaction.RepelledByHighFlame
-                            && fire.IsLit && fire.Mode == FlameMode.High
+                            && fire != null && fire.IsLit && fire.Mode == FlameMode.High
                             && dist <= config.highFlameRepelRange;
             if (repelled)
             {
@@ -178,7 +196,7 @@ namespace BelowTheFlame.Enemy
                 windupTimer -= dt;
                 if (windupTimer < 0f && dist <= config.attackRange + 0.3f)
                 {
-                    gm.PlayerHealth.TakeDamage(config.damage);
+                    if (gm.PlayerHealth != null) gm.PlayerHealth.TakeDamage(config.damage);
                     attackTimer = config.attackCooldown;
                 }
             }
@@ -194,7 +212,8 @@ namespace BelowTheFlame.Enemy
         {
             knockbackVel = hitDirection * (config.knockbackDistance / 0.15f);
             knockbackTime = 0.15f;
-            if (canSeePlayer) lastSeenPos = GameManager.Instance.Player.transform.position;
+            var gm = GameManager.Instance;
+            if (canSeePlayer && gm != null && gm.Player != null) lastSeenPos = gm.Player.transform.position;
             EnterState(EnemyState.Stunned);
         }
 
@@ -207,6 +226,8 @@ namespace BelowTheFlame.Enemy
             stateTimer = 0f;
             windupTimer = -1f;
             agent.speed = config.moveSpeed;
+            // 추적 중에만 공격 거리 앞에서 멈춘다 (순찰·복귀는 지점까지 정확히)
+            agent.stoppingDistance = s == EnemyState.Chase ? config.attackRange * chaseStopRatio : 0f;
 
             switch (s)
             {
