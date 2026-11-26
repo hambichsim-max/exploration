@@ -54,6 +54,7 @@ namespace BelowTheFlame.EditorTools
             BuildZone2Storage();
             BuildZone3Corridor();
             BuildZone4Altar(gm);
+            BuildHearthLinks();
             CharacterModelBuilder.ApplyEnemies();   // 새로 만든 몬스터 캡슐에 모델 붙이기
 
             // 플레이어를 시작 재점화 지점에 세운다
@@ -539,6 +540,64 @@ namespace BelowTheFlame.EditorTools
             var arr = so.FindProperty("renderers"); arr.arraySize = renderers.Length;
             for (int i = 0; i < renderers.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ---------------------------------------------------------------- T60 화로 간 빛 연결
+
+        /// <summary>바닥을 따라 화로와 화로를 잇는 불빛 길. 두 화로가 모두 켜지면 보인다 (시각 표현만).</summary>
+        private static void BuildHearthLinks()
+        {
+            var root = new GameObject("HearthLinks").transform; root.SetParent(gameplay, false);
+            const float y = 0.06f;
+            Link(root, "HEARTH_00", "HEARTH_01", y, new Vector2(-5f, 24f), new Vector2(-1.5f, 25.5f), new Vector2(0f, 28f), new Vector2(0f, 61f), new Vector2(8f, 63.3f), new Vector2(9.5f, 63.3f));
+            Link(root, "HEARTH_01", "HEARTH_02", y, new Vector2(9.5f, 63.3f), new Vector2(1.2f, 64.5f), new Vector2(0f, 66f), new Vector2(0f, 114f), new Vector2(-3f, 116.6f), new Vector2(-4.6f, 116.6f));
+            Link(root, "HEARTH_02", "HEARTH_03", y, new Vector2(-4.6f, 116.6f), new Vector2(-2f, 118.5f), new Vector2(-2f, 123f), new Vector2(0f, 124.5f), new Vector2(0f, 155f));
+        }
+
+        private static void Link(Transform root, string from, string to, float y, params Vector2[] path)
+        {
+            var go = new GameObject($"Link_{from}_{to}"); go.transform.SetParent(root, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;
+            lr.positionCount = path.Length;
+            for (int i = 0; i < path.Length; i++) lr.SetPosition(i, new Vector3(path[i].x, y, path[i].y));
+            lr.widthMultiplier = 0.14f;
+            lr.numCornerVertices = 2;
+            lr.alignment = LineAlignment.TransformZ;
+            go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 바닥에 눕힌다
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.sharedMaterial = LinkMaterial();
+            lr.enabled = false;
+
+            var embers = new Transform[3];
+            for (int i = 0; i < embers.Length; i++)
+            {
+                var e = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                e.name = "Ember_" + (i + 1); Object.DestroyImmediate(e.GetComponent<Collider>());
+                e.transform.SetParent(go.transform, false);
+                e.transform.position = new Vector3(path[0].x, y + 0.1f, path[0].y);
+                e.transform.localScale = Vector3.one * 0.22f;
+                e.GetComponent<Renderer>().sharedMaterial = LinkMaterial();
+                var l = e.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.25f); l.range = 2.5f; l.intensity = 2f; l.shadows = LightShadows.None;
+                e.SetActive(false);
+                embers[i] = e.transform;
+            }
+            var hl = go.AddComponent<HearthLink>();
+            Set(hl, "startHearthId", from);
+            Set(hl, "endHearthId", to);
+            Set(hl, "connection", lr);
+            SetObjects(hl, "embers", embers);
+        }
+
+        private static Material LinkMaterial()
+        {
+            const string path = "Assets/_Project/Materials/M_HearthLink.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m.SetColor("_BaseColor", new Color(1f, 0.55f, 0.2f));
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         // ---------------------------------------------------------------- T57 환경·시설 복구
