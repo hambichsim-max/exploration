@@ -126,6 +126,12 @@ namespace BelowTheFlame.Core
         }
 
         public bool IsHearthActivated(string id) => activatedHearths.Contains(id);
+
+        // ---------- 구역 복구 (T53) ----------
+
+        private readonly HashSet<string> restoredZones = new HashSet<string>();
+        public void MarkZoneRestored(string zoneId) { if (!string.IsNullOrEmpty(zoneId)) restoredZones.Add(zoneId); }
+        public bool IsZoneRestored(string zoneId) => restoredZones.Contains(zoneId);
         public int ActivatedHearthCount => activatedHearths.Count;
 
         public void GameOver() => SetState(GameState.GameOver);
