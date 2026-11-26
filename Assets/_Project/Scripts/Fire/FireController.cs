@@ -67,8 +67,42 @@ namespace BelowTheFlame.Fire
 
         public void Tick(TickGroup group, float dt)
         {
+            bool recharge = rechargeSources.Count > 0 && Fuel < config.maxFuel;
+            SetRecharging(recharge);
+            if (recharge)
+            {
+                // T50: 화로 반경 안에서는 소모를 멈추고 회복한다. 꺼져 있었다면 다시 켠다
+                SetFuel(Fuel + config.hearthRechargeRate * dt);
+                Relight();
+                return;
+            }
             if (!IsLit) return;
             SetFuel(Fuel - config.RateOf(Mode) * dt);
+        }
+
+        // ---------- 화로 충전 (T50) ----------
+
+        private readonly System.Collections.Generic.HashSet<Object> rechargeSources = new System.Collections.Generic.HashSet<Object>();
+
+        /// <summary>지금 화로에서 충전 중인지 (반경 안 + 연료가 최대 미만).</summary>
+        public bool IsRecharging { get; private set; }
+
+        /// <summary>
+        /// 활성화된 화로가 플레이어가 반경 안에 있는지 알린다. 연료 변경은 FireController만 한다.
+        /// 여러 화로가 겹쳐도 회복은 한 번만 적용된다.
+        /// </summary>
+        public void SetRechargeSource(Object source, bool inRange)
+        {
+            if (inRange) rechargeSources.Add(source);
+            else rechargeSources.Remove(source);
+        }
+
+        private void SetRecharging(bool on)
+        {
+            if (IsRecharging == on) return;
+            IsRecharging = on;
+            if (on) GameEvents.RaiseRechargeStarted();
+            else GameEvents.RaiseRechargeStopped();
         }
 
         // ---------- 플레이어 조작 ----------

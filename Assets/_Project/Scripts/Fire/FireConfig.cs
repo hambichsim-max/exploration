@@ -30,6 +30,10 @@ namespace BelowTheFlame.Fire
         public float reserveAmount = 35f;
         public float checkpointMinFuel = 50f;
 
+        [Header("고대 화로 충전 (T50)")]
+        [Tooltip("활성화된 화로 반경 안에서 초당 회복량. 화로가 여러 개 겹쳐도 한 번만 적용")]
+        public float hearthRechargeRate = 20f;
+
         [Header("화염 충격")]
         public float attackRange = 3.5f;
         public float attackAngle = 70f;   // 전체 각

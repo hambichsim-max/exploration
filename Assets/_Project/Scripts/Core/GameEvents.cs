@@ -33,6 +33,17 @@ namespace BelowTheFlame.Core
         public static event Action<Vector3, Vector3> FlameShockFired;   // 발사 위치, 방향
         public static event Action<Vector3> EnemyStunned;               // 경직된 몬스터 위치
 
+        // 고대 화로 (T50~T53)
+        public static event Action RechargeStarted;                     // 화로 반경 안에서 충전 시작
+        public static event Action RechargeStopped;                     // 반경 이탈 또는 가득 참
+        public static event Action<string, string> HearthActivated;     // 화로 ID, 구역 ID (최초 1회)
+        public static event Action<string> ZoneRestored;                // 구역 ID
+
+        public static void RaiseRechargeStarted() => RechargeStarted?.Invoke();
+        public static void RaiseRechargeStopped() => RechargeStopped?.Invoke();
+        public static void RaiseHearthActivated(string hearthId, string zoneId) => HearthActivated?.Invoke(hearthId, zoneId);
+        public static void RaiseZoneRestored(string zoneId) => ZoneRestored?.Invoke(zoneId);
+
         public static void RaiseFlameShockFired(Vector3 origin, Vector3 dir) => FlameShockFired?.Invoke(origin, dir);
         public static void RaiseEnemyStunned(Vector3 pos) => EnemyStunned?.Invoke(pos);
 
