@@ -74,7 +74,8 @@ namespace BelowTheFlame.EditorTools
         {
             var z = Zone("Zone1_Entrance");
             Room(z, "Room", -8f, 8f, 0f, 28f, southOpen: false, northOpen: true);
-            spawn = Checkpoint(z, "Checkpoint_Start", new Vector3(0f, 0f, 3f), "입구");
+            MakeZoneEntry(z, "ZoneEntry_Entrance", new Vector3(0f, 0f, 3f), "입구");
+            spawn = new GameObject("PlayerStart").transform; spawn.SetParent(z, false); spawn.position = new Vector3(0f, 1.08f, 3f);
             Fuel(z, new Vector3(5f, 0f, 14f));
 
             var puzzle = Puzzle(z, "Puzzle_Tutorial", "zone1_brazier", "");
@@ -90,7 +91,7 @@ namespace BelowTheFlame.EditorTools
         {
             var z = Zone("Zone2_Storage");
             Room(z, "Room", -12f, 12f, 36f, 66f, southOpen: true, northOpen: true);
-            Checkpoint(z, "Checkpoint_Storage", new Vector3(0f, 0f, 39f), "석재 보관실");
+            MakeZoneEntry(z, "ZoneEntry_Storage", new Vector3(0f, 0f, 39f), "석재 보관실");
             Fuel(z, new Vector3(10f, 0f, 40f));
             Fuel(z, new Vector3(-10f, 0f, 63f));
 
@@ -113,7 +114,7 @@ namespace BelowTheFlame.EditorTools
         {
             var z = Zone("Zone3_Corridor");
             Room(z, "Room", -6f, 6f, 74f, 124f, southOpen: true, northOpen: true);
-            Checkpoint(z, "Checkpoint_Corridor", new Vector3(0f, 0f, 77f), "봉인의 회랑");
+            MakeZoneEntry(z, "ZoneEntry_Corridor", new Vector3(0f, 0f, 77f), "봉인의 회랑");
 
             // 함정 통로: z 80~100을 폭 4m(x -2~2)로 좁힌다
             Box(geometry, "Lane_WallL", new Vector3(-4f, WallH / 2f, 90f), new Vector3(4f, WallH, 20f), obstacleLayer, null);
@@ -143,7 +144,6 @@ namespace BelowTheFlame.EditorTools
                 new Vector3(-3f, 0f, 102f), new Vector3(3f, 0f, 102f), new Vector3(3f, 0f, 112f), new Vector3(-3f, 0f, 112f));
 
             // 화로 3개 순서 퍼즐 (정답 B2 → B1 → B3) + 근처 재점화 지점 → 출구 문
-            Checkpoint(z, "Checkpoint_Braziers", new Vector3(0f, 0f, 116.5f), "봉인의 회랑 · 화로");
             Fuel(z, new Vector3(-5f, 0f, 117f));
             var braziers = Puzzle(z, "Puzzle_Braziers", "zone3_braziers", "화로");
             var b1 = Brazier(z, "Brazier_B1", new Vector3(-4f, 0f, 121f), braziers);
@@ -161,7 +161,7 @@ namespace BelowTheFlame.EditorTools
         {
             var z = Zone("Zone4_Altar");
             Room(z, "Room", -10f, 10f, 132f, 158f, southOpen: true, northOpen: false);
-            Checkpoint(z, "Checkpoint_Altar", new Vector3(0f, 0f, 135f), "최종 제단");
+            MakeZoneEntry(z, "ZoneEntry_Altar", new Vector3(0f, 0f, 135f), "최종 제단");
             Fuel(z, new Vector3(8f, 0f, 137f));
 
             var puzzle = Puzzle(z, "Puzzle_FinalAltar", "zone4_altar", "제단");
@@ -240,21 +240,14 @@ namespace BelowTheFlame.EditorTools
 
         // ---------------------------------------------------------------- 게임플레이 오브젝트
 
-        private static Transform Checkpoint(Transform zone, string name, Vector3 pos, string zoneName)
+        /// <summary>구역 입구 트리거: HUD 구역 이름 + 회상 컷 자리. 체크포인트는 고대 화로가 맡는다 (T52).</summary>
+        private static Transform MakeZoneEntry(Transform zone, string name, Vector3 pos, string zoneName)
         {
-            var cp = new GameObject(name); cp.transform.SetParent(zone, false); cp.transform.position = pos;
-            var trig = cp.AddComponent<BoxCollider>(); trig.isTrigger = true; trig.center = new Vector3(0f, 1f, 0f); trig.size = new Vector3(4f, 2f, 3f);
-            var brazier = Box(cp.transform, "Brazier", pos + new Vector3(2.6f, 0.45f, 0f), new Vector3(0.9f, 0.9f, 0.9f), obstacleLayer, Mat("M_Dev_Brazier"));
-            AddCarve(brazier);
-            var lit = new GameObject("LitVisual"); lit.transform.SetParent(cp.transform, false); lit.transform.position = pos + new Vector3(2.6f, 1.3f, 0f);
-            var l = lit.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.25f); l.range = 7f; l.intensity = 5f;
-            AddFlameParticles(lit.transform, 2.5f);
-            var spawn = new GameObject("SpawnPoint"); spawn.transform.SetParent(cp.transform, false); spawn.transform.position = pos + new Vector3(0f, 1.08f, 0f);
-            var c = cp.AddComponent<Checkpoint>();
-            Set(c, "spawnPoint", spawn.transform);
+            var ze = new GameObject(name); ze.transform.SetParent(zone, false); ze.transform.position = pos;
+            var trig = ze.AddComponent<BoxCollider>(); trig.isTrigger = true; trig.center = new Vector3(0f, 1f, 0f); trig.size = new Vector3(6f, 2f, 3f);
+            var c = ze.AddComponent<BelowTheFlame.World.ZoneEntry>();
             Set(c, "zoneName", zoneName);
-            Set(c, "litVisual", lit);
-            return spawn.transform;
+            return ze.transform;
         }
 
         private static void Fuel(Transform zone, Vector3 pos)

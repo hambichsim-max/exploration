@@ -32,7 +32,7 @@ namespace BelowTheFlame.Core
 
         private readonly List<ITickable>[] groups = new List<ITickable>[6];
         private readonly HashSet<string> solvedPuzzles = new HashSet<string>();
-        private Checkpoint lastCheckpoint;
+        private Transform respawnPoint;
 
         private void Awake()
         {
@@ -89,11 +89,20 @@ namespace BelowTheFlame.Core
 
         // ---------- 진행 / 체크포인트 ----------
 
-        public void SetCheckpoint(Checkpoint cp)
+        /// <summary>
+        /// 부활 지점 등록 (T52). 고대 화로 최초 활성화 때 호출된다. 첫 화로 전에는 시작 위치.
+        /// </summary>
+        public void SetRespawn(Transform point, string checkpointId)
         {
-            lastCheckpoint = cp;
+            if (point == null) return;
+            respawnPoint = point;
+            LatestCheckpointId = checkpointId;
             FuelPickup.CommitTaken();     // 여기까지 주운 보급품은 재시작해도 그대로
         }
+
+        /// <summary>가장 최근에 등록된 체크포인트 (화로 ID, 시작 전이면 "START").</summary>
+        public string LatestCheckpointId { get; private set; } = "START";
+        public Transform RespawnPoint => respawnPoint;
 
         public void MarkPuzzleSolved(string id)
         {
@@ -111,6 +120,9 @@ namespace BelowTheFlame.Core
         public void MarkHearthActivated(MainHearth hearth)
         {
             if (hearth == null || !activatedHearths.Add(hearth.HearthId)) return;
+            // T52: 최초 활성화만 체크포인트를 바꾼다 (재접근·충전은 바꾸지 않음)
+            SetRespawn(hearth.SpawnPoint, hearth.HearthId);
+            if (playerHealth != null) playerHealth.HealFull();
         }
 
         public bool IsHearthActivated(string id) => activatedHearths.Contains(id);
@@ -123,9 +135,9 @@ namespace BelowTheFlame.Core
         /// <summary>게임오버 화면의 재시작 버튼에서 호출. 원본 SYS-06 저장 항목 규칙.</summary>
         public void RestartFromCheckpoint()
         {
-            if (lastCheckpoint != null) player.Teleport(lastCheckpoint.SpawnPoint);
+            if (respawnPoint != null) player.Teleport(respawnPoint);
             playerHealth.HealFull();
-            fire.EnsureMinimumFuel(50f);
+            fire.EnsureMinimumFuel(fire.Config != null ? fire.Config.checkpointMinFuel : 50f);   // 최소 50 보장
             fire.ClearReserve();          // 보유 보급품은 사망 시 사라지고
             FuelPickup.RespawnSinceCheckpoint();   // 체크포인트 이후 주운 보급품만 다시 생긴다
 
@@ -141,6 +153,15 @@ namespace BelowTheFlame.Core
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+
+            // 첫 화로를 켜기 전에 죽으면 시작 위치로 돌아온다
+            if (respawnPoint == null && player != null)
+            {
+                var start = new GameObject("StartSpawn").transform;
+                start.SetParent(transform, false);
+                start.SetPositionAndRotation(player.transform.position, player.transform.rotation);
+                respawnPoint = start;
+            }
         }
     }
 }

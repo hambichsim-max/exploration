@@ -239,16 +239,16 @@ namespace BelowTheFlame.EditorTools
 
         // ---------------------------------------------------------------- 레벨 연결
 
-        /// <summary>회상 H1~H3을 재점화 지점에, 엔딩(H4 → E1 → ClearGame)을 최종 제단 퍼즐에 연결한다.</summary>
+        /// <summary>회상 H1~H3을 구역 입구(ZoneEntry)에, 엔딩(H4 → E1 → ClearGame)을 최종 제단 퍼즐에 연결한다.</summary>
         public static void WireLevel()
         {
             var ui = GameObject.Find("StoryUI");
             if (ui == null) return; // 스토리 UI를 아직 만들지 않았으면 건너뜀
             var gm = Object.FindFirstObjectByType<GameManager>();
 
-            Flashback("Checkpoint_Storage", "H1");
-            Flashback("Checkpoint_Corridor", "H2");
-            Flashback("Checkpoint_Altar", "H3");
+            Flashback("ZoneEntry_Storage", "H1");
+            Flashback("ZoneEntry_Corridor", "H2");
+            Flashback("ZoneEntry_Altar", "H3");
 
             var triggers = ui.transform.Find("StoryEnding").GetComponents<StoryTrigger>();
             StoryTrigger h4 = triggers[0], e1 = triggers[1];
@@ -275,10 +275,10 @@ namespace BelowTheFlame.EditorTools
             EditorUtility.SetDirty(altarGo.GetComponent<PuzzleController>());
         }
 
-        private static void Flashback(string checkpointName, string id)
+        private static void Flashback(string entryName, string id)
         {
-            var cp = GameObject.Find(checkpointName);
-            if (cp == null) { Debug.LogWarning($"{checkpointName}를 찾지 못했습니다 ({id} 생략)"); return; }
+            var cp = GameObject.Find(entryName);
+            if (cp == null) { Debug.LogWarning($"{entryName}를 찾지 못했습니다 ({id} 생략)"); return; }
             foreach (var old in cp.GetComponents<StoryTrigger>()) Object.DestroyImmediate(old);
             var t = cp.AddComponent<StoryTrigger>();
             SetTrigger(t, AssetDatabase.LoadAssetAtPath<StorySequence>($"{DataDir}/Story_{id}.asset"), true);
