@@ -1,3 +1,4 @@
+using BelowTheFlame.Audio;
 using BelowTheFlame.Core;
 using BelowTheFlame.Player;
 using UnityEngine;
@@ -94,6 +95,7 @@ namespace BelowTheFlame.World
             if (ignitionFuelCost > 0f && gm != null && gm.Fire != null && !gm.Fire.TrySpend(ignitionFuelCost)) return false;
             State = HearthState.Igniting;
             igniteTimer = 0f;
+            Sfx.Play(SfxId.Ignite);
             return true;
         }
 
@@ -157,6 +159,7 @@ namespace BelowTheFlame.World
 
             var gm = GameManager.Instance;
             if (gm != null) gm.MarkHearthActivated(this);
+            Sfx.Play(SfxId.PuzzleSolved);
             GameEvents.RaiseHearthActivated(hearthId, zoneId);
             onActivated?.Invoke();
         }

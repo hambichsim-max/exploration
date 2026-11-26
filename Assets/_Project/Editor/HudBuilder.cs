@@ -99,10 +99,16 @@ namespace BelowTheFlame.EditorTools
             var prompt = Txt(root.transform, "InteractPrompt", "", 30, TextAlignmentOptions.Center);
             Place(prompt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -140), new Vector2(600, 44));
 
+            // --- 중앙 위: 고대 화로 활성화 알림 (T55) ---
+            var notice = Txt(root.transform, "HearthNotice", "", 36, TextAlignmentOptions.Center);
+            notice.color = new Color(1f, 0.8f, 0.5f);
+            Place(notice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 230), new Vector2(1000, 110));
+            notice.gameObject.SetActive(false);
+
             // --- 화면 3개 ---
             var pause = Panel(root.transform, "PausePanel", "일시정지", null, sprite,
                 ("계속", (UnityAction)hud.OnClickResume), ("체크포인트에서 다시", hud.OnClickRestart), ("종료", hud.OnClickQuit));
-            var over = Panel(root.transform, "GameOverPanel", "불씨가 꺼졌다", "마지막 재점화 지점에서 다시 시작한다", sprite,
+            var over = Panel(root.transform, "GameOverPanel", "불씨가 꺼졌다", "마지막으로 깨운 고대 화로에서 다시 시작한다", sprite,
                 ("다시 시작", (UnityAction)hud.OnClickRestart), ("종료", hud.OnClickQuit));
             var clear = Panel(root.transform, "ClearPanel", "최초의 불꽃이 근원으로 돌아왔다", "클리어 시간 0:00\n사망 0회", sprite,
                 ("처음부터", (UnityAction)hud.OnClickRestartGame), ("종료", hud.OnClickQuit));
@@ -116,6 +122,7 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("zoneText").objectReferenceValue = zoneText;
             so.FindProperty("puzzleText").objectReferenceValue = puzzleText;
             so.FindProperty("interactPrompt").objectReferenceValue = prompt;
+            so.FindProperty("hearthNotice").objectReferenceValue = notice;
             so.FindProperty("pausePanel").objectReferenceValue = pause;
             so.FindProperty("gameOverPanel").objectReferenceValue = over;
             so.FindProperty("clearPanel").objectReferenceValue = clear;

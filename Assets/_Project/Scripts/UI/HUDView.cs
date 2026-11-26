@@ -31,6 +31,18 @@ namespace BelowTheFlame.UI
 
         [SerializeField] private float maxFuel = 100f;
 
+        [Header("고대 화로 (T55)")]
+        [Tooltip("화로 활성화 알림 (화면 중앙 위). 비우면 표시 안 함")]
+        [SerializeField] private TMP_Text hearthNotice;
+        [SerializeField] private float noticeSeconds = 4f;
+        [SerializeField] private string noticeActivated = "고대 화로가 깨어났다";
+        [Tooltip("처음 켠 화로에서만 덧붙이는 설명")]
+        [SerializeField] private string noticeFirstHint = "화로 곁에 머물면 불꽃이 다시 차오른다";
+        [Tooltip("충전 중 연료바 색 (기존 색과 번갈아 빛남)")]
+        [SerializeField] private Color rechargeColor = new Color(1f, 0.78f, 0.35f);
+        [Tooltip("충전 중 연료 숫자 뒤에 붙는 표시")]
+        [SerializeField] private string rechargeSuffix = " ▲";
+
         [Header("문구 (코드 수정 없이 여기서 바꾼다)")]
         [SerializeField] private string lowLabel = "약불";
         [SerializeField] private string midLabel = "중불";
@@ -43,6 +55,11 @@ namespace BelowTheFlame.UI
         [SerializeField] private int maxReserve = 2;
 
         private float fuelBarBaseAlpha = 1f;   // 에디터에서 정한 연료바 투명도 기준으로 점멸
+        private Color fuelBarBaseColor = Color.white;
+        private bool recharging;
+        private int lastFuel = 100;
+        private int hearthsShown;
+        private float noticeUntil = -1f;
 
         private bool fuelLow;
         private FlameMode mode = FlameMode.Mid;
@@ -63,10 +80,16 @@ namespace BelowTheFlame.UI
             GameEvents.ZoneEntered += OnZone;
             GameEvents.PuzzleProgress += OnPuzzleProgress;
             GameEvents.GameStateChanged += OnState;
+            GameEvents.RechargeStarted += OnRechargeStarted;
+            GameEvents.RechargeStopped += OnRechargeStopped;
+            GameEvents.HearthActivated += OnHearthActivated;
         }
 
         private void OnDisable()
         {
+            GameEvents.RechargeStarted -= OnRechargeStarted;
+            GameEvents.RechargeStopped -= OnRechargeStopped;
+            GameEvents.HearthActivated -= OnHearthActivated;
             GameEvents.FuelChanged -= OnFuel;
             GameEvents.FuelLow -= OnFuelLow;
             GameEvents.FlameModeChanged -= OnMode;
@@ -82,7 +105,7 @@ namespace BelowTheFlame.UI
 
         private void Awake()
         {
-            if (fuelBar != null) fuelBarBaseAlpha = fuelBar.color.a;
+            if (fuelBar != null) { fuelBarBaseAlpha = fuelBar.color.a; fuelBarBaseColor = fuelBar.color; }
         }
 
         private void Start()
@@ -92,11 +115,33 @@ namespace BelowTheFlame.UI
             SetActive(clearPanel, false);
             OnPrompt(null);
             OnPuzzleProgress(null);
+            if (hearthNotice != null) hearthNotice.gameObject.SetActive(false);
         }
+
+        // ---------- 고대 화로 (T55) ----------
+
+        private void OnRechargeStarted() { recharging = true; OnFuel(lastFuel); }
+        private void OnRechargeStopped() { recharging = false; OnFuel(lastFuel); }
+
+        /// <summary>화로 최초 활성화 알림. 이벤트 자체가 화로마다 한 번만 온다.</summary>
+        private void OnHearthActivated(string hearthId, string zoneId)
+        {
+            hearthsShown++;
+            if (hearthNotice == null) return;
+            hearthNotice.text = hearthsShown == 1 && !string.IsNullOrEmpty(noticeFirstHint)
+                ? noticeActivated + "\n<size=75%>" + noticeFirstHint + "</size>"
+                : noticeActivated;
+            hearthNotice.gameObject.SetActive(true);
+            noticeUntil = Time.unscaledTime + noticeSeconds;
+        }
+
+        public bool IsRecharging => recharging;
+        public bool IsNoticeVisible => hearthNotice != null && hearthNotice.gameObject.activeSelf;
 
         private void OnFuel(int v)
         {
-            if (fuelText != null) fuelText.text = v.ToString();
+            lastFuel = v;
+            if (fuelText != null) fuelText.text = recharging ? v + rechargeSuffix : v.ToString();
             if (fuelBar != null) fuelBar.fillAmount = v / maxFuel;
             if (v > 20) fuelLow = false;
         }
@@ -157,9 +202,18 @@ namespace BelowTheFlame.UI
         // 연료 20 이하 점멸 (표현)
         private void Update()
         {
+            if (hearthNotice != null && noticeUntil > 0f && Time.unscaledTime > noticeUntil)
+            {
+                hearthNotice.gameObject.SetActive(false);
+                noticeUntil = -1f;
+            }
             if (fuelBar == null) return;
-            float a = fuelLow && !extinguished ? 0.4f + 0.6f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6f)) : 1f;
-            var c = fuelBar.color; c.a = fuelBarBaseAlpha * a; fuelBar.color = c;
+            float a = fuelLow && !extinguished && !recharging ? 0.4f + 0.6f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6f)) : 1f;
+            // 충전 중: 따뜻한 색으로 천천히 맥동
+            var c = recharging
+                ? Color.Lerp(fuelBarBaseColor, rechargeColor, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f))
+                : fuelBarBaseColor;
+            c.a = fuelBarBaseAlpha * a; fuelBar.color = c;
         }
 
         // 버튼 연결용
