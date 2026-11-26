@@ -27,6 +27,11 @@ namespace BelowTheFlame.Enemy
         [SerializeField] private float chaseStopRatio = 0.8f;   // 초안
 
         public EnemyState State { get; private set; } = EnemyState.Patrol;
+
+        /// <summary>표현용: 상태가 바뀔 때 (애니메이션 등).</summary>
+        public event System.Action<EnemyState> StateChanged;
+        /// <summary>표현용: 근접 공격 준비 동작을 시작할 때.</summary>
+        public event System.Action AttackStarted;
         public EnemyConfig Config => config;
         public bool CanSeePlayer => canSeePlayer;
         public Vector3 LastSeenPosition => lastSeenPos;
@@ -216,6 +221,7 @@ namespace BelowTheFlame.Enemy
             else if (dist <= config.attackRange && attackTimer <= 0f)
             {
                 windupTimer = config.attackWindup;
+                AttackStarted?.Invoke();
             }
         }
 
@@ -268,6 +274,7 @@ namespace BelowTheFlame.Enemy
                     break;
             }
             SetEyeGlow(s == EnemyState.Alert || s == EnemyState.Chase);
+            StateChanged?.Invoke(s);
         }
 
         private void NextPatrolPoint()

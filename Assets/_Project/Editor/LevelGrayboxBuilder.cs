@@ -54,6 +54,7 @@ namespace BelowTheFlame.EditorTools
             BuildZone2Storage();
             BuildZone3Corridor();
             BuildZone4Altar(gm);
+            CharacterModelBuilder.ApplyEnemies();   // 새로 만든 몬스터 캡슐에 모델 붙이기
 
             // 플레이어를 시작 재점화 지점에 세운다
             player.transform.SetPositionAndRotation(spawn.position, Quaternion.identity);
