@@ -112,6 +112,8 @@ namespace BelowTheFlame.EditorTools
             var zr2 = Restoration(z, "zone2", new[] { new Vector3(-10f, 3.4f, 44f), new Vector3(10f, 3.4f, 52f), new Vector3(0f, 3.4f, 61f) });
             // T56 석화 NPC: 화로가 깨어나면 돌에서 풀려나 대화할 수 있다
             MakePetrifiedNpc(zr2.transform, "NPC_Keeper", new Vector3(10.6f, 0f, 59.6f), -110f);
+            // T57 석화 식물 → 생명 회복 (돌색 → 초록)
+            RestorePlants(zr2.transform, new[] { new Vector3(-11f, 0f, 39f), new Vector3(-11.2f, 0f, 47f), new Vector3(11.2f, 0f, 44f), new Vector3(-7f, 0f, 65f), new Vector3(3.5f, 0f, 65.2f) });
 
             Enemy(z, "ShadowGuardian", "Assets/_Project/Data/ShadowGuardian.asset", "M_Dev_Enemy",
                 new Vector3(-9f, 0f, 45f), new Vector3(9f, 0f, 45f), new Vector3(9f, 0f, 56f), new Vector3(-9f, 0f, 56f));
@@ -165,7 +167,11 @@ namespace BelowTheFlame.EditorTools
             // T54 HEARTH_02: 석판 + 화로 순서 퍼즐 모두 → 점화 → 출구 문 + 구역 복구
             var hearth = Hearth(z, "Hearth_02", "HEARTH_02", "zone3", new Vector3(-4.6f, 0f, 116.6f), new[] { "zone3_stones", "zone3_braziers" }, new Vector3(1.8f, 0f, 0f));
             WireHearth(hearth, Door(z, "Door_3b", new Vector3(0f, 0f, 124f)).Open);
-            Restoration(z, "zone3", new[] { new Vector3(0f, 3.4f, 104f), new Vector3(0f, 3.4f, 118f) });
+            var zr3 = Restoration(z, "zone3", new[] { new Vector3(0f, 3.4f, 104f), new Vector3(0f, 3.4f, 118f) });
+            // T57 기계장치(톱니가 돌기 시작) + 벽 문양 발광
+            RestoreMachinery(zr3.transform,
+                new[] { new Vector3(-5.85f, 2.4f, 119.2f), new Vector3(-5.85f, 1.3f, 122.3f), new Vector3(5.85f, 2.4f, 118.4f) },
+                new[] { new Vector3(-5.92f, 3.3f, 119.5f), new Vector3(5.92f, 3.3f, 119.5f), new Vector3(-5.92f, 3.3f, 106f), new Vector3(5.92f, 3.6f, 106f) }, 6f);
 
             Corridor(z, "Corridor_3", 124f, 132f);
         }
@@ -188,7 +194,9 @@ namespace BelowTheFlame.EditorTools
             // T54 HEARTH_03 = 제단: 퍼즐을 풀면 봉인 해제 → E로 최초의 불꽃 전달 → 첫 불씨 → H4 → E1 → 클리어
             // (H4 연결은 StoryBuilder.WireLevel이 이 화로의 onActivated에 한다)
             Hearth(z, "Hearth_03_Altar", "HEARTH_03", "zone4", new Vector3(0f, 0f, 155f), new[] { "zone4_altar" }, new Vector3(3f, 0f, -2.5f), altar: true);
-            Restoration(z, "zone4", new[] { new Vector3(-8f, 3.4f, 140f), new Vector3(8f, 3.4f, 140f), new Vector3(0f, 3.6f, 148f) });
+            var zr4 = Restoration(z, "zone4", new[] { new Vector3(-8f, 3.4f, 140f), new Vector3(8f, 3.4f, 140f), new Vector3(0f, 3.6f, 148f) });
+            // T57 제단 주변 바닥 문양이 발광하며 근원의 불을 맞이한다
+            RestoreGlyphRing(zr4.transform, new Vector3(0f, 0.02f, 155f), 3.2f);
         }
 
         // ---------------------------------------------------------------- 지형
@@ -533,6 +541,109 @@ namespace BelowTheFlame.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // ---------------------------------------------------------------- T57 환경·시설 복구
+
+        /// <summary>석화 식물: 돌 재질 → 초록 재질 (RestoreObjects.swapRenderers).</summary>
+        private static void RestorePlants(Transform parent, Vector3[] positions)
+        {
+            var root = new GameObject("Plants"); root.transform.SetParent(parent, false);
+            var rs = new List<Renderer>();
+            for (int i = 0; i < positions.Length; i++)
+            {
+                var p = new GameObject("Plant_" + (i + 1)); p.transform.SetParent(root.transform, false); p.transform.position = positions[i];
+                for (int k = 0; k < 3; k++)
+                {
+                    var leaf = GameObject.CreatePrimitive(k == 0 ? PrimitiveType.Cylinder : PrimitiveType.Sphere);
+                    leaf.name = k == 0 ? "Stem" : "Leaf"; Object.DestroyImmediate(leaf.GetComponent<Collider>());
+                    leaf.transform.SetParent(p.transform, false);
+                    leaf.transform.localPosition = k == 0 ? new Vector3(0f, 0.35f, 0f) : new Vector3((k - 1.5f) * 0.35f, 0.75f + k * 0.1f, 0f);
+                    leaf.transform.localScale = k == 0 ? new Vector3(0.12f, 0.35f, 0.12f) : new Vector3(0.5f, 0.35f, 0.4f);
+                    var r = leaf.GetComponent<Renderer>(); r.sharedMaterial = PetrifiedMaterial(); rs.Add(r);
+                }
+            }
+            var ro = root.AddComponent<RestoreObjects>();
+            Set(ro, "restoredMaterial", PlantMaterial());
+            SetObjects(ro, "swapRenderers", rs.ToArray());
+        }
+
+        /// <summary>기계장치(벽 톱니가 돌기 시작) + 벽 문양 띠 발광.</summary>
+        private static void RestoreMachinery(Transform parent, Vector3[] gears, Vector3[] glyphs, float glyphLength)
+        {
+            var root = new GameObject("Machinery"); root.transform.SetParent(parent, false);
+            var spin = new List<Transform>();
+            foreach (var g in gears)
+            {
+                var gear = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                gear.name = "Gear"; Object.DestroyImmediate(gear.GetComponent<Collider>());
+                gear.transform.SetParent(root.transform, false);
+                gear.transform.position = g;
+                gear.transform.rotation = Quaternion.Euler(0f, 0f, 90f);      // 축이 벽(X)을 향함
+                gear.transform.localScale = new Vector3(1.4f, 0.12f, 1.4f);
+                gear.GetComponent<Renderer>().sharedMaterial = Mat("M_Dev_Stone");
+                for (int t = 0; t < 4; t++)                                    // 톱니
+                {
+                    var tooth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    tooth.name = "Tooth"; Object.DestroyImmediate(tooth.GetComponent<Collider>());
+                    tooth.transform.SetParent(gear.transform, false);
+                    tooth.transform.localRotation = Quaternion.Euler(0f, t * 45f, 0f);
+                    tooth.transform.localScale = new Vector3(1.25f, 1.2f, 0.18f);
+                    tooth.GetComponent<Renderer>().sharedMaterial = Mat("M_Dev_Stone");
+                }
+                spin.Add(gear.transform);
+            }
+            var glyphRs = new List<Renderer>();
+            foreach (var p in glyphs)
+            {
+                var strip = Box(root.transform, "GlyphStrip", p, new Vector3(0.06f, 0.18f, glyphLength), 0, Mat("M_Dev_Glyph"));
+                Object.DestroyImmediate(strip.GetComponent<BoxCollider>());
+                glyphRs.Add(strip.GetComponent<Renderer>());
+            }
+            var ro = root.AddComponent<RestoreObjects>();
+            SetObjects(ro, "spinners", spin.ToArray());
+            Set(ro, "spinAxis", Vector3.up);
+            Set(ro, "spinSpeed", 40f);
+            SetObjects(ro, "emissiveRenderers", glyphRs.ToArray());
+        }
+
+        /// <summary>바닥 문양 고리: 네 변의 띠가 발광.</summary>
+        private static void RestoreGlyphRing(Transform parent, Vector3 center, float half)
+        {
+            var root = new GameObject("GlyphRing"); root.transform.SetParent(parent, false);
+            var rs = new List<Renderer>();
+            for (int i = 0; i < 4; i++)
+            {
+                bool alongX = i < 2;
+                float s = i % 2 == 0 ? 1f : -1f;
+                var pos = center + (alongX ? new Vector3(0f, 0f, s * half) : new Vector3(s * half, 0f, 0f));
+                var strip = Box(root.transform, "FloorGlyph", pos, alongX ? new Vector3(half * 2f, 0.03f, 0.25f) : new Vector3(0.25f, 0.03f, half * 2f), 0, Mat("M_Dev_Glyph"));
+                Object.DestroyImmediate(strip.GetComponent<BoxCollider>());
+                rs.Add(strip.GetComponent<Renderer>());
+            }
+            var ro = root.AddComponent<RestoreObjects>();
+            SetObjects(ro, "emissiveRenderers", rs.ToArray());
+            Set(ro, "emissionColor", new Color(1f, 0.55f, 0.2f) * 3f);
+        }
+
+        private static Material PlantMaterial()
+        {
+            const string path = "Assets/_Project/Materials/M_PlantRestored.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetColor("_BaseColor", new Color(0.32f, 0.62f, 0.3f));
+            m.SetFloat("_Smoothness", 0.25f);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        private static void SetObjects(Object target, string prop, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(prop); p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static Material PetrifiedMaterial()
         {
             const string path = "Assets/_Project/Materials/M_Petrified.mat";
@@ -764,6 +875,7 @@ namespace BelowTheFlame.EditorTools
                 case float f: p.floatValue = f; break;
                 case bool b: p.boolValue = b; break;
                 case Vector3 v: p.vector3Value = v; break;
+                case Color c: p.colorValue = c; break;
                 default: Debug.LogError($"지원하지 않는 값 형식: {value}"); return;
             }
             so.ApplyModifiedPropertiesWithoutUndo();

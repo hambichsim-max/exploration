@@ -42,16 +42,17 @@ namespace BelowTheFlame.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>레벨 빌더가 몬스터를 새로 만든 뒤 호출한다.</summary>
+        /// <summary>레벨 빌더가 몬스터를 새로 만든 뒤 호출한다. 이미 있는 컨트롤러는 다시 만들지 않는다.</summary>
         public static void ApplyEnemies()
         {
-            foreach (var s in Specs) if (!s.player) Apply(s);
+            foreach (var s in Specs) if (!s.player) Apply(s, rebuildController: false);
         }
 
-        private static void Apply(Spec s)
+        private static void Apply(Spec s, bool rebuildController = true)
         {
             string dir = Root + s.folder + "/";
-            var ctrl = BuildController(dir, s);
+            var ctrl = rebuildController ? null : AssetDatabase.LoadAssetAtPath<AnimatorController>(dir + s.folder + ".controller");
+            if (ctrl == null) ctrl = BuildController(dir, s);
             if (ctrl == null) return;
 
             var host = s.player ? GameObject.FindWithTag("Player") : GameObject.Find(s.sceneObject);
