@@ -22,6 +22,8 @@ namespace BelowTheFlame.Tests
         public IEnumerator C01_FuelZero_DoesNotSoftlock()
         {
             yield return LoadScene(MainScene);
+            yield return ActivateHearth("Hearth_00", "zone1_brazier");   // 입구 고대 화로
+            Teleport(new Vector3(0f, 1.08f, 6f));
             Fire.TrySpend(Fire.Fuel);
             yield return null;
             Assert.IsFalse(Fire.IsLit, "연료 0이면 소화");
@@ -31,13 +33,11 @@ namespace BelowTheFlame.Tests
             yield return WaitGameTime(1f);
             Release(keyboard.wKey, queueEventOnly: true);
             Assert.Greater(Vector3.Distance(p0, Player.transform.position), 2.5f, "꺼진 상태에서도 이동 가능");
-            // 재점화 지점(시작 지점)으로 돌아가면 다시 켜진다
-            Teleport(new Vector3(0f, 1.08f, 10f));
-            yield return null;
-            Teleport(new Vector3(0f, 1.08f, 3f));
-            yield return WaitGameTime(0.2f);
-            Assert.IsTrue(Fire.IsLit, "재점화 지점에서 다시 켜짐");
-            Assert.GreaterOrEqual(Fire.Fuel, 49.9f);
+            // 활성화된 고대 화로 곁으로 돌아가면 다시 켜지고 충전된다
+            Teleport(Hearth("Hearth_00").SpawnPoint.position);
+            yield return WaitGameTime(1f);
+            Assert.IsTrue(Fire.IsLit, "화로 곁에서 다시 켜짐");
+            Assert.GreaterOrEqual(Fire.Fuel, 15f, "초당 20 충전");
         }
 
         // 2. 화염 공격: 벽 너머의 몬스터가 맞지 않음
@@ -173,10 +173,13 @@ namespace BelowTheFlame.Tests
             KeepAway("ShadowGuardian", new Vector3(9f, 0f, 56f));
             Teleport(new Vector3(0f, 1.08f, 19.5f));
             yield return WaitGameTime(0.1f);
-            yield return Click();                              // 튜토리얼 화로 → 문 1
+            yield return Click();                              // 튜토리얼 화로 → 고대 화로 봉인 해제
             yield return WaitGameTime(0.1f);
+            Assert.IsFalse(GameObject.Find("Door_1").GetComponent<Door>().IsOpen, "문은 고대 화로를 켜야 열린다");
+            yield return ActivateHearth("Hearth_00");          // → 체크포인트 + 문 1
             Assert.IsTrue(GameObject.Find("Door_1").GetComponent<Door>().IsOpen);
-            Teleport(new Vector3(0f, 1.08f, 39f));            // 보관실 재점화 지점
+            var respawn = Hearth("Hearth_00").SpawnPoint.position;
+            Teleport(new Vector3(0f, 1.08f, 39f));            // 보관실
             yield return WaitGameTime(0.2f);
             var blockA = GameObject.Find("Block_A").GetComponent<Rigidbody>();
             Vector3 start = blockA.position;
@@ -191,7 +194,8 @@ namespace BelowTheFlame.Tests
             Assert.GreaterOrEqual(Fire.Fuel, 49.9f);
             Assert.IsTrue(GameObject.Find("Door_1").GetComponent<Door>().IsOpen, "해결한 퍼즐의 문은 열린 채");
             Assert.Less(Vector3.Distance(blockA.position, start), 0.1f, "미해결 퍼즐 블록은 원위치");
-            Assert.Less(Vector3.Distance(Player.transform.position, new Vector3(0f, 1.08f, 39f)), 0.5f, "마지막 재점화 지점에서 시작");
+            Assert.Less(Vector3.Distance(Player.transform.position, respawn), 0.5f, "마지막으로 켠 고대 화로에서 시작");
+            Assert.IsTrue(Hearth("Hearth_00").IsHearthActive, "화로는 사망 후에도 활성화 상태");
         }
 
         // 8-2. 사망 시 보유 보급품은 사라지고, 마지막 체크포인트 이후 주운 보급품만 다시 생긴다
@@ -201,7 +205,7 @@ namespace BelowTheFlame.Tests
             yield return LoadScene(MainScene);
             foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None)) d.Open();
             KeepAway("ShadowGuardian", new Vector3(9f, 0f, 56f));
-            var cpPos = new Vector3(0f, 1.08f, 39f);            // 보관실 재점화 지점
+            var cpPos = Hearth("Hearth_00").SpawnPoint.position;   // 입구 고대 화로 = 체크포인트
 
             // 체크포인트 전: 입구 보급품을 먼저 줍는다
             FuelPickup early = null;
@@ -213,9 +217,9 @@ namespace BelowTheFlame.Tests
             Assert.IsFalse(early.gameObject.activeSelf, "입구 보급품을 주움");
 
             Teleport(cpPos);
-            yield return WaitGameTime(0.2f);
+            yield return ActivateHearth("Hearth_00", "zone1_brazier");   // 여기서 체크포인트 갱신
 
-            // 체크포인트 후: 보관실에서 재점화 지점과 가장 먼 보급품 (재시작 위치에서 바로 다시 줍지 않도록)
+            // 체크포인트 후: 보관실에서 체크포인트와 가장 먼 보급품 (재시작 위치에서 바로 다시 줍지 않도록)
             FuelPickup pickup = null;
             foreach (var p in Object.FindObjectsByType<FuelPickup>(FindObjectsSortMode.None))
             {
@@ -242,20 +246,21 @@ namespace BelowTheFlame.Tests
             Assert.IsFalse(early.gameObject.activeSelf, "체크포인트 전에 주운 보급품은 그대로 먹은 상태");
         }
 
-        // 9. 재점화: 연료가 부족해도 진행 가능
+        // 9. 재점화: 연료가 부족해도 진행 가능 (연료 0에서도 고대 화로 점화 → 충전)
         [UnityTest]
         public IEnumerator C09_Relight_LowFuel_CanStillProgress()
         {
             yield return LoadScene(MainScene);
             foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None)) d.Open();
             KeepAway("FlameStalker", new Vector3(3f, 0f, 104f));
+            KeepAway("ShadowGuardian", new Vector3(-9f, 0f, 45f));
             Fire.TrySpend(Fire.Fuel);                          // 연료 0, 보급품 없음
+            Teleport(Hearth("Hearth_01").SpawnPoint.position);
+            yield return ActivateHearth("Hearth_01", "zone2_plates");   // 연료 0이어도 점화 가능
+            yield return WaitGameTime(2f);                     // 충전 (초당 20)
+            Assert.IsTrue(Fire.IsLit, "충전되면 다시 켜짐");
+            Assert.GreaterOrEqual(Fire.Fuel, 36f, "화로 3개를 켤 만큼 충전");
             Teleport(new Vector3(0f, 1.08f, 110f));
-            yield return null;
-            Teleport(new Vector3(0f, 1.08f, 116.5f));         // 화로 근처 재점화 지점
-            yield return WaitGameTime(0.2f);
-            Assert.IsTrue(Fire.IsLit);
-            Assert.GreaterOrEqual(Fire.Fuel, 49.9f);
             foreach (var x in new[] { 0f, -4f, 4f })           // B2 → B1 → B3
             {
                 yield return WaitCooldown();
@@ -263,7 +268,7 @@ namespace BelowTheFlame.Tests
                 yield return WaitGameTime(0.1f);
                 yield return Click();
             }
-            Assert.IsTrue(GameObject.Find("Puzzle_Braziers").GetComponent<PuzzleController>().IsSolved, "재점화 지점 연료(50)로 화로 3개(36)를 풀 수 있다");
+            Assert.IsTrue(GameObject.Find("Puzzle_Braziers").GetComponent<PuzzleController>().IsSolved, "충전한 연료로 화로 3개(36)를 풀 수 있다");
         }
     }
 }

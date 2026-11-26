@@ -4,6 +4,7 @@ using BelowTheFlame.Audio;
 using BelowTheFlame.Core;
 using BelowTheFlame.Puzzle;
 using BelowTheFlame.Story;
+using BelowTheFlame.World;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -264,15 +265,24 @@ namespace BelowTheFlame.EditorTools
             }
             EditorUtility.SetDirty(e1);
 
-            // 최종 제단 퍼즐: ClearGame 대신 H4 재생 (H4 → E1 → ClearGame)
+            // 최종 제단 화로(HEARTH_03): 점화가 끝나면 H4 재생 (H4 → E1 → ClearGame). 퍼즐은 봉인 해제만 한다
             var altarGo = GameObject.Find("Puzzle_FinalAltar");
-            if (altarGo == null) { Debug.LogWarning("Puzzle_FinalAltar를 찾지 못했습니다. 엔딩 연결을 건너뜁니다."); return; }
-            var solved = OnSolved(altarGo.GetComponent<PuzzleController>());
-            Clean(solved);
-            if (gm != null) UnityEventTools.RemovePersistentListener(solved, gm.ClearGame);
-            UnityEventTools.RemovePersistentListener(solved, h4.PlayNow);
-            UnityEventTools.AddPersistentListener(solved, h4.PlayNow);
-            EditorUtility.SetDirty(altarGo.GetComponent<PuzzleController>());
+            if (altarGo != null)
+            {
+                var solved = OnSolved(altarGo.GetComponent<PuzzleController>());
+                Clean(solved);
+                if (gm != null) UnityEventTools.RemovePersistentListener(solved, gm.ClearGame);
+                UnityEventTools.RemovePersistentListener(solved, h4.PlayNow);
+                EditorUtility.SetDirty(altarGo.GetComponent<PuzzleController>());
+            }
+            var hearthGo = GameObject.Find("Hearth_03_Altar");
+            if (hearthGo == null) { Debug.LogWarning("Hearth_03_Altar를 찾지 못했습니다. 엔딩 연결을 건너뜁니다."); return; }
+            var hearth = hearthGo.GetComponent<MainHearth>();
+            var activated = Field(hearth, "onActivated");
+            Clean(activated);
+            UnityEventTools.RemovePersistentListener(activated, h4.PlayNow);
+            UnityEventTools.AddPersistentListener(activated, h4.PlayNow);
+            EditorUtility.SetDirty(hearth);
         }
 
         private static void Flashback(string entryName, string id)

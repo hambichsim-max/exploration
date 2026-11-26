@@ -71,14 +71,14 @@ namespace BelowTheFlame.Tests
             foreach (var d in Object.FindObjectsByType<BelowTheFlame.World.Door>(FindObjectsSortMode.None)) d.Open();
             Teleport(new Vector3(0f, 1.08f, 34f));
             yield return null;
-            Teleport(new Vector3(0f, 1.08f, 39f));            // 석재 보관실 재점화 지점 → H1
+            Teleport(new Vector3(0f, 1.08f, 39f));            // 석재 보관실 입구 → H1
             yield return WaitState(GameState.Cutscene, 5f);
             yield return SkipSequence();
             yield return WaitState(GameState.Playing);
 
             for (int i = 0; i < 3; i++) { Health.TakeDamage(1); yield return WaitGameTime(1.3f); }
             Assert.AreEqual(GameState.GameOver, Gm.State);
-            Gm.RestartFromCheckpoint();                        // 같은 재점화 지점으로 → H1 다시 나오면 안 됨
+            Gm.RestartFromCheckpoint();                        // 체크포인트로 복귀 → H1 다시 나오면 안 됨
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.AreEqual(GameState.Playing, Gm.State, "본 회상은 다시 나오지 않는다");
             Assert.IsFalse(StoryPlayer.Instance.IsPlaying);
@@ -95,7 +95,7 @@ namespace BelowTheFlame.Tests
             foreach (var d in Object.FindObjectsByType<BelowTheFlame.World.Door>(FindObjectsSortMode.None)) d.Open();
             Teleport(new Vector3(0f, 1.08f, 130f));
             yield return null;
-            Teleport(new Vector3(0f, 1.08f, 135f));           // 최종 제단 재점화 지점 → H3
+            Teleport(new Vector3(0f, 1.08f, 135f));           // 최종 제단 입구 → H3
             yield return WaitState(GameState.Cutscene, 5f);
             yield return SkipSequence();
             yield return WaitState(GameState.Playing);
@@ -110,9 +110,14 @@ namespace BelowTheFlame.Tests
             }
             Teleport(new Vector3(0f, 1.08f, 147.6f));
             yield return WaitGameTime(0.1f);
-            yield return Click();                               // 제단 화로 → 퍼즐 해결 → H4
+            yield return Click();                               // 제단 퍼즐 화로 → 퍼즐 해결 → 제단 봉인 해제
+            Assert.IsTrue(GameObject.Find("Puzzle_FinalAltar").GetComponent<BelowTheFlame.Puzzle.PuzzleController>().IsSolved);
+            Assert.AreEqual(GameState.Playing, Gm.State, "퍼즐만으로는 엔딩이 시작되지 않는다");
 
-            yield return WaitState(GameState.Cutscene, 5f);
+            var altar = Hearth("Hearth_03_Altar");
+            Teleport(altar.SpawnPoint.position);
+            Assert.IsTrue(altar.TryIgnite(), "E · 최초의 불꽃을 근원으로");  // 점화 2초 → H4
+            yield return WaitState(GameState.Cutscene, 10f);
             yield return SkipSequence();                        // H4
             yield return SkipSequence();                        // E1
             yield return WaitState(GameState.Clear);

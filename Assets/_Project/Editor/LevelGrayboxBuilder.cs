@@ -81,7 +81,11 @@ namespace BelowTheFlame.EditorTools
             var puzzle = Puzzle(z, "Puzzle_Tutorial", "zone1_brazier", "");
             var b = Brazier(z, "Brazier_Tutorial", new Vector3(0f, 0f, 22f), puzzle);
             SetParts(puzzle, b);
-            Wire(puzzle, Door(z, "Door_1", new Vector3(0f, 0f, 28f)).Open);
+
+            // T54 HEARTH_00: 튜토리얼 화로를 켜면 봉인 해제 → E로 점화 → 문 1
+            var hearth = Hearth(z, "Hearth_00", "HEARTH_00", "zone1", new Vector3(-5f, 0f, 24f), new[] { "zone1_brazier" }, new Vector3(1.8f, 0f, 0f));
+            WireHearth(hearth, Door(z, "Door_1", new Vector3(0f, 0f, 28f)).Open);
+            Restoration(z, "zone1", new[] { new Vector3(-6f, 3.2f, 8f), new Vector3(6f, 3.2f, 20f) });
 
             Corridor(z, "Corridor_1", 28f, 36f);
         }
@@ -101,7 +105,11 @@ namespace BelowTheFlame.EditorTools
             var plateA = Plate(z, "Plate_A", new Vector3(-6f, 0f, 60f), puzzle, blockA);
             var plateB = Plate(z, "Plate_B", new Vector3(6f, 0f, 60f), puzzle, blockB);
             SetParts(puzzle, plateA, plateB);
-            Wire(puzzle, Door(z, "Door_2", new Vector3(0f, 0f, 66f)).Open);
+
+            // T54 HEARTH_01: 압력판 퍼즐 → 점화 → 문 2 + 구역 복구
+            var hearth = Hearth(z, "Hearth_01", "HEARTH_01", "zone2", new Vector3(9.5f, 0f, 63.3f), new[] { "zone2_plates" }, new Vector3(-1.8f, 0f, 0f));
+            WireHearth(hearth, Door(z, "Door_2", new Vector3(0f, 0f, 66f)).Open);
+            Restoration(z, "zone2", new[] { new Vector3(-10f, 3.4f, 44f), new Vector3(10f, 3.4f, 52f), new Vector3(0f, 3.4f, 61f) });
 
             Enemy(z, "ShadowGuardian", "Assets/_Project/Data/ShadowGuardian.asset", "M_Dev_Enemy",
                 new Vector3(-9f, 0f, 45f), new Vector3(9f, 0f, 45f), new Vector3(9f, 0f, 56f), new Vector3(-9f, 0f, 56f));
@@ -143,15 +151,19 @@ namespace BelowTheFlame.EditorTools
             Enemy(z, "FlameStalker", "Assets/_Project/Data/FlameStalker.asset", "M_Dev_Stalker",
                 new Vector3(-3f, 0f, 102f), new Vector3(3f, 0f, 102f), new Vector3(3f, 0f, 112f), new Vector3(-3f, 0f, 112f));
 
-            // 화로 3개 순서 퍼즐 (정답 B2 → B1 → B3) + 근처 재점화 지점 → 출구 문
-            Fuel(z, new Vector3(-5f, 0f, 117f));
+            // 화로 3개 순서 퍼즐 (정답 B2 → B1 → B3) → 고대 화로 → 출구 문
+            Fuel(z, new Vector3(5f, 0f, 116.5f));
             var braziers = Puzzle(z, "Puzzle_Braziers", "zone3_braziers", "화로");
             var b1 = Brazier(z, "Brazier_B1", new Vector3(-4f, 0f, 121f), braziers);
             var b2 = Brazier(z, "Brazier_B2", new Vector3(0f, 0f, 121f), braziers);
             var b3 = Brazier(z, "Brazier_B3", new Vector3(4f, 0f, 121f), braziers);
             SetParts(braziers, b1, b2, b3);
             SetBrazierOrder(braziers, b2, b1, b3);
-            Wire(braziers, Door(z, "Door_3b", new Vector3(0f, 0f, 124f)).Open);
+
+            // T54 HEARTH_02: 석판 + 화로 순서 퍼즐 모두 → 점화 → 출구 문 + 구역 복구
+            var hearth = Hearth(z, "Hearth_02", "HEARTH_02", "zone3", new Vector3(-4.6f, 0f, 116.6f), new[] { "zone3_stones", "zone3_braziers" }, new Vector3(1.8f, 0f, 0f));
+            WireHearth(hearth, Door(z, "Door_3b", new Vector3(0f, 0f, 124f)).Open);
+            Restoration(z, "zone3", new[] { new Vector3(0f, 3.4f, 104f), new Vector3(0f, 3.4f, 118f) });
 
             Corridor(z, "Corridor_3", 124f, 132f);
         }
@@ -171,17 +183,10 @@ namespace BelowTheFlame.EditorTools
             var brazier = Brazier(z, "Brazier_Altar", new Vector3(0f, 0f, 150f), puzzle);
             SetParts(puzzle, plate, stone, brazier);
 
-            // 제단: 풀리면 큰 불이 켜지고 게임 클리어
-            var altar = Box(geometry, "Altar", new Vector3(0f, 0.6f, 155f), new Vector3(3f, 1.2f, 2f), obstacleLayer, Mat("M_Dev_Brazier"));
-            var firstFlame = new GameObject("FirstFlame");
-            firstFlame.transform.SetParent(z, false);
-            firstFlame.transform.position = new Vector3(0f, 2.2f, 155f);
-            var l = firstFlame.AddComponent<Light>();
-            l.type = LightType.Point; l.color = new Color(1f, 0.65f, 0.3f); l.range = 25f; l.intensity = 12f;
-            AddFlameParticles(firstFlame.transform, 4f);
-            firstFlame.SetActive(false);
-            Wire(puzzle, firstFlame.SetActive, true);
-            Wire(puzzle, gm.ClearGame);
+            // T54 HEARTH_03 = 제단: 퍼즐을 풀면 봉인 해제 → E로 최초의 불꽃 전달 → 첫 불씨 → H4 → E1 → 클리어
+            // (H4 연결은 StoryBuilder.WireLevel이 이 화로의 onActivated에 한다)
+            Hearth(z, "Hearth_03_Altar", "HEARTH_03", "zone4", new Vector3(0f, 0f, 155f), new[] { "zone4_altar" }, new Vector3(3f, 0f, -2.5f), altar: true);
+            Restoration(z, "zone4", new[] { new Vector3(-8f, 3.4f, 140f), new Vector3(8f, 3.4f, 140f), new Vector3(0f, 3.6f, 148f) });
         }
 
         // ---------------------------------------------------------------- 지형
@@ -382,6 +387,105 @@ namespace BelowTheFlame.EditorTools
             Set(br, "flameVisual", flame);
             Set(br, "flameLight", l);
             return br;
+        }
+
+        /// <summary>
+        /// T54 고대 화로. 기둥 + 큰 그릇 + 발광 문양 띠. altar=true면 넓은 제단 형태 + 큰 불(첫 불씨).
+        /// spawnOffset: 부활 위치 (충전 반경 안).
+        /// </summary>
+        private static MainHearth Hearth(Transform zone, string name, string id, string zoneId, Vector3 pos,
+            string[] requiredPuzzles, Vector3 spawnOffset, bool altar = false)
+        {
+            var h = new GameObject(name); h.transform.SetParent(zone, false); h.transform.position = pos;
+            h.layer = interactableLayer;
+
+            Vector3 baseSize = altar ? new Vector3(3f, 1.2f, 2f) : new Vector3(1.6f, 0.9f, 1.6f);
+            var pedestal = Box(h.transform, "Pedestal", pos + new Vector3(0f, baseSize.y / 2f, 0f), baseSize, interactableLayer, Mat("M_Dev_Hearth") ?? Mat("M_Dev_Stone"));
+            AddCarve(pedestal);
+            var bowl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bowl.name = "Bowl"; bowl.layer = interactableLayer;
+            bowl.transform.SetParent(h.transform, false);
+            bowl.transform.localPosition = new Vector3(0f, baseSize.y + 0.15f, 0f);
+            bowl.transform.localScale = altar ? new Vector3(2.2f, 0.15f, 1.6f) : new Vector3(1.4f, 0.15f, 1.4f);
+            bowl.GetComponent<Renderer>().sharedMaterial = Mat("M_Dev_Brazier");
+            Object.DestroyImmediate(bowl.GetComponent<CapsuleCollider>());
+            var glyph = Box(h.transform, "GlyphBand", pos + new Vector3(0f, baseSize.y * 0.55f, 0f),
+                new Vector3(baseSize.x + 0.04f, 0.12f, baseSize.z + 0.04f), 0, Mat("M_Dev_Glyph"));
+            Object.DestroyImmediate(glyph.GetComponent<BoxCollider>());
+
+            var flame = new GameObject(altar ? "FirstFlame" : "HearthFlame");
+            flame.transform.SetParent(h.transform, false);
+            flame.transform.localPosition = new Vector3(0f, baseSize.y + 0.3f, 0f);
+            AddFlameParticles(flame.transform, altar ? 4f : 3f);
+            var lgo = new GameObject("HearthLight"); lgo.transform.SetParent(h.transform, false);
+            lgo.transform.localPosition = new Vector3(0f, baseSize.y + 1.2f, 0f);
+            var l = lgo.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.62f, 0.28f);
+            l.range = altar ? 25f : 11f; l.shadows = LightShadows.None;
+
+            var spawn = new GameObject("SpawnPoint"); spawn.transform.SetParent(h.transform, false);
+            spawn.transform.position = pos + spawnOffset + new Vector3(0f, 1.08f, 0f);
+
+            var mh = h.AddComponent<MainHearth>();
+            Set(mh, "hearthId", id);
+            Set(mh, "zoneId", zoneId);
+            SetStrings(mh, "requiredPuzzleIds", requiredPuzzles);
+            Set(mh, "spawnPoint", spawn.transform);
+            Set(mh, "flameVisual", flame);
+            Set(mh, "hearthLight", l);
+            Set(mh, "lightIntensity", altar ? 12f : 7f);
+            Set(mh, "glyphRenderer", glyph.GetComponent<Renderer>());
+            if (altar) Set(mh, "promptIgnite", "E · 최초의 불꽃을 근원으로 되돌린다");
+            return mh;
+        }
+
+        private static UnityEvent OnActivated(MainHearth h)
+        {
+            var f = typeof(MainHearth).GetField("onActivated", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var e = (UnityEvent)f.GetValue(h);
+            if (e == null) { e = new UnityEvent(); f.SetValue(h, e); }
+            return e;
+        }
+
+        private static void WireHearth(MainHearth h, UnityAction action)
+        {
+            UnityEventTools.AddPersistentListener(OnActivated(h), action);
+            EditorUtility.SetDirty(h);
+        }
+
+        /// <summary>
+        /// T53·T54 구역 복구: 화로가 켜지면 꺼져 있던 구역 조명이 서서히 켜진다.
+        /// T57 연출(NPC·기계·문양)은 반환된 RestoreObjects 옆에 대상을 더 붙인다.
+        /// </summary>
+        private static ZoneRestoration Restoration(Transform zone, string zoneId, Vector3[] lightPositions)
+        {
+            var r = new GameObject("Restoration_" + zoneId); r.transform.SetParent(zone, false);
+            var zr = r.AddComponent<ZoneRestoration>();
+            Set(zr, "zoneId", zoneId);
+
+            var lightsGo = new GameObject("ZoneLights"); lightsGo.transform.SetParent(r.transform, false);
+            var lights = new Light[lightPositions.Length];
+            for (int i = 0; i < lightPositions.Length; i++)
+            {
+                var lg = new GameObject("RestoreLight_" + (i + 1)); lg.transform.SetParent(lightsGo.transform, false);
+                lg.transform.position = lightPositions[i];
+                var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.7f, 0.42f);
+                l.range = 12f; l.intensity = 3.5f; l.shadows = LightShadows.None; l.enabled = false;
+                lights[i] = l;
+            }
+            var ro = lightsGo.AddComponent<RestoreObjects>();
+            var so = new SerializedObject(ro);
+            var arr = so.FindProperty("lights"); arr.arraySize = lights.Length;
+            for (int i = 0; i < lights.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = lights[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return zr;
+        }
+
+        private static void SetStrings(Object target, string prop, string[] values)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(prop); p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).stringValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>가시 발판. w×d 크기 (통로 폭에 맞춘다).</summary>

@@ -129,5 +129,21 @@ namespace BelowTheFlame.Tests
             var e = GameObject.Find(enemyName);
             if (e != null) e.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(pos);
         }
+
+        protected static BelowTheFlame.World.MainHearth Hearth(string name) =>
+            GameObject.Find(name).GetComponent<BelowTheFlame.World.MainHearth>();
+
+        /// <summary>
+        /// 고대 화로를 점화하고 활성화될 때까지 기다린다. solvePuzzles: 조건 퍼즐을 해결된 것으로 표시 (진행 단축용).
+        /// </summary>
+        protected IEnumerator ActivateHearth(string name, params string[] solvePuzzles)
+        {
+            foreach (var id in solvePuzzles) Gm.MarkPuzzleSolved(id);
+            var h = Hearth(name);
+            Assert.IsTrue(h.TryIgnite(), name + " 점화 시작");
+            float dl = Deadline(3f);
+            while (!h.IsHearthActive && Before(dl)) yield return null;
+            Assert.IsTrue(h.IsHearthActive, name + " 활성화");
+        }
     }
 }
