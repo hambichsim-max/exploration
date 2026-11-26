@@ -109,7 +109,9 @@ namespace BelowTheFlame.EditorTools
             // T54 HEARTH_01: 압력판 퍼즐 → 점화 → 문 2 + 구역 복구
             var hearth = Hearth(z, "Hearth_01", "HEARTH_01", "zone2", new Vector3(9.5f, 0f, 63.3f), new[] { "zone2_plates" }, new Vector3(-1.8f, 0f, 0f));
             WireHearth(hearth, Door(z, "Door_2", new Vector3(0f, 0f, 66f)).Open);
-            Restoration(z, "zone2", new[] { new Vector3(-10f, 3.4f, 44f), new Vector3(10f, 3.4f, 52f), new Vector3(0f, 3.4f, 61f) });
+            var zr2 = Restoration(z, "zone2", new[] { new Vector3(-10f, 3.4f, 44f), new Vector3(10f, 3.4f, 52f), new Vector3(0f, 3.4f, 61f) });
+            // T56 석화 NPC: 화로가 깨어나면 돌에서 풀려나 대화할 수 있다
+            MakePetrifiedNpc(zr2.transform, "NPC_Keeper", new Vector3(10.6f, 0f, 59.6f), -110f);
 
             Enemy(z, "ShadowGuardian", "Assets/_Project/Data/ShadowGuardian.asset", "M_Dev_Enemy",
                 new Vector3(-9f, 0f, 45f), new Vector3(9f, 0f, 45f), new Vector3(9f, 0f, 56f), new Vector3(-9f, 0f, 56f));
@@ -478,6 +480,87 @@ namespace BelowTheFlame.EditorTools
             for (int i = 0; i < lights.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = lights[i];
             so.ApplyModifiedPropertiesWithoutUndo();
             return zr;
+        }
+
+        /// <summary>
+        /// T56 석화 NPC 한 명. NPC 모델이 아직 없어 플레이어 모델을 돌 재질로 재사용한다 (모델이 오면 교체).
+        /// 대화는 Data/Story/Story_NPC1.asset (없으면 초안으로 만든다).
+        /// </summary>
+        private static void MakePetrifiedNpc(Transform parent, string name, Vector3 pos, float yaw)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Characters/Player/Player.fbx");
+            var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Art/Characters/Player/Player.controller");
+            var root = new GameObject(name); root.transform.SetParent(parent, false);
+            root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            root.layer = interactableLayer;
+            var col = root.AddComponent<CapsuleCollider>(); col.center = new Vector3(0f, 0.85f, 0f); col.height = 1.7f; col.radius = 0.35f;
+            var obs = root.AddComponent<NavMeshObstacle>(); obs.carving = true; obs.shape = NavMeshObstacleShape.Capsule;
+            obs.center = col.center; obs.height = col.height; obs.radius = col.radius;
+
+            Renderer[] renderers = new Renderer[0];
+            Animator anim = null;
+            if (model != null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                inst.name = "Model";
+                inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity;
+                renderers = inst.GetComponentsInChildren<Renderer>();
+                var b = renderers.Length > 0 ? renderers[0].bounds : new Bounds(pos, Vector3.one);
+                float k = b.size.y > 0.01f ? 1.65f / b.size.y : 1f;
+                inst.transform.localScale = Vector3.one * k;
+                b = renderers[0].bounds;
+                inst.transform.position += Vector3.up * (pos.y - b.min.y);
+                anim = inst.GetComponent<Animator>() ?? inst.AddComponent<Animator>();
+                anim.runtimeAnimatorController = ctrl; anim.applyRootMotion = false;
+            }
+            else
+            {
+                var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                cap.name = "Model"; Object.DestroyImmediate(cap.GetComponent<CapsuleCollider>());
+                cap.transform.SetParent(root.transform, false); cap.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+                cap.transform.localScale = new Vector3(0.7f, 0.85f, 0.7f);
+                renderers = new[] { cap.GetComponent<Renderer>() };
+            }
+
+            var npc = root.AddComponent<PetrifiedNpc>();
+            Set(npc, "npcId", "NPC_01");
+            Set(npc, "stoneMaterial", PetrifiedMaterial());
+            Set(npc, "dialogue", NpcDialogue());
+            if (anim != null) Set(npc, "animator", anim);
+            var so = new SerializedObject(npc);
+            var arr = so.FindProperty("renderers"); arr.arraySize = renderers.Length;
+            for (int i = 0; i < renderers.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Material PetrifiedMaterial()
+        {
+            const string path = "Assets/_Project/Materials/M_Petrified.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetColor("_BaseColor", new Color(0.42f, 0.41f, 0.4f));
+            m.SetFloat("_Smoothness", 0.05f);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        /// <summary>석화 NPC 대사 초안 (T56·T58). 고대 화로가 무엇인지만 말하고 주인공의 정체는 말하지 않는다.</summary>
+        private static BelowTheFlame.Story.StorySequence NpcDialogue()
+        {
+            const string path = "Assets/_Project/Data/Story/Story_NPC1.asset";
+            var s = AssetDatabase.LoadAssetAtPath<BelowTheFlame.Story.StorySequence>(path);
+            if (s != null) return s;
+            s = ScriptableObject.CreateInstance<BelowTheFlame.Story.StorySequence>();
+            s.id = "NPC1"; s.title = "화로지기 (초안)"; s.fadeTime = 0.3f;
+            s.panels = new[]
+            {
+                new BelowTheFlame.Story.StoryPanel { caption = "…따뜻하군. 얼마 만에 느껴 보는 온기인지.", motion = BelowTheFlame.Story.PanelMotion.None },
+                new BelowTheFlame.Story.StoryPanel { caption = "저 고대 화로는 최초의 불꽃을 나누어 담던 그릇이오.\n화로가 깨어나면, 그 빛이 닿는 곳의 멈춘 것들도 다시 움직이지.", motion = BelowTheFlame.Story.PanelMotion.None },
+                new BelowTheFlame.Story.StoryPanel { caption = "더 깊은 곳의 화로들도 꺼져 있을 거요.\n화로 곁에서 불꽃을 채우고 가시오.", motion = BelowTheFlame.Story.PanelMotion.None },
+            };
+            AssetDatabase.CreateAsset(s, path);
+            return s;
         }
 
         private static void SetStrings(Object target, string prop, string[] values)
