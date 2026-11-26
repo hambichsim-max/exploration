@@ -103,6 +103,19 @@ namespace BelowTheFlame.Core
 
         public bool IsPuzzleSolved(string id) => solvedPuzzles.Contains(id);
 
+        // ---------- 고대 화로 (T51) ----------
+
+        private readonly HashSet<string> activatedHearths = new HashSet<string>();
+
+        /// <summary>화로 최초 활성화 기록. 세션 안에서 유지 (사망 후에도).</summary>
+        public void MarkHearthActivated(MainHearth hearth)
+        {
+            if (hearth == null || !activatedHearths.Add(hearth.HearthId)) return;
+        }
+
+        public bool IsHearthActivated(string id) => activatedHearths.Contains(id);
+        public int ActivatedHearthCount => activatedHearths.Count;
+
         public void GameOver() => SetState(GameState.GameOver);
 
         public void ClearGame() => SetState(GameState.Clear);
