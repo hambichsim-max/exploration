@@ -40,7 +40,8 @@ namespace BelowTheFlame.World
         [SerializeField] private Renderer glyphRenderer;     // 봉인 해제 가능하면 문양이 희미하게 빛남 (선택)
 
         [Header("문구 (코드 수정 없이 여기서 바꾼다)")]
-        [SerializeField] private string promptIgnite = "E · 최초의 불꽃 전달";
+        [Tooltip("반전(H3) 전 구역에서는 '최초의 불꽃'이라 부르지 않는다 (T58)")]
+        [SerializeField] private string promptIgnite = "E · 화로에 불꽃을 전달한다";
         [SerializeField] private string promptSealed = "고대 화로가 봉인되어 있다";
 
         [Tooltip("최초 활성화 완료 시 한 번 (문 열기, 엔딩 등)")]

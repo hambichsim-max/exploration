@@ -1898,7 +1898,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uCCAB \uBD88\uC528\uB97C \uB418\uCC3E\uC558\uB2E4"
+  m_text: "\uCD5C\uCD08\uC758 \uBD88\uAF43\uC774 \uADFC\uC6D0\uC73C\uB85C \uB3CC\uC544\uC654\uB2E4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

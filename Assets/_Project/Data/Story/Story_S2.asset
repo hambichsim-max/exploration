@@ -16,20 +16,20 @@ MonoBehaviour:
   title: "\uD504\uB864\uB85C\uADF8 \u2461 \uC7AC\uC559"
   panels:
   - image: {fileID: 21300000, guid: 30a700bb8d9da294e9802927b8cf62c9, type: 3}
-    caption: "\uC5B4\uB290 \uB0A0 \uD55C \uC778\uAC04\uC774 \uC9C0\uD558\uC138\uACC4\uC758
-      \uADFC\uC6D0\uC774 \uB418\uB294 \uBD88\uC744 \uAC00\uC9C0\uACE0 \uC9C0\uC0C1\uC73C\uB85C
+    caption: "\uC5B4\uB290 \uB0A0 \uD55C \uC778\uAC04\uC774 \uADFC\uC6D0\uC758 \uBD88,
+      \uCD5C\uCD08\uC758 \uBD88\uAF43\uC744 \uAC00\uC9C0\uACE0 \uC9C0\uC0C1\uC73C\uB85C
       \uB5A0\uB0AC\uB2E4."
     motion: 5
     motionTime: 6
     flameFlicker: 0
   - image: {fileID: 21300000, guid: 34e935d48127fd641afdea3bbcf421da, type: 3}
-    caption: "\uADF8 \uC21C\uAC04\uBD80\uD130 \uC9C0\uD558\uC758 \uBAA8\uB4E0 \uBD88\uC774
-      \uC810\uC810 \uC57D\uD574\uC9C0\uAE30 \uC2DC\uC791\uD588\uB2E4."
+    caption: "\uADF8 \uC21C\uAC04\uBD80\uD130 \uACE0\uB300 \uD654\uB85C\uB4E4\uC758
+      \uBD88\uC774 \uC810\uC810 \uC57D\uD574\uC9C0\uAE30 \uC2DC\uC791\uD588\uB2E4."
     motion: 2
     motionTime: 6
     flameFlicker: 1
   - image: {fileID: 21300000, guid: 59ad67e506e96f748af8e36c75855ca1, type: 3}
-    caption: "\uACB0\uAD6D \uD654\uB85C\uAC00 \uAEBC\uC84C\uACE0, \uC0AC\uB78C\uB4E4\uC740
+    caption: "\uACB0\uAD6D \uD654\uB85C\uAC00 \uBAA8\uB450 \uAEBC\uC84C\uACE0, \uC0AC\uB78C\uB4E4\uC740
       \uC8FD\uC9C0 \uC54A\uC740 \uCC44 \uC11D\uC0C1\uCC98\uB7FC \uAD73\uC5B4\uBC84\uB838\uB2E4."
     motion: 1
     motionTime: 6

@@ -104,7 +104,7 @@ namespace BelowTheFlame.EditorTools
                 ("계속", (UnityAction)hud.OnClickResume), ("체크포인트에서 다시", hud.OnClickRestart), ("종료", hud.OnClickQuit));
             var over = Panel(root.transform, "GameOverPanel", "불씨가 꺼졌다", "마지막 재점화 지점에서 다시 시작한다", sprite,
                 ("다시 시작", (UnityAction)hud.OnClickRestart), ("종료", hud.OnClickQuit));
-            var clear = Panel(root.transform, "ClearPanel", "첫 불씨를 되찾았다", "클리어 시간 0:00\n사망 0회", sprite,
+            var clear = Panel(root.transform, "ClearPanel", "최초의 불꽃이 근원으로 돌아왔다", "클리어 시간 0:00\n사망 0회", sprite,
                 ("처음부터", (UnityAction)hud.OnClickRestartGame), ("종료", hud.OnClickQuit));
 
             var so = new SerializedObject(hud);

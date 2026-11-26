@@ -16,14 +16,15 @@ MonoBehaviour:
   title: "\uC5D4\uB529 (\uCD08\uC548)"
   panels:
   - image: {fileID: 21300000, guid: 592cc8c2d707c7c4b82be01f8dc23472, type: 3}
-    caption: "\uCCAB \uBD88\uC528\uAC00 \uB2E4\uC2DC \uD0C0\uC624\uB978\uB2E4."
+    caption: "\uCD5C\uCD08\uC758 \uBD88\uAF43\uC774 \uADFC\uC6D0\uC758 \uC81C\uB2E8\uC73C\uB85C
+      \uB3CC\uC544\uC654\uB2E4."
     motion: 2
     motionTime: 6
     flameFlicker: 1
   - image: {fileID: 21300000, guid: bc1ec712fdca8fd4b896dfe22ef91139, type: 3}
-    caption: "\uBD88\uAE38\uC774 \uC9C0\uD558\uC758 \uD654\uB85C\uB4E4\uB85C \uBC88\uC9C0\uACE0,
-      \uBA48\uCDB0 \uC788\uB358 \uC0AC\uB78C\uB4E4\uC774 \uB2E4\uC2DC \uC6C0\uC9C1\uC774\uAE30
-      \uC2DC\uC791\uD55C\uB2E4."
+    caption: "\uBD88\uAE38\uC774 \uACE0\uB300 \uD654\uB85C\uB4E4\uC744 \uB530\uB77C
+      \uBC88\uC9C0\uACE0, \uBA48\uCDB0 \uC788\uB358 \uC0AC\uB78C\uB4E4\uC774 \uB2E4\uC2DC
+      \uC6C0\uC9C1\uC774\uAE30 \uC2DC\uC791\uD55C\uB2E4."
     motion: 5
     motionTime: 6
     flameFlicker: 1
