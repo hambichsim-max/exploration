@@ -74,7 +74,7 @@ Assets/_Project/Scripts/
 | [Docs/SceneSetup.md](Docs/SceneSetup.md) | 씬·프리팹 구성과 빌더 메뉴 | 개발·디자인 |
 | [Docs/Checklist.md](Docs/Checklist.md) | 시스템 검증 기준, 지연 시 우선순위 | 개발 |
 | [Docs/Presentation.md](Docs/Presentation.md) | 발표 자료 초안 | 발표 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | **브랜치·커밋·PR 규칙, 씬·프리팹 충돌 피하기** | 모두 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | **분야별 브랜치 3개(`feat/dev`·`art/ui`·`art/modeling`), 한 틱 한 커밋, 씬·프리팹 충돌 피하기** | 모두 |
 
 ## 라이선스
 
