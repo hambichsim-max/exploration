@@ -46,6 +46,41 @@ T49 분석 결과, 결정 사항, 티켓별 구현 위치를 한 곳에 둔다.
 | HEARTH_02 | 봉인의 회랑 | 화로 퍼즐 옆 | `zone3_stones`, `zone3_braziers` | 체크포인트, 기계장치 + 발광 문양, `Door_3b` |
 | HEARTH_03 | 최종 제단 | 제단 | `zone4_altar` | 첫 불씨 → H4 → E1 → 클리어 |
 
+## 구현 위치
+
+| 티켓 | 코드·에셋 |
+| --- | --- |
+| T50 | `FireController.SetRechargeSource`, `FireConfig.hearthRechargeRate` |
+| T51 | `MainHearth` (상태, E 상호작용, `onActivated`), `GameManager.MarkHearthActivated` |
+| T52 | `GameManager.SetRespawn / LatestCheckpointId`, `ZoneEntry` (예전 `Checkpoint`) |
+| T53 | `ZoneRestoration`, `RestorationTarget`, `RestoreObjects` |
+| T54 | `LevelGrayboxBuilder` (`Hearth`, `Restoration`), `StoryBuilder.WireLevel` (엔딩 → 제단 화로) |
+| T55 | `HUDView` (충전 색·▲, `HearthNotice`), `HUD.prefab` |
+| T56 | `PetrifiedNpc`, `Story_NPC1.asset`, `M_Petrified` |
+| T57 | `RestoreObjects` 대상: 식물(`M_PlantRestored`), 기계 톱니, 문양 띠·고리 |
+| T58 | `Story_*.asset` 자막, 화로 안내 문구, [Story2D.md](Story2D.md) 용어 표 |
+| T59 | `Tests/PlayMode/HearthTests.cs` |
+| T60 | `HearthLink`, `M_HearthLink` |
+
+## 검증 (T59)
+
+| QA | 테스트 |
+| --- | --- |
+| QA-01 미활성 화로 충전 없음 | `QA01_DormantHearth_NoRecharge` |
+| QA-02 최초 점화 / QA-06 중복 없음 / QA-09 퍼즐 화로 정상 | `QA02_QA06_FirstIgnition_Once` |
+| QA-03 충전 / QA-04 이탈 시 정지 / 범위 중첩 | `QA03_QA04_Recharge_InRange_StopsOutside` |
+| QA-05 연료 0 재점화 | `QA05_FuelZero_RelightsAndCapsAt100`, `C01`, `C09` |
+| QA-07 최신 체크포인트 | `QA07_Death_RespawnsAtLatestHearth`, `C08` |
+| QA-08 복구 유지 (T53 완료 판정) | `QA08_ZoneRestoration_PersistsAfterDeath` |
+| QA-10 NPC 해방 | `QA10_Npc_RevivesOnce_AndTalks` |
+| QA-11 환경 복구 | `QA11_Environment_DifferentPerZone_NoDuplicate` |
+| QA-12 최종 제단 / QA-14 전체 진행 | `QA12_QA14_AllHearths_ToClear`, `T29c` |
+| QA-13 화염 공격 | `QA13_FlameAttack_CostStillApplies_WhileRecharging`, `C02`, `C04` |
+| QA-15 Windows 빌드 | T38 최종 빌드에서 확인 |
+| T55 알림 1회, T60 연결 | `T55_ActivationNotice_ShownOnce`, `T60_Link_VisibleOnlyWhenBothActive` |
+
+화로 반경 안(안전 구역)에서는 연료가 가득 차도 시간당 소모가 멈춘다 (충전·소모가 매 프레임 번갈아 일어나지 않도록).
+
 ## 알려진 한계
 
 - 입구에서 튜토리얼 화로를 켜기 전에 연료를 모두 쓰고 보급품도 없으면 진행할 수 없다

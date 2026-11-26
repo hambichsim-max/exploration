@@ -67,15 +67,16 @@ namespace BelowTheFlame.Fire
 
         public void Tick(TickGroup group, float dt)
         {
-            bool recharge = rechargeSources.Count > 0 && Fuel < config.maxFuel;
-            SetRecharging(recharge);
-            if (recharge)
+            if (rechargeSources.Count > 0)
             {
-                // T50: 화로 반경 안에서는 소모를 멈추고 회복한다. 꺼져 있었다면 다시 켠다
-                SetFuel(Fuel + config.hearthRechargeRate * dt);
+                // T50: 화로 반경 안(안전 구역)에서는 소모를 멈추고 최대치까지 회복한다. 꺼져 있었다면 다시 켠다
+                bool recharge = Fuel < config.maxFuel;
+                SetRecharging(recharge);
+                if (recharge) SetFuel(Fuel + config.hearthRechargeRate * dt);
                 Relight();
                 return;
             }
+            SetRecharging(false);
             if (!IsLit) return;
             SetFuel(Fuel - config.RateOf(Mode) * dt);
         }
