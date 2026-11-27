@@ -59,8 +59,8 @@ namespace BelowTheFlame.UI
             var inter = gm.Player != null ? gm.Player.GetComponent<BelowTheFlame.Player.PlayerInteraction>() : null;
             if (inter != null)
             {
-                string held = inter.IsHoldingBlock ? inter.HeldBlock.name : "-";
-                sb.AppendLine($"Prompt {inter.CurrentPrompt ?? "-"}  Holding {held}"); lines++;
+                var pushing = gm.Player != null ? gm.Player.PushingBlock : null;
+                sb.AppendLine($"Prompt {inter.CurrentPrompt ?? "-"}  Pushing {(pushing != null ? pushing.name + " " + pushing.PushAxis : "-")}"); lines++;
             }
 
             sb.AppendLine("-- Enemies"); lines++;
