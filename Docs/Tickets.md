@@ -90,6 +90,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | --- | --- | --- | --- | --- | --- |
 | 1 | T61 | 스테이지1 마을 환경 모델 (집·광장·우물·가로등·벤치·게시판·계단·바닥 타일·상자, 하늘) | P1 | 모델링 | 완료 (`Art/Environment/Town`, `Art/Environment/Sky`) |
 | 2 | T62 | 스테이지1 UI 그림 (현재 목표, 체력·불, NPC 대화창) | P1 | UI | 완료 (`Art/UI/UI_*.png`) |
+| 3 | T63 | 스테이지1 마을 씬 (구 `sim.unity` → `Stages/Stage1.unity`), 라이팅, `PointLightOrbitController`, 빌드 0번 등록 | P1 | 개발 | 완료 (성능: [Stage1RenderingPerformance.md](Stage1RenderingPerformance.md)) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 

@@ -5,7 +5,7 @@
 
 ## 본 레벨 (Main.unity)
 
-`Assets/_Project/Scenes/Dev/Main.unity`가 실제 게임 씬이다 (Build Settings 0번).
+`Assets/_Project/Scenes/Dev/Main.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
 레벨 배치는 에디터 스크립트로 만든다: **`BelowTheFlame > Build Graybox Level`** (`Assets/_Project/Editor/LevelGrayboxBuilder.cs`).
 
 - 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`Main_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
