@@ -9,7 +9,7 @@ namespace BelowTheFlame.EditorTools
     /// </summary>
     public static class UiSprites
     {
-        public const string Dir = "Assets/_Project/UI/Sprites";
+        public const string Dir = "Assets/_Project/Art/UI";
         private const string SoftDotPath = Dir + "/UI_SoftDot.png";
 
         public static Sprite SoftDot()

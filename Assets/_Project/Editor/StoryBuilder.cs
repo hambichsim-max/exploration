@@ -30,7 +30,7 @@ namespace BelowTheFlame.EditorTools
     public static class StoryBuilder
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/StoryUI.prefab";
-        private const string MainScene = "Assets/_Project/Scenes/Main.unity";
+        private const string MainScene = "Assets/_Project/Scenes/Dev/Main.unity";
         private const string ArtDir = "Assets/_Project/Art/Story";
         private const string DataDir = "Assets/_Project/Data/Story";
         private static readonly Color Ink = new Color(1f, 0.93f, 0.82f);

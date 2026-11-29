@@ -12,7 +12,7 @@
 | Unity | **6000.3.24f1** (`ProjectSettings/ProjectVersion.txt`) |
 | 렌더 파이프라인 | URP (`Assets/Settings/PC_RPAsset`) |
 | 주요 패키지 | Input System, Cinemachine, AI Navigation, TextMeshPro |
-| 게임 씬 | `Assets/_Project/Scenes/Main.unity` (빌드 씬은 이 하나) |
+| 게임 씬 | `Assets/_Project/Scenes/Dev/Main.unity` (빌드 씬은 이 하나) |
 
 1. [Git LFS](https://git-lfs.com)를 설치하고 `git lfs install`을 한 번 실행한다 (GitHub Desktop은 기본 포함)
 2. 저장소를 받고 Unity Hub → **Add project from disk**로 이 폴더를 연다
@@ -33,14 +33,17 @@ PR을 올리기 전에 모두 통과해야 한다.
 
 ```
 Assets/_Project/          ← 우리 프로젝트의 모든 것 (외부 에셋은 이 밖에)
-  Art/         그림 (Story/ 스토리 컷)            ← 디자인
-  Materials/   머티리얼, 벽화 텍스처               ← 디자인
-  Prefabs/UI/  HUD, StoryUI 프리팹                ← 디자인(배치·그림) / 개발(스크립트)
-  UI/          UI 스프라이트                       ← 디자인
+  Art/
+    Characters/  캐릭터·몬스터·NPC 모델과 애니메이션   ← 모델링
+    Environment/ 배경 모델 (Town/…, Sky/)              ← 모델링
+    Materials/   Dev/(그레이박스), Fx/(연출), Murals/(벽화)
+    Story/       스토리 2D 컷                           ← UI
+    UI/          UI 스프라이트                          ← UI
+  Prefabs/UI/  HUD, StoryUI 프리팹                ← UI(배치·그림) / 개발(스크립트)
   Fonts/       Noto Sans KR + TMP 폰트 에셋, OFL.txt
   Resources/   실행 중 불러오는 리소스 (Fx)
   Data/        ScriptableObject (FireConfig, EnemyConfig, Story 시퀀스)
-  Scenes/      Main(본 게임), D1~D8(기능별 확인 씬)
+  Scenes/      Stages/(실제 스테이지), Dev/(Main 그레이박스 통합 씬, D1~D8 기능별 확인 씬)
   Scripts/     런타임 코드 (아래)
   Editor/      빌더 메뉴 (BelowTheFlame > …)
   Tests/       PlayMode 테스트

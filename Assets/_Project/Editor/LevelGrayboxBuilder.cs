@@ -24,7 +24,7 @@ namespace BelowTheFlame.EditorTools
     /// </summary>
     public static class LevelGrayboxBuilder
     {
-        private const string NavMeshPath = "Assets/_Project/Scenes/Main_NavMesh.asset";
+        private const string NavMeshPath = "Assets/_Project/Scenes/Dev/Main_NavMesh.asset";
         private const float WallH = 4f, WallT = 0.6f, DoorW = 3f;
 
         private static int obstacleLayer, enemyLayer, interactableLayer;
@@ -591,7 +591,7 @@ namespace BelowTheFlame.EditorTools
 
         private static Material LinkMaterial()
         {
-            const string path = "Assets/_Project/Materials/M_HearthLink.mat";
+            const string path = "Assets/_Project/Art/Materials/Fx/M_HearthLink.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m != null) return m;
             m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
@@ -685,7 +685,7 @@ namespace BelowTheFlame.EditorTools
 
         private static Material PlantMaterial()
         {
-            const string path = "Assets/_Project/Materials/M_PlantRestored.mat";
+            const string path = "Assets/_Project/Art/Materials/Fx/M_PlantRestored.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m != null) return m;
             m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -705,7 +705,7 @@ namespace BelowTheFlame.EditorTools
 
         private static Material PetrifiedMaterial()
         {
-            const string path = "Assets/_Project/Materials/M_Petrified.mat";
+            const string path = "Assets/_Project/Art/Materials/Fx/M_Petrified.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m != null) return m;
             m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -827,13 +827,13 @@ namespace BelowTheFlame.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>벽화 한 장. yaw 90 = 서쪽(-X)을 봄. 그림은 Art/Story, 머티리얼은 Materials/Murals에 만든다.</summary>
+        /// <summary>벽화 한 장. yaw 90 = 서쪽(-X)을 봄. 그림은 Art/Story, 머티리얼은 Art/Materials/Murals에 만든다.</summary>
         private static void Mural(Transform zone, string name, string art, Vector3 pos, float yaw)
         {
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Story/{art}.png");
             if (tex == null) { Debug.LogWarning($"벽화 그림 없음: {art}"); return; }
-            if (!AssetDatabase.IsValidFolder("Assets/_Project/Materials/Murals")) AssetDatabase.CreateFolder("Assets/_Project/Materials", "Murals");
-            string path = $"Assets/_Project/Materials/Murals/M_Mural_{art}.mat";
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Materials/Murals")) AssetDatabase.CreateFolder("Assets/_Project/Art/Materials", "Murals");
+            string path = $"Assets/_Project/Art/Materials/Murals/M_Mural_{art}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null)
             {
@@ -870,7 +870,7 @@ namespace BelowTheFlame.EditorTools
 
         private static void AddFlameParticles(Transform parent, float scale)
         {
-            var src = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/M_Flame.mat");
+            var src = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Fx/M_Flame.mat");
             var go = new GameObject("FlameParticles");
             go.transform.SetParent(parent, false);
             go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
@@ -911,7 +911,7 @@ namespace BelowTheFlame.EditorTools
         private static void LoadMaterials()
         {
             mats = new Dictionary<string, Material>();
-            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Project/Materials" }))
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Project/Art/Materials" }))
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
                 if (m != null) mats[m.name] = m;
