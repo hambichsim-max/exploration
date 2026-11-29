@@ -40,6 +40,9 @@ namespace BelowTheFlame.Player
         private void Awake()
         {
             cc = GetComponent<CharacterController>();
+            // 프레임이 빠르면(VSync 끔) 한 프레임 이동량이 기본 minMoveDistance(0.001m)보다 작아
+            // Move가 통째로 무시된다 → 착지 판정이 안 돼 점프 불가, 블록(2 m/s)에 닿지 못해 밀기 불가.
+            cc.minMoveDistance = 0f;
             if (input == null) input = GetComponent<PlayerInputReader>();
             if (interaction == null) interaction = GetComponent<PlayerInteraction>();
             if (fire == null) fire = GetComponent<FireController>();
