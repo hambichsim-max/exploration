@@ -58,7 +58,6 @@ namespace BelowTheFlame.Fire
         public int TryAttack()
         {
             if (fire == null || fire.Config == null || cooldown > 0f) return -1;
-            if (interaction != null && interaction.IsHoldingBlock) return -1;
 
             var cfg = fire.Config;
             if (!fire.TrySpend(cfg.attackCost)) return -1; // 꺼짐 또는 연료 부족

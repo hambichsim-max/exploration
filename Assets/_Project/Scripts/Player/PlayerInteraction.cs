@@ -14,8 +14,8 @@ namespace BelowTheFlame.Player
     }
 
     /// <summary>
-    /// 카메라 중앙 Raycast로 상호작용 대상을 찾는다. 돌 블록은 E를 누르고 있는 동안 잡는다.
-    /// 틱: Player 그룹 (PlayerController보다 먼저 등록되도록 같은 오브젝트에 두고 순서 무관하게 동작).
+    /// 카메라 중앙 Raycast로 상호작용 대상을 찾는다. 돌 블록은 E가 아니라 몸으로 민다 (PlayerController).
+    /// 틱: Player 그룹.
     /// </summary>
     public class PlayerInteraction : MonoBehaviour, ITickable
     {
@@ -24,14 +24,11 @@ namespace BelowTheFlame.Player
         [SerializeField] private Transform rayOrigin;      // 비워두면 메인 카메라
         [SerializeField] private float range = 3f;         // 초안
         [SerializeField] private LayerMask interactMask = ~0;
-        [Tooltip("잡은 블록이 이 거리보다 멀어지면(벽에 걸리는 등) 자동으로 놓는다")]
-        [SerializeField] private float releaseDistance = 2.5f;   // 초안
+        [Tooltip("돌 블록을 바라볼 때 안내 (E 없음)")]
+        [SerializeField] private string blockHint = "돌 블록 · 걸어서 밀기";
 
-        public bool IsHoldingBlock => heldBlock != null;
-        public PushableBlock HeldBlock => heldBlock;
         public string CurrentPrompt => currentPrompt;
 
-        private PushableBlock heldBlock;
         private string currentPrompt;
         private readonly RaycastHit[] rayHits = new RaycastHit[8];
 
@@ -49,33 +46,16 @@ namespace BelowTheFlame.Player
         {
             if (input == null) return;
 
-            // 잡고 있는 동안: E에서 손을 떼거나 블록이 너무 멀어지면 놓는다. 블록 속도는 플레이어 이동을 따른다.
-            if (heldBlock != null)
-            {
-                if (!input.InteractHeld || PlanarDistance(heldBlock.transform.position) > releaseDistance) ReleaseBlock();
-                else heldBlock.SetTargetVelocity(controller != null ? controller.PlanarVelocity : Vector3.zero);
-                SetPrompt(null);
-                return;
-            }
-
             var target = FindTarget(out PushableBlock block);
             if (block != null)
             {
-                SetPrompt("E · 돌 블록 잡기");
-                if (input.InteractPressed) GrabBlock(block);
+                // 미는 중에는 안내를 숨긴다
+                SetPrompt(controller != null && controller.PushingBlock != null ? null : blockHint);
                 return;
             }
 
             SetPrompt(target != null && target.CanInteract ? target.Prompt : null);
             if (target != null && target.CanInteract && input.InteractPressed) target.Interact(this);
-        }
-
-        /// <summary>블록을 잡는다. E 입력 처리와 테스트에서 쓴다.</summary>
-        public void GrabBlock(PushableBlock block)
-        {
-            if (block == null || heldBlock != null) return;
-            heldBlock = block;
-            block.Grab();
         }
 
         /// <summary>지금 조준 중인 대상 (블록이면 block, 그 외 IInteractable이면 반환값).</summary>
@@ -100,19 +80,6 @@ namespace BelowTheFlame.Player
 
             block = best.collider.GetComponentInParent<PushableBlock>();
             return block != null ? null : best.collider.GetComponentInParent<IInteractable>();
-        }
-
-        private float PlanarDistance(Vector3 p)
-        {
-            Vector3 d = p - transform.position; d.y = 0f;
-            return d.magnitude;
-        }
-
-        public void ReleaseBlock()
-        {
-            if (heldBlock == null) return;
-            heldBlock.Release();
-            heldBlock = null;
         }
 
         private void SetPrompt(string p)

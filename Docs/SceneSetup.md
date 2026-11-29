@@ -5,7 +5,7 @@
 
 ## 본 레벨 (Main.unity)
 
-`Assets/_Project/Scenes/Dev/Main.unity`가 실제 게임 씬이다 (Build Settings 0번).
+`Assets/_Project/Scenes/Dev/Main.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
 레벨 배치는 에디터 스크립트로 만든다: **`BelowTheFlame > Build Graybox Level`** (`Assets/_Project/Editor/LevelGrayboxBuilder.cs`).
 
 - 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`Main_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
@@ -87,8 +87,8 @@
 - 퍼즐마다 빈 오브젝트 + `PuzzleController` (puzzleId는 고유하게, parts에 파트 컴포넌트들)
 - 압력판: Trigger 콜라이더 + `PressurePlate` (puzzle, 원위치시킬 blocksToReset)
 - 돌 블록: Rigidbody + BoxCollider + `PushableBlock` (레이어 Interactable)
-  - 잡은 동안만 마찰 0 재질로 바뀐다 (바닥 마찰 때문에 블록이 플레이어보다 느려져 간격이 벌어지는 문제)
-  - 잡은 동안 플레이어는 바라보는 방향 앞뒤로만 움직인다 (밀기·당기기). 2.5m 넘게 떨어지면 자동으로 놓는다
+  - **몸으로 민다** (E 없음): 블록 옆면에 붙어 그 면 쪽으로 걸으면 면 반대 방향(동·서·남·북 중 하나)으로만 밀린다. 당기기 없음
+  - 미는 동안 블록·플레이어 모두 `pushSpeed`(2.0 m/s), 블록은 마찰 0 재질. 밀지 않으면 0.12초 안에 멈춘다
 - 플레이어에 `PlayerInteraction`이 있어야 E 상호작용이 된다 (D1~D3 테스트 씬에는 없음)
 - 참고 씬: `Assets/_Project/Scenes/Dev/D4_Puzzle.unity` (압력판 2, 블록 2, 문, 밀 수 없는 상자)
 - 석판: 콜라이더(Trigger 아님) + `RotatingStone` (startState ≠ targetState)

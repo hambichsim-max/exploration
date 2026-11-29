@@ -29,7 +29,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 9 | T09 | D3 | 체력 3, 피격 무적 1.2초 | P0 | T03 | 개발 | 완료 |
 | 10 | T10 | D3 | 보급품 + R 사용 + 재점화 지점 | P0 | T05 | 개발 | 완료 |
 | 11 | T11 | D4 | E 상호작용, 화면 중앙 안내 | P0 | T03 | 개발 | 완료 |
-| 12 | T12 | D4 | 돌 블록 잡기·밀기·당기기 | P0 | T11 | 개발 | 완료 |
+| 12 | T12 | D4 | 돌 블록 밀기 (몸으로 밀기, 한 축·당기기 없음으로 변경) | P0 | T11 | 개발 | 완료 |
 | 13 | T13 | D4 | 압력판 + 퍼즐 판정 + 문 | P0 | T12 | 개발 | 완료 |
 | 14 | T14 | D5 | 몬스터 공통 FSM + NavMeshAgent | P0 | T02 | 개발 | 완료 |
 | 15 | T15 | D5 | 0.2초 감지 (거리+Raycast, 마지막 위치) | P0 | T14 | 개발 | 완료 |
@@ -90,6 +90,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | --- | --- | --- | --- | --- | --- |
 | 1 | T61 | 스테이지1 마을 환경 모델 (집·광장·우물·가로등·벤치·게시판·계단·바닥 타일·상자, 하늘) | P1 | 모델링 | 완료 (`Art/Environment/Town`, `Art/Environment/Sky`) |
 | 2 | T62 | 스테이지1 UI 그림 (현재 목표, 체력·불, NPC 대화창) | P1 | UI | 완료 (`Art/UI/UI_*.png`) |
+| 3 | T63 | 스테이지1 마을 씬 (구 `sim.unity` → `Stages/Stage1.unity`), 라이팅, `PointLightOrbitController`, 빌드 0번 등록 | P1 | 개발 | 완료 (성능: [Stage1RenderingPerformance.md](Stage1RenderingPerformance.md)) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
@@ -109,7 +110,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 ## 확인·다듬기
 
 - 검증 기준 10항목 중 사람이 볼 것 확인 (T35, [Checklist.md](Checklist.md))
-- 수치 조정 (T36, [Balance.md](Balance.md)): 코드에 '초안'으로 적힌 값 — 진자 주기 3초, Alert 0.5초, 추적 포기 3초, 마우스 감도, 블록 잡은 속도 등
+- 수치 조정 (T36, [Balance.md](Balance.md)): 코드에 '초안'으로 적힌 값 — 진자 주기 3초, Alert 0.5초, 추적 포기 3초, 마우스 감도, 블록 미는 속도 등
 
 ## 제출
 

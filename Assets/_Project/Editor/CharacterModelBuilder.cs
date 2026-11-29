@@ -82,7 +82,12 @@ namespace BelowTheFlame.EditorTools
             inst.transform.localScale = Vector3.one * k;
             b = Bounds(inst);
             float groundWorld = host.transform.TransformPoint(new Vector3(0f, s.groundLocalY, 0f)).y;
-            inst.transform.position += Vector3.up * (groundWorld - b.min.y);
+            bool humanoid = inst.GetComponentInChildren<SkinnedMeshRenderer>() != null;
+            if (humanoid)
+                // Humanoid 애니메이션은 발을 모델 원점에 둔다 (heightFromFeet). 바인드 포즈 경계로 맞추면 재생 중 공중에 뜬다
+                inst.transform.position = new Vector3(inst.transform.position.x, groundWorld, inst.transform.position.z);
+            else
+                inst.transform.position += Vector3.up * (groundWorld - b.min.y);
 
             SetLayer(inst, host.layer);
             foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -130,10 +135,44 @@ namespace BelowTheFlame.EditorTools
                 if (facing != null && facing.GetComponent<Renderer>() != null) facing.GetComponent<Renderer>().enabled = false;
                 AttachTorch(host.transform, anim);
             }
+            else AttachEyeGlow(host, anim);
 
             so.FindProperty("animator").objectReferenceValue = anim;
             so.FindProperty("body").objectReferenceValue = null;
             so.FindProperty("walkClipSpeed").floatValue = NormalizedWalkSpeed(Clip(dir, s.folder, "Walk"));
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// 몬스터 발광 눈을 머리 뼈에 붙인다. 기존 Eye는 감지 기준점(Raycast)으로만 남기고 렌더러는 끈다
+        /// (몸통에 고정된 Eye는 애니메이션 중 다리·허리 쪽에 빨갛게 보였다).
+        /// </summary>
+        private static void AttachEyeGlow(GameObject host, Animator anim)
+        {
+            var ec = host.GetComponent<EnemyController>();
+            var eye = host.transform.Find("Eye");
+            var head = anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (ec == null || eye == null || head == null) return;
+            var eyeRenderer = eye.GetComponent<Renderer>();
+
+            var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            glow.name = "EyeGlow";
+            Object.DestroyImmediate(glow.GetComponent<Collider>());
+            glow.layer = host.layer;
+            glow.transform.SetParent(head, false);
+            glow.transform.position = head.position + host.transform.forward * 0.22f + Vector3.up * 0.05f;   // 얼굴 앞
+            var ls = head.lossyScale;
+            glow.transform.localScale = new Vector3(0.18f / ls.x, 0.18f / ls.y, 0.18f / ls.z);
+            var glowRenderer = glow.GetComponent<Renderer>();
+            if (eyeRenderer != null)
+            {
+                glowRenderer.sharedMaterial = eyeRenderer.sharedMaterial;
+                eyeRenderer.enabled = false;
+            }
+            glowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var so = new SerializedObject(ec);
+            so.FindProperty("eyeRenderer").objectReferenceValue = glowRenderer;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -12,15 +12,15 @@
 | Unity | **6000.3.24f1** (`ProjectSettings/ProjectVersion.txt`) |
 | 렌더 파이프라인 | URP (`Assets/Settings/PC_RPAsset`) |
 | 주요 패키지 | Input System, Cinemachine, AI Navigation, TextMeshPro |
-| 게임 씬 | `Assets/_Project/Scenes/Dev/Main.unity` (빌드 씬은 이 하나) |
+| 게임 씬 | `Assets/_Project/Scenes/Stages/Stage1.unity` (빌드 0번, 마을), `Assets/_Project/Scenes/Dev/Main.unity` (빌드 1번, 4구역 그레이박스 통합 씬) |
 
 1. [Git LFS](https://git-lfs.com)를 설치하고 `git lfs install`을 한 번 실행한다 (GitHub Desktop은 기본 포함)
 2. 저장소를 받고 Unity Hub → **Add project from disk**로 이 폴더를 연다
-3. `Main.unity`를 열고 Play. 타이틀부터 엔딩까지 이어진다
+3. `Stage1.unity`(마을)를 열고 Play. 타이틀부터 엔딩까지 이어지는 흐름은 `Dev/Main.unity`에서 확인한다
 
 ## 조작
 
-WASD 이동 · 마우스 카메라 · Shift 달리기 · Space 점프 · E 상호작용(누르고 있으면 블록 잡기)
+WASD 이동 · 마우스 카메라 · Shift 달리기 · Space 점프 · E 상호작용 · 돌 블록은 걸어서 밀기
 · 좌클릭 화염 충격 · 우클릭 조준 · F 불 크기 · R 연료 보급 · Esc 일시정지 · F3 디버그 HUD
 
 ## 테스트
