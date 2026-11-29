@@ -55,6 +55,18 @@ art/modeling ●──T30──T31──...
 4. **Create a merge commit**으로 합친다 (Squash 금지: 틱 커밋을 그대로 남긴다). 브랜치는 지우지 않는다
 5. 합친 뒤 나머지 두 브랜치도 1번대로 main을 받아 둔다
 
+## AI 에이전트(Codex·Claude) 작업
+
+AI 에이전트도 사람과 같은 규칙을 따른다. 맡긴 사람의 분야 브랜치에서만 일한다.
+
+- **시작 전**: 작업 트리와 원격 브랜치를 확인하고, 커밋되지 않은 로컬 변경은 지우지 말고 보존한다. 내 분야 브랜치로 `git switch` 한 뒤 `git merge main`으로 최신 main을 받는다. 충돌이 나면 멈추고, 충돌한 파일과 원인을 보고한다
+- **범위**: 맡은 티켓과 내 분야 파일만 고친다 (위 브랜치 표). 다른 분야가 필요하면 담당자에게 대상 오브젝트와 필요한 변경을 전달한다. 예: 모델링 에이전트가 씬 배치를 바꿔야 하면 개발 담당에게 요청한다
+- **일괄 커밋 금지**: "로컬 변경 일괄 반영"처럼 여러 분야·티켓을 한 커밋에 담지 않는다. 한 틱 = 한 커밋, 분야가 다르면 브랜치도 다르다
+- **커밋하지 않는 것**: `.vscode/`, `*.slnx`, `*.csproj`, Unity가 저절로 다시 쓴 파일(TMP 폰트 에셋의 아틀라스 변경 등)은 의도한 변경이 아니면 되돌린다
+- **에셋 교체**: 기존 에셋을 바꾸기 전에 구조와 씬·프리팹 참조를 확인하고, 파일 경로·이름·GUID(`.meta`)를 유지한다
+  - 모델링: 로우폴리 스타일·실루엣, 피벗·스케일·축, 폴리곤·본 수, Rig·Avatar와 Mixamo 호환, Animator·Material·Animation 참조를 점검한다
+- **마무리**: Unity에서 Import와 참조(Missing 없음)를 확인하고, 내 티켓 상태만 갱신해 티켓 단위로 커밋·push한다. PR 본문에 티켓 목록과 결과를 적는다. 승인과 main 병합은 맡긴 사람이 정한다
+
 ## 커밋 메시지
 
 `종류: 무엇을 했는지 (티켓)` — 한국어·영어 모두 괜찮다. 티켓 번호는 꼭 붙인다.
@@ -79,12 +91,45 @@ fix: StoryBuilder S3 자막 줄바꿈 오류 (T58)
 ## Unity에서 지킬 것
 
 - **`.meta`는 항상 같이 커밋한다.** 빠지면 다른 PC에서 GUID가 새로 생겨 씬·프리팹 연결이 끊긴다
-- **같은 씬을 두 브랜치에서 동시에 고치지 않는다.** `Main.unity`는 `feat/dev`가 맡고, 디자인 브랜치는 프리팹·에셋만 바꾼다. 씬을 꼭 고쳐야 하면 채팅에 먼저 알린다
+- **같은 씬을 두 브랜치에서 동시에 고치지 않는다.** 모든 씬은 `feat/dev`가 맡고, 디자인 브랜치는 프리팹·에셋만 바꾼다. 씬을 꼭 고쳐야 하면 채팅에 먼저 알린다
   - 가능하면 씬 대신 **프리팹**을 고친다 (HUD·StoryUI·몬스터·소품). 프리팹은 따로 병합된다
 - 그림·모델·사운드는 **같은 파일 이름으로 덮어쓰면** 기존 연결이 유지된다 (예: `Art/Story/*.png`)
 - 바이너리(png, psd, fbx, wav, ttf 등)는 Git LFS로 올라간다 (`.gitattributes`). 바이너리는 병합되지 않으니 같은 파일을 동시에 고치지 않는다
 - `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Builds/`는 커밋하지 않는다 (`.gitignore`)
 - 우리 에셋은 모두 `Assets/_Project/` 아래에 둔다. 에셋 스토어·외부 패키지는 그 밖에
+- 파일·폴더를 옮기거나 이름을 바꿀 때는 **Unity 프로젝트 창에서** 하거나, Unity를 닫고 `.meta`와 함께 옮긴다
+
+## 씬과 스테이지
+
+스테이지는 브랜치가 아니라 **씬 파일**로 나눈다. 씬이 나뉘어 있으면 동시에 작업해도 충돌이 적다.
+
+| 위치 | 용도 |
+| --- | --- |
+| `Scenes/Stages/StageN.unity` | 실제 게임 스테이지 (Build Settings에 순서대로 등록) |
+| `Scenes/Stages/StageN/` | 그 스테이지의 라이트맵·LightingSettings·Volume 프로필 (Unity가 씬 이름으로 만든다) |
+| `Scenes/Dev/` | 개발·테스트용 씬. `Main.unity`(4구역 그레이박스 통합 씬, 테스트가 사용), `D1~D8`(기능별 확인 씬) |
+
+- 새 스테이지는 `StageN.unity`로 만들고 `Stages/` 아래에 둔다. 이름에 사람 이름·임시 이름(`sim`, `test2`)을 쓰지 않는다
+- 스테이지 씬을 옮기거나 이름을 바꾸면 Build Settings와 테스트·빌더 코드의 경로 상수도 같이 고친다
+
+## 폴더 구조와 이름
+
+```
+Assets/_Project/
+  Art/
+    Characters/<이름>/    캐릭터·몬스터·NPC 모델, 머티리얼, Textures/, 애니메이션 (art/modeling)
+    Environment/<지역>/<소품>/  배경 모델·텍스처·머티리얼 (art/modeling)  예: Environment/Town/Well/
+    Environment/Sky/      스카이박스 파노라마 (art/modeling)
+    Materials/            공용 머티리얼: Dev/(그레이박스 M_Dev_*), Fx/(불·빛·석화 연출), Murals/(벽화)
+    Story/                스토리 2D 컷 (art/ui)
+    UI/                   HUD·대화창 등 UI 스프라이트 (art/ui)
+  Data/ Fonts/ Prefabs/ Resources/ Scripts/ Editor/ Tests/   (feat/dev, Prefabs/UI는 art/ui)
+  Scenes/  Stages/, Dev/  (feat/dev)
+```
+
+- 폴더·파일 이름은 **영어 PascalCase**, 공백·한글·숫자 접두어(`0. UI`)를 쓰지 않는다. 예: `NoticeBoard/NoticeBoard.fbx`, `NoticeBoard_BaseColor.png`
+- 텍스처는 `<모델>_<채널>.png` (`BaseColor`, `Normal`, `Metallic`, `Roughness`), 머티리얼은 `<모델>.mat` 또는 `M_<용도>.mat`
+- 생성 도구가 붙인 이름(`tripo_node_…`, `New Material`)은 가져온 뒤 바로 위 규칙으로 바꾼다
 - 빌더 메뉴(`BelowTheFlame > …`)는 없는 것만 만든다. "덮어쓰기" 메뉴는 손으로 고친 배치를 지우니 주의
 
 ## 개발 코드
