@@ -107,7 +107,7 @@ fix: StoryBuilder S3 자막 줄바꿈 오류 (T58)
 | --- | --- |
 | `Scenes/Stages/StageN.unity` | 실제 게임 스테이지 (Build Settings에 순서대로 등록) |
 | `Scenes/Stages/StageN/` | 그 스테이지의 라이트맵·LightingSettings·Volume 프로필 (Unity가 씬 이름으로 만든다) |
-| `Scenes/Dev/` | 개발·테스트용 씬. `Main.unity`(4구역 그레이박스 통합 씬, 테스트가 사용), `D1~D8`(기능별 확인 씬) |
+| `Scenes/Dev/` | 개발·테스트용 씬. `TestScene.unity`(4구역 그레이박스 통합 씬, 테스트가 사용), `D3·D4·D5·D7`(테스트가 쓰는 기능별 씬) |
 
 - 새 스테이지는 `StageN.unity`로 만들고 `Stages/` 아래에 둔다. 이름에 사람 이름·임시 이름(`sim`, `test2`)을 쓰지 않는다
 - 스테이지 씬을 옮기거나 이름을 바꾸면 Build Settings와 테스트·빌더 코드의 경로 상수도 같이 고친다

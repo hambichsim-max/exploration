@@ -3,12 +3,12 @@
 씬과 프리팹이 어떻게 구성되어 있는지 정리한 참고 문서다. 레벨·HUD·스토리 UI는 빌더 메뉴와 프리팹으로 만들어져 있으니
 처음부터 손으로 만들 필요는 없다. 아래 0~7은 각 오브젝트에 어떤 컴포넌트가 붙어 있는지 확인할 때 본다.
 
-## 본 레벨 (Main.unity)
+## 본 레벨 (TestScene.unity)
 
-`Assets/_Project/Scenes/Dev/Main.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
+`Assets/_Project/Scenes/Dev/TestScene.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
 레벨 배치는 에디터 스크립트로 만든다: **`BelowTheFlame > Build Graybox Level`** (`Assets/_Project/Editor/LevelGrayboxBuilder.cs`).
 
-- 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`Main_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
+- 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`TestScene_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
 - 씬에 Player·카메라·GameManager가 있어야 한다 (Level 밖에 있으므로 다시 만들어도 유지)
 - `Level/Geometry` = 바닥·벽만 (NavMesh 베이크 대상), `Level/Gameplay` = 구역별 퍼즐·함정·몬스터·고대 화로·구역 복구·보급품, `HearthLinks` (T60)
 - 문·블록·화로·석판은 NavMeshObstacle(Carve)이라 닫힌 문은 몬스터 길도 막는다
@@ -56,7 +56,7 @@
 - Lighting > Environment: Ambient = Color (0.17, 0.17, 0.21), Reflection Intensity = 0
   (반사를 끄지 않으면 기본 하늘 반사 때문에 바닥이 밝게 보인다)
 - Fog Exponential 0.04 (거의 검정), 카메라 배경 Solid Color 검정
-- 참고 씬: `Assets/_Project/Scenes/Dev/D2_Fire.unity`
+- 참고 씬: `Assets/_Project/Scenes/Dev/TestScene.unity` (불 구역)
 
 ## 4. 카메라
 
@@ -66,7 +66,7 @@
   (거리 3.5, 어깨 오프셋 (0.6, 0.2, 0), Avoid Obstacles 켬, Collision Filter = Obstacle, Ignore Tag = Player)
 - 벽 충돌은 Deoccluder 대신 ThirdPersonFollow 내장 Avoid Obstacles를 쓴다 (Cinemachine 3 권장 방식)
 - PlayerController·PlayerInteraction의 카메라 칸은 비워두면 Main Camera를 쓴다.
-- 참고 씬: `Assets/_Project/Scenes/Dev/D1_Movement.unity` (그레이박스, 1m·1.6m 단, 경사로, 좁은 통로)
+- 참고 씬: `Assets/_Project/Scenes/Dev/TestScene.unity`
 
 ## 5. 몬스터
 
@@ -80,7 +80,7 @@
 - 참고 씬: `Assets/_Project/Scenes/Dev/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
 - 에셋: `Data/ShadowGuardian.asset`, `Data/FlameStalker.asset` (위 "1. 에셋 만들기"의 값 그대로)
   - 같은 프리팹 구조에 Config·재질·순찰 지점만 바꾸면 2종이 된다 (NavMeshAgent Speed는 Config.moveSpeed와 맞춘다)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D6_EnemyTypes.unity` (수호자 + 추적자)
+- 참고 씬: `Assets/_Project/Scenes/Dev/TestScene.unity` (수호자 + 추적자)
 
 ## 6. 퍼즐
 
@@ -114,7 +114,7 @@
   - 가시 묶음은 바닥 아래(-0.55)에 두고, 상승 시 +0.6 올라와 발을 덮게 한다
 - 진자: `TrapController(Pendulum, pivot)`, 추에 Trigger + `TrapHitbox(knockback 2)`
   - pivot의 로컬 Z축으로 흔들린다. 여러 진자는 phaseOffset으로 엇갈리게 (주기 3초면 1.5 = 반대 위상)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D8_Traps.unity` (가시 2, 진자 2)
+- 참고 씬: `Assets/_Project/Scenes/Dev/TestScene.unity` (함정 구역)
 
 ## 7-1. 테스트 전용 (Scripts/Dev)
 

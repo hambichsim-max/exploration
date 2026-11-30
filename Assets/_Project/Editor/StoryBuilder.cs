@@ -30,7 +30,7 @@ namespace BelowTheFlame.EditorTools
     public static class StoryBuilder
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/StoryUI.prefab";
-        private const string MainScene = "Assets/_Project/Scenes/Dev/Main.unity";
+        private const string MainScene = "Assets/_Project/Scenes/Dev/TestScene.unity";
         private const string ArtDir = "Assets/_Project/Art/Story";
         private const string DataDir = "Assets/_Project/Data/Story";
         private static readonly Color Ink = new Color(1f, 0.93f, 0.82f);
@@ -84,7 +84,7 @@ namespace BelowTheFlame.EditorTools
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("스토리·타이틀·임시 사운드 준비 완료 (Main.unity 저장됨)");
+            Debug.Log("스토리·타이틀·임시 사운드 준비 완료 (TestScene.unity 저장됨)");
         }
 
         // ---------------------------------------------------------------- 그림
