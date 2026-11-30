@@ -128,13 +128,14 @@ namespace BelowTheFlame.EditorTools
             var box = canvas.AddComponent<DialogueBox>();
 
             // 패널: 그림 비율 1672x941, 화면 아래 가운데. 그림 위·아래 투명 여백은 화면 밖으로 조금 내린다
+            // 폭 1160: 왼쪽 아래 HUD(생명·불, 오른쪽 끝 ≈ x 370)와 안 겹치게 테두리 왼쪽 끝이 x ≈ 420
             var panel = Img(canvas.transform, "Panel", Color.white, Sprite(DialogueSprite));
             panel.preserveAspect = true;
             var prt = panel.rectTransform;
             prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0f);
             prt.pivot = new Vector2(0.5f, 0f);
-            prt.sizeDelta = new Vector2(1400f, 1400f * 941f / 1672f);
-            prt.anchoredPosition = new Vector2(0f, -150f);
+            prt.sizeDelta = new Vector2(1160f, 1160f * 941f / 1672f);
+            prt.anchoredPosition = new Vector2(0f, -120f);
             var group = panel.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
 
@@ -167,14 +168,15 @@ namespace BelowTheFlame.EditorTools
             var canvas = NewCanvas("ObjectiveUI", 11);
             var ui = canvas.AddComponent<ObjectiveUI>();
 
-            // 그림 비율 2172x724, 화면 위 가운데 (HUD 구역 이름 아래)
+            // 씬 Canvas에 미리 잡아 둔 목표 틀(UI_CurrentTarget RawImage)과 같은 자리·크기:
+            // 1920x1080 기준 가운데에서 (0, 462), 650x251.78 → 위 가운데 기준으로 바꾸면 윗변이 화면 위 47.89 바깥
             var panel = Img(canvas.transform, "Panel", Color.white, Sprite(ObjectiveSprite));
-            panel.preserveAspect = true;
+            panel.preserveAspect = false;
             var prt = panel.rectTransform;
             prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
             prt.pivot = new Vector2(0.5f, 1f);
-            prt.sizeDelta = new Vector2(760f, 760f * 724f / 2172f);
-            prt.anchoredPosition = new Vector2(0f, -40f);
+            prt.sizeDelta = new Vector2(650f, 251.78f);
+            prt.anchoredPosition = new Vector2(0f, 47.89f);
             var group = panel.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
 
