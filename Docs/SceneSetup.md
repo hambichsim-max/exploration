@@ -160,3 +160,13 @@
 - 그레이박스 레벨을 다시 만들면 회상·엔딩 연결도 자동으로 다시 된다
 - 에디터에서 타이틀을 건너뛰려면 `StoryUI`의 TitleScreen에서 skipInEditor 체크
 - 자동 테스트는 `StoryPlayer.DisabledForTests`로 타이틀과 컷을 건너뛴다 (BtfTestBase)
+
+## 대화 · 목표 UI (Stage1)
+
+메뉴 `BelowTheFlame/Dialogue/...`, 플레이어 프리팹은 `BelowTheFlame/Build Player Prefabs`.
+
+1. **Build Dialogue · Objective UI**: `Prefabs/UI/DialogueUI.prefab`(UI_NpcDialogue: 초상화·이름·대사)와 `ObjectiveUI.prefab`(UI_CurrentTarget)를 만들고 씬에 놓는다. 이미 있으면 덮어쓰지 않는다.
+2. **Setup Opening Dialogue (임시 대사)**: 씬에 `Dialogue/DLG_Opening`(시작하자마자 불씨 대사)과 `DLG_Evan`(에반 근처 영역)을 놓는다. 대사는 `Data/Dialogue/Dlg_*.asset`.
+3. 대화 오브젝트(`DialogueTrigger`): 위치·BoxCollider 크기로 대화가 뜨는 곳을 정한다 (씬 뷰에 주황 상자로 보임). `nextObjects`는 시작할 때 꺼지고 이 대화가 끝나야 켜진다. 대사 에셋의 `objectiveAfter`로 목표 UI 문구가 바뀐다.
+4. 대화 중에는 `GameState.Dialogue`라 이동·연료 소모·몬스터가 멈춘다. Space · E · 클릭으로 넘긴다.
+5. **Build Player Prefabs**: 씬의 Player를 `Prefabs/Player/Player_Torch`(횃불 자루 포함)와 그 Variant `Player_NoTorch`(자루만 끔, 손 위 불씨는 유지)로 나누고, 씬은 NoTorch로 바꾼다. 모델을 바꿨다면 먼저 `Apply Character Models`.

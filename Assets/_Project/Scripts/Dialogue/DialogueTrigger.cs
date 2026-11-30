@@ -1,0 +1,79 @@
+using System.Collections;
+using BelowTheFlame.Core;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace BelowTheFlame.Dialogue
+{
+    /// <summary>
+    /// 위치 기반 대화 오브젝트. 씬에 빈 오브젝트로 두고 Trigger 콜라이더 크기·위치로 대화가 뜨는 곳을 정한다.
+    ///   - playOnStart: 게임이 시작(Playing)되면 바로 재생 (시작하자마자 불씨가 말하기)
+    ///   - 아니면 플레이어가 콜라이더에 들어올 때 재생
+    /// 대화가 끝나면: 목표 UI 변경 → nextObjects 켜기 → onFinished.
+    /// nextObjects는 시작할 때 꺼 두므로, 이 대화를 하지 않으면 다음 대화 오브젝트가 뜨지 않는다.
+    /// </summary>
+    public class DialogueTrigger : MonoBehaviour
+    {
+        [SerializeField] private DialogueData dialogue;
+        [SerializeField] private bool playOnStart;
+        [Tooltip("playOnStart일 때 게임 시작 후 기다리는 시간(초)")]
+        [SerializeField] private float startDelay = 0.5f;
+
+        [Tooltip("이 대화가 끝나야 켜지는 오브젝트 (다음 DialogueTrigger 등). 시작할 때 자동으로 꺼진다")]
+        [SerializeField] private GameObject[] nextObjects = new GameObject[0];
+        [SerializeField] private UnityEvent onFinished;
+
+        public bool Done { get; private set; }
+        private bool started;
+
+        private void Awake()
+        {
+            foreach (var go in nextObjects) if (go != null) go.SetActive(false);
+        }
+
+        private IEnumerator Start()
+        {
+            if (!playOnStart) yield break;
+            // 타이틀·스토리 컷이 끝나 실제 플레이가 시작될 때까지 기다린다
+            while (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) yield return null;
+            if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
+            PlayNow();
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!playOnStart && other.CompareTag("Player")) PlayNow();
+        }
+
+        public void PlayNow()
+        {
+            if (started) return;
+            started = true;
+            if (DialogueBox.Instance == null)
+            {
+                Debug.LogWarning("씬에 DialogueBox(DialogueUI 프리팹)가 없습니다", this);
+                Finish();
+                return;
+            }
+            DialogueBox.Instance.Play(dialogue, Finish);
+        }
+
+        private void Finish()
+        {
+            Done = true;
+            if (dialogue != null && !string.IsNullOrEmpty(dialogue.objectiveAfter))
+                GameEvents.RaiseObjectiveChanged(dialogue.objectiveAfter);
+            foreach (var go in nextObjects) if (go != null) go.SetActive(true);
+            onFinished?.Invoke();
+        }
+
+        private void OnDrawGizmos()
+        {
+            var box = GetComponent<BoxCollider>();
+            Gizmos.color = Done ? new Color(0.5f, 0.5f, 0.5f, 0.6f) : new Color(1f, 0.6f, 0.2f, 0.8f);
+            Gizmos.matrix = transform.localToWorldMatrix;
+            if (box != null) Gizmos.DrawWireCube(box.center, box.size);
+            else Gizmos.DrawWireSphere(Vector3.zero, 0.4f);
+        }
+    }
+}

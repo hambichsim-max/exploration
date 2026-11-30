@@ -25,6 +25,7 @@ namespace BelowTheFlame.Core
         public static event Action<string> PuzzleSolved;
         public static event Action<string> ZoneEntered;
         public static event Action<string> PuzzleProgress;        // 예: "석판 1 / 3 활성화"
+        public static event Action<string> ObjectiveChanged;      // 현재 목표 문구 (빈 문자열이면 숨김)
 
         // 게임 상태
         public static event Action<GameState> GameStateChanged;
@@ -58,6 +59,7 @@ namespace BelowTheFlame.Core
         public static void RaisePuzzleSolved(string id) => PuzzleSolved?.Invoke(id);
         public static void RaiseZoneEntered(string name) => ZoneEntered?.Invoke(name);
         public static void RaisePuzzleProgress(string s) => PuzzleProgress?.Invoke(s);
+        public static void RaiseObjectiveChanged(string s) => ObjectiveChanged?.Invoke(s);
         public static void RaiseGameStateChanged(GameState s) => GameStateChanged?.Invoke(s);
     }
 }
