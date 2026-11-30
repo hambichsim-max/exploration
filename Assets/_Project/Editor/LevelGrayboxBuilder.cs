@@ -24,7 +24,7 @@ namespace BelowTheFlame.EditorTools
     /// </summary>
     public static class LevelGrayboxBuilder
     {
-        private const string NavMeshPath = "Assets/_Project/Scenes/Dev/TestScene_NavMesh.asset";
+        private const string NavMeshPath = "Assets/_Project/Scenes/Dev-test/TestScene_NavMesh.asset";
         private const float WallH = 4f, WallT = 0.6f, DoorW = 3f;
 
         private static int obstacleLayer, enemyLayer, interactableLayer;
