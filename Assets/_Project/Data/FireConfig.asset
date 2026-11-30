@@ -24,9 +24,9 @@ MonoBehaviour:
   - 0.2
   - 0.4
   lightIntensity:
+  - 1.5
   - 2.5
   - 4
-  - 6.5
   lightLerpTime: 0.3
   maxReserve: 2
   reserveAmount: 35

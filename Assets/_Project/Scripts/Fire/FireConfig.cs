@@ -21,7 +21,7 @@ namespace BelowTheFlame.Fire
         public float[] lightRadius = { 3f, 5f, 8f };
         public float[] fuelPerSecond = { 0.10f, 0.20f, 0.40f };
         [Tooltip("초안. D2에서 URP 어두운 환경(환경광 0.17)에 맞춰 조정")]
-        public float[] lightIntensity = { 2.5f, 4.0f, 6.5f };
+        public float[] lightIntensity = { 1.5f, 2.5f, 4.0f };
         [Tooltip("모드 전환 시 빛 보간 시간")]
         public float lightLerpTime = 0.3f;
 
