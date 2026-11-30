@@ -12,11 +12,15 @@ namespace BelowTheFlame.Dialogue
     /// <summary>
     /// NPC 대화창 (UI_NpcDialogue). 왼쪽 초상화 + 이름표, 오른쪽 대사.
     /// 재생 중에는 GameState.Dialogue라 게임플레이 틱(이동·연료 소모·몬스터)이 멈춘다.
-    /// Space · E · 클릭: 글자가 다 나오기 전이면 한 번에 다 보여주고, 다 나왔으면 다음 줄.
+    /// 넘기기(advanceAction, 기본 Space · 좌클릭 · 게임패드 A): 글자가 다 나오기 전이면 한 번에 다 보여주고,
+    /// 다 나왔으면 다음 줄. 키는 Inspector에서 바꾼다. 액션은 대화 중에만 켜고 이벤트로 받는다(폴링 없음).
+    /// 대화 중에는 GameManager가 Playing이 아니라 점프·공격·상호작용 틱이 돌지 않는다.
     /// </summary>
     public class DialogueBox : MonoBehaviour
     {
         public static DialogueBox Instance { get; private set; }
+
+        [SerializeField] private InputAction advanceAction = new InputAction("Advance", InputActionType.Button);
 
         [SerializeField] private CanvasGroup root;
         [SerializeField] private Image portrait;
@@ -35,14 +39,31 @@ namespace BelowTheFlame.Dialogue
         private bool advanceRequested;
         private readonly Queue<(DialogueData data, Action done)> pending = new Queue<(DialogueData, Action)>();
 
+        private void Reset() => AddDefaultBindings();
+
         private void Awake()
         {
             Instance = this;
             if (root != null) { root.alpha = 0f; root.gameObject.SetActive(false); }
+            if (advanceAction.bindings.Count == 0) AddDefaultBindings();
+            advanceAction.performed += OnAdvance;
         }
+
+        private void AddDefaultBindings()
+        {
+            advanceAction.AddBinding("<Keyboard>/space");
+            advanceAction.AddBinding("<Mouse>/leftButton");
+            advanceAction.AddBinding("<Gamepad>/buttonSouth");
+        }
+
+        private void OnAdvance(InputAction.CallbackContext _) => advanceRequested = true;
+
+        private void OnDisable() => advanceAction.Disable();
 
         private void OnDestroy()
         {
+            advanceAction.performed -= OnAdvance;
+            advanceAction.Disable();
             if (Instance == this) Instance = null;
         }
 
@@ -60,6 +81,7 @@ namespace BelowTheFlame.Dialogue
             gm?.SetState(GameState.Dialogue);
 
             if (root != null) root.gameObject.SetActive(true);
+            advanceAction.Enable();
             yield return Fade(0f, 1f);
 
             foreach (var line in data.lines)
@@ -76,7 +98,7 @@ namespace BelowTheFlame.Dialogue
 
                 while (true)
                 {
-                    bool press = advanceRequested || PressedThisFrame();
+                    bool press = advanceRequested;
                     advanceRequested = false;
                     if (shown < total)
                     {
@@ -89,6 +111,7 @@ namespace BelowTheFlame.Dialogue
                 }
             }
 
+            advanceAction.Disable();
             yield return Fade(1f, 0f);
             if (root != null) root.gameObject.SetActive(false);
 
@@ -121,14 +144,6 @@ namespace BelowTheFlame.Dialogue
         private void SetHint(bool on)
         {
             if (nextHint != null) nextHint.SetActive(on);
-        }
-
-        private static bool PressedThisFrame()
-        {
-            var kb = Keyboard.current;
-            if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) return true;
-            var m = Mouse.current;
-            return m != null && m.leftButton.wasPressedThisFrame;
         }
 
         private IEnumerator Fade(float from, float to)

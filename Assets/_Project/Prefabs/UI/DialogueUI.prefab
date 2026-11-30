@@ -538,6 +538,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f095579ae9f48e697d12fad9e0dd839, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueBox
+  advanceAction:
+    m_Name: Advance
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 4ea1b340-c323-47dd-aa1d-29c8e9d2b8eb
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 1f31cb2a-4cb3-4f5c-a914-d67d65b42790
+      m_Path: <Keyboard>/space
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Advance
+      m_Flags: 0
+    - m_Name: 
+      m_Id: 572a68e7-d80b-46d2-963d-402f365f4a82
+      m_Path: <Mouse>/leftButton
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Advance
+      m_Flags: 0
+    - m_Name: 
+      m_Id: 5823b8dc-14cf-421c-b016-048efe134f64
+      m_Path: <Gamepad>/buttonSouth
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Advance
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   root: {fileID: 6587247773553042620}
   portrait: {fileID: 8591977388314574092}
   speakerText: {fileID: 3555340759754567989}
