@@ -20860,7 +20860,7 @@ PrefabInstance:
     - target: {fileID: -4457088372375983685, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 7529634020089167219, guid: b53886ef53551794d852a41e76c69de1, type: 3}
+      objectReference: {fileID: 2100000, guid: 410c0cbf09fa45c44a15c2d2c97c5bbd, type: 2}
     - target: {fileID: 919132149155446097, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: m_Name
       value: npc_Box
