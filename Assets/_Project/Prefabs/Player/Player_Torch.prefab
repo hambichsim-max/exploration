@@ -4946,6 +4946,7 @@ GameObject:
   - component: {fileID: 1852754209966706594}
   - component: {fileID: 4069089559718250683}
   - component: {fileID: 7260241410145275172}
+  - component: {fileID: 621655729920038754}
   m_Layer: 0
   m_Name: Player_Torch
   m_TagString: Player
@@ -5200,6 +5201,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Player.FallRecovery
   fallDepth: 6
   sampleInterval: 0.5
+--- !u!114 &621655729920038754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2553753352724875003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eeee094644cace49bdb163574ee0b9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.IdleBreath
+  strength: 1
+  breathPeriod: 3.6
+  spineDeg: 1.2
+  chestDeg: 1.8
+  shoulderDeg: 1.5
+  headDeg: 2.5
+  armDeg: 2
+  scaleBreath: 0.015
 --- !u!1 &2556547512590771072
 GameObject:
   m_ObjectHideFlags: 0
@@ -5252,6 +5273,8 @@ MonoBehaviour:
   kickPitch: 2.5
   kickShake: 0.8
   kickTime: 0.18
+  focusTurnSpeed: 240
+  focusPitch: 8
 --- !u!1 &5637431616222995259
 GameObject:
   m_ObjectHideFlags: 0

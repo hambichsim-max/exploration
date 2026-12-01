@@ -103,6 +103,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 13 | T74 | 대화 중 카메라가 화자(NPC)를 비춤 | P1 | 개발 | 완료 (`DialogueTrigger.speaker`, `CameraRig.FocusOn`) |
 | 14 | T73 | 스테이지1 길 안내 조명 (첫 계단·광장 출구, 그림자 없음) | P1 | 개발 | 완료 |
 | 15 | T75 | 주인공 블록 밀기 애니메이션 | P1 | 모델링·개발 | 완료 (`Player@Push.fbx` 클립 `Push`, `Player.controller` Pushing 상태. 코드는 feat/dev `CharacterAnimator`) |
+| 16 | T76 | 가만히 있을 때 대기 움직임 (숨쉬기·머리 흔들림): 주인공(멈췄을 때만)·마리·에단·배달원·이브 | P1 | 개발 | 완료 (`IdleBreath`, 뼈대 없는 캡슐은 몸 크기로) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
