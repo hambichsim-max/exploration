@@ -4831,6 +4831,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b2baa0e8e0913944485d52870943d120, type: 3}
+--- !u!1 &123266056 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a51f1963ed15f6a4faa2ae55486b6d93, type: 3}
+  m_PrefabInstance: {fileID: 1782711717}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &123477059
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14861,7 +14866,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2991d7cc615d0ae44accb76c603c7f8f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2094735675}
   m_SourcePrefab: {fileID: 100100000, guid: 2991d7cc615d0ae44accb76c603c7f8f, type: 3}
 --- !u!1 &385525208 stripped
 GameObject:
@@ -22070,7 +22078,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2093881361}
   m_SourcePrefab: {fileID: 100100000, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
 --- !u!4 &587380840 stripped
 Transform:
@@ -32729,6 +32740,7 @@ GameObject:
   - component: {fileID: 922588483}
   - component: {fileID: 922588482}
   - component: {fileID: 922588481}
+  - component: {fileID: 922588484}
   m_Layer: 0
   m_Name: "NPC_Eve (\uC784\uC2DC \uCEA1\uC290)"
   m_TagString: Untagged
@@ -32831,6 +32843,26 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 922588479}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &922588484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 922588479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eeee094644cace49bdb163574ee0b9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.IdleBreath
+  strength: 1
+  breathPeriod: 3.6
+  spineDeg: 1.2
+  chestDeg: 1.8
+  shoulderDeg: 1.5
+  headDeg: 2.5
+  armDeg: 2
+  scaleBreath: 0.015
 --- !u!1001 &923223296
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44003,6 +44035,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a51f1963ed15f6a4faa2ae55486b6d93, type: 3}
   m_PrefabInstance: {fileID: 1782711717}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1200571464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123266056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eeee094644cace49bdb163574ee0b9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.IdleBreath
+  strength: 1
+  breathPeriod: 3.6
+  spineDeg: 1.2
+  chestDeg: 1.8
+  shoulderDeg: 1.5
+  headDeg: 2.5
+  armDeg: 2
+  scaleBreath: 0.015
 --- !u!1001 &1200747257
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -65504,7 +65556,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a51f1963ed15f6a4faa2ae55486b6d93, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1200571464}
   m_SourcePrefab: {fileID: 100100000, guid: a51f1963ed15f6a4faa2ae55486b6d93, type: 3}
 --- !u!1001 &1783136062
 PrefabInstance:
@@ -78759,6 +78814,56 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8253021904400645255, guid: 0ee0afed6e615b1498a5c6f6ff645200, type: 3}
+--- !u!1 &2093881360 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
+  m_PrefabInstance: {fileID: 586931332}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2093881361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093881360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eeee094644cace49bdb163574ee0b9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.IdleBreath
+  strength: 1
+  breathPeriod: 3.6
+  spineDeg: 1.2
+  chestDeg: 1.8
+  shoulderDeg: 1.5
+  headDeg: 2.5
+  armDeg: 2
+  scaleBreath: 0.015
+--- !u!1 &2094735674 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2991d7cc615d0ae44accb76c603c7f8f, type: 3}
+  m_PrefabInstance: {fileID: 384062499}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2094735675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2094735674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eeee094644cace49bdb163574ee0b9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.IdleBreath
+  strength: 1
+  breathPeriod: 3.6
+  spineDeg: 1.2
+  chestDeg: 1.8
+  shoulderDeg: 1.5
+  headDeg: 2.5
+  armDeg: 2
+  scaleBreath: 0.015
 --- !u!1001 &2095645810
 PrefabInstance:
   m_ObjectHideFlags: 0
