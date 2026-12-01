@@ -22,6 +22,8 @@ namespace BelowTheFlame.Visual
         [SerializeField] private float playbackScale = 0.7f;
         [SerializeField] private float minMoveScale = 0.5f;
         [SerializeField] private float maxMoveScale = 1.6f;
+        [Tooltip("블록에서 잠깐 떨어져도(접촉이 끊겨도) 이 시간 동안은 밀기 동작을 유지한다 (꾹 누르고 밀 때 걷기와 번갈아 나오지 않게)")]
+        [SerializeField] private float pushHold = 0.35f;
 
         [Header("뼈대 없는 모델 (Animator 없을 때)")]
         [SerializeField] private Transform body;
@@ -39,6 +41,7 @@ namespace BelowTheFlame.Visual
         private EnemyController enemy;
         private PlayerController player;
         private bool hasPushing;
+        private float lastPushTime = -10f;
         private Vector3 lastPos;
 
         // 코드 애니메이션 상태
@@ -105,7 +108,13 @@ namespace BelowTheFlame.Visual
         private void DriveAnimator(float speed, float dt)
         {
             animator.SetFloat(SpeedId, speed, 0.1f, dt);
-            if (hasPushing) animator.SetBool(PushingId, player != null && player.PushingBlock != null);
+            if (hasPushing)
+            {
+                // 미는 중이면서 실제로 걷고 있을 때만 밀기 동작. 손을 떼면(속도 0) 바로 끈다
+                if (player != null && player.PushingBlock != null) lastPushTime = Time.time;
+                bool moving = player != null && player.PlanarVelocity.sqrMagnitude > 0.01f;
+                animator.SetBool(PushingId, moving && Time.time - lastPushTime < pushHold);
+            }
             float worldWalk = walkClipSpeed * (animator.isHuman ? animator.humanScale : 1f) * animator.transform.lossyScale.y;
             float scale = worldWalk > 0f ? speed / worldWalk * playbackScale : 1f;
             animator.SetFloat(MoveScaleId, speed < 0.05f ? 0f : Mathf.Clamp(scale, minMoveScale, maxMoveScale));
