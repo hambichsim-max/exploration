@@ -1,5 +1,0 @@
-﻿<Solution>
-  <Project Path="BelowTheFlame.csproj" />
-  <Project Path="BelowTheFlame.Tests.PlayMode.csproj" />
-  <Project Path="BelowTheFlame.Editor.csproj" />
-</Solution>
