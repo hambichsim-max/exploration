@@ -1,5 +1,6 @@
 using BelowTheFlame.Core;
 using BelowTheFlame.Enemy;
+using BelowTheFlame.Player;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,7 +8,8 @@ namespace BelowTheFlame.Visual
 {
     /// <summary>
     /// 표현 전용: 이동 속도와 몬스터 상태를 애니메이션으로 보여 준다. 게임 규칙에는 관여하지 않는다.
-    /// - Animator가 있으면 파라미터로 넘긴다: Speed(m/s), MoveScale(걷기 클립 재생 배율), Attack(trigger), Stunned(bool).
+    /// - Animator가 있으면 파라미터로 넘긴다: Speed(m/s), MoveScale(걷기 클립 재생 배율), Attack(trigger), Stunned(bool),
+    ///   Pushing(bool, 플레이어가 블록을 미는 중. 컨트롤러에 이 파라미터가 있을 때만).
     /// - 뼈대 없는 모델(body만 지정)은 코드로 움직인다: 걷기 통통 뛰기, 대기 숨쉬기, 공격 돌진, 경직 흔들림.
     /// 일시정지·게임오버 동안은 멈춘다.
     /// </summary>
@@ -31,9 +33,12 @@ namespace BelowTheFlame.Visual
         private static readonly int MoveScaleId = Animator.StringToHash("MoveScale");
         private static readonly int AttackId = Animator.StringToHash("Attack");
         private static readonly int StunnedId = Animator.StringToHash("Stunned");
+        private static readonly int PushingId = Animator.StringToHash("Pushing");
 
         private NavMeshAgent agent;
         private EnemyController enemy;
+        private PlayerController player;
+        private bool hasPushing;
         private Vector3 lastPos;
 
         // 코드 애니메이션 상태
@@ -47,6 +52,9 @@ namespace BelowTheFlame.Visual
             if (animator == null && body == null) animator = GetComponentInChildren<Animator>();
             agent = GetComponent<NavMeshAgent>();
             enemy = GetComponent<EnemyController>();
+            player = GetComponent<PlayerController>();
+            if (animator != null)
+                foreach (var p in animator.parameters) if (p.nameHash == PushingId && p.type == AnimatorControllerParameterType.Bool) hasPushing = true;
             lastPos = transform.position;
             if (body != null) { bodyPos = body.localPosition; bodyRot = body.localRotation; bodyScale = body.localScale; }
         }
@@ -97,6 +105,7 @@ namespace BelowTheFlame.Visual
         private void DriveAnimator(float speed, float dt)
         {
             animator.SetFloat(SpeedId, speed, 0.1f, dt);
+            if (hasPushing) animator.SetBool(PushingId, player != null && player.PushingBlock != null);
             float worldWalk = walkClipSpeed * (animator.isHuman ? animator.humanScale : 1f) * animator.transform.lossyScale.y;
             float scale = worldWalk > 0f ? speed / worldWalk * playbackScale : 1f;
             animator.SetFloat(MoveScaleId, speed < 0.05f ? 0f : Mathf.Clamp(scale, minMoveScale, maxMoveScale));
