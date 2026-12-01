@@ -40,6 +40,8 @@ namespace BelowTheFlame.Audio
         [SerializeField] private AudioClip torchLoopOverride;
         [SerializeField, Range(0f, 1f)] private float masterVolume = 0.8f;
         [SerializeField] private float[] torchLoopVolume = { 0.08f, 0.14f, 0.24f }; // 약, 중, 강
+        [Tooltip("횃불 타는 소리 반복음. 횃불 없는 주인공을 쓰는 씬(Stage1 마을)에서는 끈다")]
+        [SerializeField] private bool torchLoopEnabled = true;
 
         public static SfxPlayer Instance { get; private set; }
 
@@ -102,7 +104,7 @@ namespace BelowTheFlame.Audio
 
         private void Start()
         {
-            torchLoop.Play();
+            if (torchLoopEnabled) torchLoop.Play();
             Invoke(nameof(MarkReady), 0.5f); // 시작 시 초기화 이벤트로 소리가 나지 않게
         }
 

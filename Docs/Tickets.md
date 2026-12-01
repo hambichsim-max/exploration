@@ -93,9 +93,11 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 3 | T63 | 스테이지1 마을 씬 (구 `sim.unity` → `Stages/Stage1.unity`), 라이팅, `PointLightOrbitController`, 빌드 0번 등록 | P1 | 개발 | 완료 (성능: [Stage1RenderingPerformance.md](Stage1RenderingPerformance.md)) |
 | 4 | T64 | 스테이지1 S1~S5 지금 에셋으로 다듬기 (상자 머티리얼·S3 화물 더미·물류 보관함, S4 공고 종이 메시, NPC 방향, 우물·S5 임시 도형 색) | P1 | 개발 | 완료 |
 | 5 | T65 | 스테이지1 NPC·상자 FBX에 머티리얼 연결 (새로 끌어다 놓아도 텍스처가 붙게) | P1 | 모델링 | 완료 (`NPC_Mari`·`Box`(→`Box_BaseColor_01`)·`NpcBox`(→`Box_BaseColor_02`)·`NPC_Elder`. 남음: `NPC_Evan.fbx`는 FBX에 머티리얼 슬롯이 없어 다시 내보내야 함) |
-| 6 | T66 | 스테이지1 낙하 복귀 (낭떠러지로 떨어지면 마지막 안전 지점으로) | P0 | 개발 | 완료 (FallRecovery, 플레이어 프리팹) |
-| 7 | T67 | 시작 카메라가 진행 방향을 내려다보게 (시작 pitch 12°) | P1 | 개발 | 완료 (CameraRig.startPitch) |
-| 8 | T70 | 조준한 상호작용 대상을 밝게 강조 | P1 | 개발 | 완료 (PlayerInteraction.highlightTint) |
+| 6 | T66 | 스테이지1 낙하 복귀 (낭떠러지로 떨어지면 마지막 안전 지점으로) | P0 | 개발 | 완료 (`FallRecovery`, 플레이어 프리팹) |
+| 7 | T67 | 시작 카메라가 진행 방향을 내려다보게 (시작 pitch 12°) | P1 | 개발 | 완료 (`CameraRig.startPitch`) |
+| 8 | T70 | 조준한 상호작용 대상을 밝게 강조 | P1 | 개발 | 완료 (`PlayerInteraction.highlightTint`) |
+| 9 | T68 | 스테이지1 HUD 안내 문구·퍼즐 진행 표시 (E 안내, "공고 1 / 2", 일시정지 화면) | P0 | 개발 | 완료 (Stage1에 HUD 프리팹, 개발용 하트·연료 표시는 씬에서 끔) |
+| 10 | T69 | 스테이지1 효과음 연결 (줍기·퍼즐 해결·가로등 점등, 횃불 반복음 끔) | P1 | 개발 | 완료 (`SfxPlayer` 임시 사운드, `SfxCue`) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
