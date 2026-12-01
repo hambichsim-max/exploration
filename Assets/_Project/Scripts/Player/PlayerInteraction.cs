@@ -27,10 +27,20 @@ namespace BelowTheFlame.Player
         [Tooltip("돌 블록을 바라볼 때 안내 (E 없음)")]
         [SerializeField] private string blockHint = "돌 블록 · 걸어서 밀기";
 
+        [Header("조준 대상 강조 (T70)")]
+        [Tooltip("E로 쓸 수 있는 대상을 조준하면 이 색으로 물들여 밝힌다. 알파 = 밝기(0이면 끔)")]
+        [SerializeField] private Color highlightTint = new Color(1f, 0.85f, 0.55f, 0.45f);
+
         public string CurrentPrompt => currentPrompt;
+        /// <summary>지금 강조 중인 대상 (테스트·디버그용).</summary>
+        public Component Highlighted => highlighted;
 
         private string currentPrompt;
         private readonly RaycastHit[] rayHits = new RaycastHit[8];
+        private Component highlighted;
+        private Renderer[] highlightedRenderers;
+        private MaterialPropertyBlock mpb;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private void Awake()
         {
@@ -40,7 +50,11 @@ namespace BelowTheFlame.Player
         }
 
         private void OnEnable() => GameManager.Register(TickGroup.Player, this);
-        private void OnDisable() => GameManager.Unregister(TickGroup.Player, this);
+        private void OnDisable()
+        {
+            GameManager.Unregister(TickGroup.Player, this);
+            SetHighlight(null);
+        }
 
         public void Tick(TickGroup group, float dt)
         {
@@ -51,11 +65,40 @@ namespace BelowTheFlame.Player
             {
                 // 미는 중에는 안내를 숨긴다
                 SetPrompt(controller != null && controller.PushingBlock != null ? null : blockHint);
+                SetHighlight(null);
                 return;
             }
 
-            SetPrompt(target != null && target.CanInteract ? target.Prompt : null);
-            if (target != null && target.CanInteract && input.InteractPressed) target.Interact(this);
+            bool usable = target != null && target.CanInteract;
+            SetPrompt(usable ? target.Prompt : null);
+            SetHighlight(usable ? target as Component : null);
+            if (usable && input.InteractPressed) target.Interact(this);
+        }
+
+        /// <summary>조준 대상의 렌더러를 밝게 칠한다 (머티리얼은 건드리지 않고 PropertyBlock만).</summary>
+        private void SetHighlight(Component target)
+        {
+            if (target == highlighted) return;
+            if (highlightedRenderers != null)
+                foreach (var r in highlightedRenderers) if (r != null) r.SetPropertyBlock(null);
+            highlighted = target;
+            highlightedRenderers = null;
+            if (target == null || highlightTint.a <= 0f) return;
+
+            mpb ??= new MaterialPropertyBlock();
+            highlightedRenderers = target.GetComponentsInChildren<Renderer>();
+            foreach (var r in highlightedRenderers)
+            {
+                var m = r.sharedMaterial;
+                if (m == null || !m.HasProperty(BaseColorId)) continue;
+                // 텍스처 색에 곱해지므로 1보다 크게 줘서 밝히고, 따뜻한 쪽으로 물들인다
+                var b = m.GetColor(BaseColorId);
+                float gain = 1f + highlightTint.a * 2f;
+                var tint = new Color(b.r * highlightTint.r * gain, b.g * highlightTint.g * gain, b.b * highlightTint.b * gain, b.a);
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor(BaseColorId, tint);
+                r.SetPropertyBlock(mpb);
+            }
         }
 
         /// <summary>지금 조준 중인 대상 (블록이면 block, 그 외 IInteractable이면 반환값).</summary>

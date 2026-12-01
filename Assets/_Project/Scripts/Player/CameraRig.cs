@@ -14,6 +14,8 @@ namespace BelowTheFlame.Player
         [SerializeField] private float sensitivity = 0.12f;   // 도/픽셀 (초안)
         [SerializeField] private float minPitch = -30f;
         [SerializeField] private float maxPitch = 55f;
+        [Tooltip("시작할 때 아래로 내려다보는 각도 (T67). 0이면 수평")]
+        [SerializeField] private float startPitch = 12f;
 
         [Header("공격 시 카메라 반응 (T34)")]
         [SerializeField] private float kickPitch = 2.5f;      // 위로 튀는 각도 (초안)
@@ -31,6 +33,7 @@ namespace BelowTheFlame.Player
         {
             if (input == null) input = GetComponentInParent<PlayerInputReader>();
             yaw = transform.eulerAngles.y;
+            pitch = Mathf.Clamp(startPitch, minPitch, maxPitch);
         }
 
         private void OnEnable() => GameEvents.FlameShockFired += OnShock;

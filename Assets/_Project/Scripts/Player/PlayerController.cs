@@ -107,12 +107,20 @@ namespace BelowTheFlame.Player
         public void Teleport(Transform point)
         {
             if (point == null) return;
+            TeleportTo(point.position, point.rotation);
+        }
+
+        /// <summary>위치로 순간 이동 (낙하 복귀 등). 낙하 속도도 없앤다.</summary>
+        public void TeleportTo(Vector3 position, Quaternion rotation)
+        {
             cc.enabled = false;
-            transform.SetPositionAndRotation(point.position, point.rotation);
+            transform.SetPositionAndRotation(position, rotation);
             verticalVelocity = 0f;
             cc.enabled = true;
             pushingBlock = null;
         }
+
+        public bool IsGrounded => cc != null && cc.isGrounded;
 
         /// <summary>
         /// 몸으로 밀기: 블록 옆면에 부딪힌 채 그 면 쪽으로 걸으면 면의 반대 방향(동·서·남·북 중 하나)으로 민다.
