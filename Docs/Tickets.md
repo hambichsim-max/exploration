@@ -102,6 +102,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 12 | T72 | 퍼즐 해결 불티 (우물·가로등·게시판) | P1 | 개발 | 완료 (`FxPlayer.Burst`, `FxCue`) |
 | 13 | T74 | 대화 중 카메라가 화자(NPC)를 비춤 | P1 | 개발 | 완료 (`DialogueTrigger.speaker`, `CameraRig.FocusOn`) |
 | 14 | T73 | 스테이지1 길 안내 조명 (첫 계단·광장 출구, 그림자 없음) | P1 | 개발 | 완료 |
+| 15 | T75 | 주인공 블록 밀기 애니메이션 | P1 | 모델링·개발 | 완료 (`Player@Push.fbx` 클립 `Push`, `Player.controller` Pushing 상태. 코드는 feat/dev `CharacterAnimator`) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
