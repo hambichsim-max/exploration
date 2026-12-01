@@ -3,7 +3,7 @@
 원본 14일 로드맵 기준, 위에서부터 진행 순서다. 밀리면 P1부터 뺀다(T23 진자 → T19 회전 석판 → T17 불꽃 추적자).
 타이틀·스토리 2D 컷(T41~T45)은 프로토타입으로 넣고 차차 다듬는다. 배치는 [Story2D.md](Story2D.md).
 
-**지금 상태**: 게임플레이 시스템, 그레이박스 레벨, HUD, 타이틀, 스토리 2D 컷, 임시 사운드까지 `Main.unity`에 모두 연결되어
+**지금 상태**: 게임플레이 시스템, 그레이박스 레벨, HUD, 타이틀, 스토리 2D 컷, 임시 사운드까지 `TestScene.unity`에 모두 연결되어
 **타이틀 → 프롤로그 → 4구역 → 회상 → 엔딩 → 클리어**가 한 번에 돌아간다.
 개발 작업은 끝났고, 남은 것은 임시 자원을 실제 결과물로 바꾸는 디자인 작업, 기획 결정, 제출이다.
 
@@ -91,6 +91,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 1 | T61 | 스테이지1 마을 환경 모델 (집·광장·우물·가로등·벤치·게시판·계단·바닥 타일·상자, 하늘) | P1 | 모델링 | 완료 (`Art/Environment/Town`, `Art/Environment/Sky`) |
 | 2 | T62 | 스테이지1 UI 그림 (현재 목표, 체력·불, NPC 대화창) | P1 | UI | 완료 (`Art/UI/UI_*.png`) |
 | 3 | T63 | 스테이지1 마을 씬 (구 `sim.unity` → `Stages/Stage1.unity`), 라이팅, `PointLightOrbitController`, 빌드 0번 등록 | P1 | 개발 | 완료 (성능: [Stage1RenderingPerformance.md](Stage1RenderingPerformance.md)) |
+| 4 | T64 | 스테이지1 S1~S5 지금 에셋으로 다듬기 (상자 머티리얼·S3 화물 더미·물류 보관함, S4 공고 종이 메시, NPC 방향, 우물·S5 임시 도형 색) | P1 | 개발 | 완료 |
 | 5 | T65 | 스테이지1 NPC·상자 FBX에 머티리얼 연결 (새로 끌어다 놓아도 텍스처가 붙게) | P1 | 모델링 | 완료 (`NPC_Mari`·`Box`(→`Box_BaseColor_01`)·`NpcBox`(→`Box_BaseColor_02`)·`NPC_Elder`. 남음: `NPC_Evan.fbx`는 FBX에 머티리얼 슬롯이 없어 다시 내보내야 함) |
 
 ## 디자인 교체 목록 (임시 → 실제)

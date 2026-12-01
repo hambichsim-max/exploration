@@ -18,10 +18,11 @@ namespace BelowTheFlame.Puzzle
         [SerializeField] private float rotateTime = 0.35f;
         [SerializeField] private Renderer glyphRenderer;          // 문양 Emission
         [SerializeField] private Color glyphGlow = new Color(1f, 0.55f, 0.2f) * 2f;
+        [SerializeField] private string prompt = "E · 석판 회전";
 
         public int State { get; private set; }
         public bool IsSatisfied => State == targetState;
-        public string Prompt => "E · 석판 회전";
+        public string Prompt => prompt;
         // 회전 중(연속 입력 방지)이거나 퍼즐이 이미 풀렸으면 돌릴 수 없다
         public bool CanInteract => !rotating && (puzzle == null || !puzzle.IsSolved);
         public bool IsRotating => rotating;

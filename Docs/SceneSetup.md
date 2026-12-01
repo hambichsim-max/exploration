@@ -3,12 +3,12 @@
 씬과 프리팹이 어떻게 구성되어 있는지 정리한 참고 문서다. 레벨·HUD·스토리 UI는 빌더 메뉴와 프리팹으로 만들어져 있으니
 처음부터 손으로 만들 필요는 없다. 아래 0~7은 각 오브젝트에 어떤 컴포넌트가 붙어 있는지 확인할 때 본다.
 
-## 본 레벨 (Main.unity)
+## 본 레벨 (TestScene.unity)
 
-`Assets/_Project/Scenes/Dev/Main.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
+`Assets/_Project/Scenes/Dev-test/TestScene.unity`는 4구역 그레이박스 통합 씬이다 (Build Settings 1번, PlayMode 테스트가 사용). 실제 스테이지는 `Scenes/Stages/StageN.unity` (0번 `Stage1` 마을).
 레벨 배치는 에디터 스크립트로 만든다: **`BelowTheFlame > Build Graybox Level`** (`Assets/_Project/Editor/LevelGrayboxBuilder.cs`).
 
-- 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`Main_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
+- 열린 씬의 `Level` 오브젝트를 지우고 다시 만든 뒤 NavMesh를 베이크한다 (`TestScene_NavMesh.asset`). 손으로 고친 배치는 다시 돌리면 사라진다
 - 씬에 Player·카메라·GameManager가 있어야 한다 (Level 밖에 있으므로 다시 만들어도 유지)
 - `Level/Geometry` = 바닥·벽만 (NavMesh 베이크 대상), `Level/Gameplay` = 구역별 퍼즐·함정·몬스터·고대 화로·구역 복구·보급품, `HearthLinks` (T60)
 - 문·블록·화로·석판은 NavMeshObstacle(Carve)이라 닫힌 문은 몬스터 길도 막는다
@@ -56,7 +56,7 @@
 - Lighting > Environment: Ambient = Color (0.17, 0.17, 0.21), Reflection Intensity = 0
   (반사를 끄지 않으면 기본 하늘 반사 때문에 바닥이 밝게 보인다)
 - Fog Exponential 0.04 (거의 검정), 카메라 배경 Solid Color 검정
-- 참고 씬: `Assets/_Project/Scenes/Dev/D2_Fire.unity`
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/TestScene.unity` (불 구역)
 
 ## 4. 카메라
 
@@ -66,7 +66,7 @@
   (거리 3.5, 어깨 오프셋 (0.6, 0.2, 0), Avoid Obstacles 켬, Collision Filter = Obstacle, Ignore Tag = Player)
 - 벽 충돌은 Deoccluder 대신 ThirdPersonFollow 내장 Avoid Obstacles를 쓴다 (Cinemachine 3 권장 방식)
 - PlayerController·PlayerInteraction의 카메라 칸은 비워두면 Main Camera를 쓴다.
-- 참고 씬: `Assets/_Project/Scenes/Dev/D1_Movement.unity` (그레이박스, 1m·1.6m 단, 경사로, 좁은 통로)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/TestScene.unity`
 
 ## 5. 몬스터
 
@@ -77,10 +77,10 @@
 - NavMeshSurface는 `Environment`에 두고 Collect Objects = Children (플레이어·몬스터가 베이크에 들어가지 않게)
 - 몬스터가 오를 수 있는 단 높이는 약 0.75m. 길을 막을 낮은 벽은 1m 이상으로 (0.8m는 NavMesh가 이어짐)
 - 추적 중 멈추는 거리 = 공격 거리 × 0.8 (EnemyController.chaseStopRatio)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
 - 에셋: `Data/ShadowGuardian.asset`, `Data/FlameStalker.asset` (위 "1. 에셋 만들기"의 값 그대로)
   - 같은 프리팹 구조에 Config·재질·순찰 지점만 바꾸면 2종이 된다 (NavMeshAgent Speed는 Config.moveSpeed와 맞춘다)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D6_EnemyTypes.unity` (수호자 + 추적자)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/TestScene.unity` (수호자 + 추적자)
 
 ## 6. 퍼즐
 
@@ -90,7 +90,7 @@
   - **몸으로 민다** (E 없음): 블록 옆면에 붙어 그 면 쪽으로 걸으면 면 반대 방향(동·서·남·북 중 하나)으로만 밀린다. 당기기 없음
   - 미는 동안 블록·플레이어 모두 `pushSpeed`(2.0 m/s), 블록은 마찰 0 재질. 밀지 않으면 0.12초 안에 멈춘다
 - 플레이어에 `PlayerInteraction`이 있어야 E 상호작용이 된다 (D1~D3 테스트 씬에는 없음)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D4_Puzzle.unity` (압력판 2, 블록 2, 문, 밀 수 없는 상자)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/D4_Puzzle.unity` (압력판 2, 블록 2, 문, 밀 수 없는 상자)
 - 석판: 콜라이더(Trigger 아님) + `RotatingStone` (startState ≠ targetState)
   - 레이어 Interactable. 회전은 rotor의 로컬 Z축이라 석판 앞면이 플레이어 쪽(-Z)을 보게 둔다
   - 문양 머티리얼은 Emission을 켜 두고 기본 Emission 색은 검정 (강불 8m 안에서만 발광)
@@ -100,7 +100,7 @@
     화로 간격은 3.5m 넘게 두는 것을 권장)
   - 순서가 틀리면 "화로 순서가 틀렸다 · 불이 꺼졌다" 진행 문구가 뜬다 (progressLabel이 있을 때)
   - 화로·석판 주변은 경사로·단 같은 높이 차가 없게 둔다 (플레이어가 높이 서면 화염 충격 사거리가 줄어든다)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D7_StoneBrazier.unity` (석판 3, 화로 3 순서 B2→B1→B3, 문 2, 재점화 지점)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/D7_StoneBrazier.unity` (석판 3, 화로 3 순서 B2→B1→B3, 문 2, 재점화 지점)
 - `onSolved`에 `Door.Open` 연결. 최종 제단은 `GameManager.ClearGame`도 연결
 
 ## 7. 월드
@@ -114,14 +114,14 @@
   - 가시 묶음은 바닥 아래(-0.55)에 두고, 상승 시 +0.6 올라와 발을 덮게 한다
 - 진자: `TrapController(Pendulum, pivot)`, 추에 Trigger + `TrapHitbox(knockback 2)`
   - pivot의 로컬 Z축으로 흔들린다. 여러 진자는 phaseOffset으로 엇갈리게 (주기 3초면 1.5 = 반대 위상)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D8_Traps.unity` (가시 2, 진자 2)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/TestScene.unity` (함정 구역)
 
 ## 7-1. 테스트 전용 (Scripts/Dev)
 
 본 레벨에는 넣지 않는다. 시스템이 생기기 전 확인용.
 - `FlameTargetDummy`: 화염 충격을 맞으면 횟수를 세고 주황색으로 빛남 (몬스터 대용)
 - `DamageZone`: 머무는 동안 피해 1 (함정 대용, 무적 1.2초는 PlayerHealth가 처리)
-- 참고 씬: `Assets/_Project/Scenes/Dev/D3_Combat.unity` (판정 지점 2곳, 피해 구역, 보급품 3개, 재점화 지점)
+- 참고 씬: `Assets/_Project/Scenes/Dev-test/D3_Combat.unity` (판정 지점 2곳, 피해 구역, 보급품 3개, 재점화 지점)
 
 ## 8. UI
 
@@ -160,3 +160,13 @@
 - 그레이박스 레벨을 다시 만들면 회상·엔딩 연결도 자동으로 다시 된다
 - 에디터에서 타이틀을 건너뛰려면 `StoryUI`의 TitleScreen에서 skipInEditor 체크
 - 자동 테스트는 `StoryPlayer.DisabledForTests`로 타이틀과 컷을 건너뛴다 (BtfTestBase)
+
+## 대화 · 목표 UI (Stage1)
+
+메뉴 `BelowTheFlame/Dialogue/...`, 플레이어 프리팹은 `BelowTheFlame/Build Player Prefabs`.
+
+1. **Build Dialogue · Objective UI**: `Prefabs/UI/DialogueUI.prefab`(UI_NpcDialogue: 초상화·이름·대사)와 `ObjectiveUI.prefab`(UI_CurrentTarget)를 만들고 씬에 놓는다. 이미 있으면 덮어쓰지 않는다.
+2. **Setup Opening Dialogue (임시 대사)**: 씬에 `Dialogue/DLG_Opening`(시작하자마자 불씨 대사)과 `DLG_Evan`(에반 근처 영역)을 놓는다. 대사는 `Data/Dialogue/Dlg_*.asset`.
+3. 대화 오브젝트(`DialogueTrigger`): 위치·BoxCollider 크기로 대화가 뜨는 곳을 정한다 (씬 뷰에 주황 상자로 보임). `nextObjects`는 시작할 때 꺼지고 이 대화가 끝나야 켜진다. 대사 에셋의 `objectiveAfter`로 목표 UI 문구가 바뀐다.
+4. 대화 중에는 `GameState.Dialogue`라 이동·연료 소모·몬스터가 멈춘다. Space · E · 클릭으로 넘긴다.
+5. **Build Player Prefabs**: 씬의 Player를 `Prefabs/Player/Player_Torch`(횃불 자루 포함)와 그 Variant `Player_NoTorch`(자루만 끔, 손 위 불씨는 유지)로 나누고, 씬은 NoTorch로 바꾼다. 모델을 바꿨다면 먼저 `Apply Character Models`.

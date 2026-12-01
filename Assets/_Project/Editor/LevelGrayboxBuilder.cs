@@ -16,7 +16,7 @@ namespace BelowTheFlame.EditorTools
 {
     /// <summary>
     /// D9 (T25·T26): 4구역 그레이박스 레벨을 지금 열린 씬에 만든다.
-    /// 씬에 Player·카메라·GameManager가 이미 있어야 한다 (Main.unity).
+    /// 씬에 Player·카메라·GameManager가 이미 있어야 한다 (TestScene.unity).
     /// 기존 "Level" 오브젝트는 지우고 다시 만든다. 배치 수치는 Docs/GDD.md 레벨 표 기준 초안.
     ///
     /// 진행 방향은 +Z. 구역: 입구 → 석재 보관실 → 봉인의 회랑 → 최종 제단.
@@ -24,7 +24,7 @@ namespace BelowTheFlame.EditorTools
     /// </summary>
     public static class LevelGrayboxBuilder
     {
-        private const string NavMeshPath = "Assets/_Project/Scenes/Dev/Main_NavMesh.asset";
+        private const string NavMeshPath = "Assets/_Project/Scenes/Dev-test/TestScene_NavMesh.asset";
         private const float WallH = 4f, WallT = 0.6f, DoorW = 3f;
 
         private static int obstacleLayer, enemyLayer, interactableLayer;

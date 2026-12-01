@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_Mari
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uB9C8\uB9AC"
+    portrait: {fileID: 0}
+    text: "\uACE0\uB9C8\uC6CC. \uC2E0\uC758 \uC740\uCD1D\uC774 \uC788\uB2E4 \uD574\uB3C4
+      \uAC00\uB054\uC740 \uC190\uC744 \uBD10\uC57C \uD558\uB294\uAD6C\uB098."
+  - speaker: "\uB9C8\uB9AC"
+    portrait: {fileID: 0}
+    text: "\uADF8\uB798\uB3C4 \uC6B0\uB9AC\uAC00 \uBB3C\uC744 \uAE38\uC73C\uB7EC
+      \uBA40\uB9AC \uAC00\uC9C0 \uC54A\uC544\uB3C4 \uB418\uC796\uC544."
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 0}
+    text: "\uC740\uCD1D\uC774\uB77C\u2026\u2026 \uBC29\uAE08 \uACE0\uCE5C \uAC74
+      \uC800 \uC0AC\uB78C\uC778\uB370."
+  objectiveAfter: 
