@@ -54247,6 +54247,7 @@ MonoBehaviour:
   distance: 1.7
   side: 0.35
   height: 0.05
+  lookDrop: 0.35
   npcTurnSpeed: 360
   hidePlayer: 1
 --- !u!1001 &1480333836
