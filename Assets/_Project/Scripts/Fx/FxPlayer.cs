@@ -90,6 +90,19 @@ namespace BelowTheFlame.Fx
             }
         }
 
+        /// <summary>퍼즐 해결 등: 위로 솟는 따뜻한 불티 (T72). 위치만 주면 된다.</summary>
+        public void Burst(Vector3 pos, int count = 36)
+        {
+            var p = new ParticleSystem.EmitParams();
+            for (int i = 0; i < count; i++)
+            {
+                p.position = pos + Random.insideUnitSphere * 0.25f;
+                p.velocity = new Vector3(Random.Range(-1f, 1f), Random.Range(2.5f, 4.5f), Random.Range(-1f, 1f));
+                p.startLifetime = Random.Range(0.6f, 1.0f);
+                Sparks.Emit(p, 1);
+            }
+        }
+
         // 소화: 횃불에서 피어오르는 연기
         private void OnExtinguished()
         {
