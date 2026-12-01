@@ -4945,6 +4945,7 @@ GameObject:
   - component: {fileID: 171407489676044166}
   - component: {fileID: 1852754209966706594}
   - component: {fileID: 4069089559718250683}
+  - component: {fileID: 7260241410145275172}
   m_Layer: 0
   m_Name: Player_Torch
   m_TagString: Player
@@ -5163,6 +5164,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   blockHint: "\uB3CC \uBE14\uB85D \xB7 \uAC78\uC5B4\uC11C \uBC00\uAE30"
+  highlightTint: {r: 1, g: 0.85, b: 0.55, a: 0.45}
 --- !u!114 &4069089559718250683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5184,6 +5186,20 @@ MonoBehaviour:
   hopHeight: 0.12
   hopsPerMeter: 1.6
   attackTime: 0.7
+--- !u!114 &7260241410145275172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2553753352724875003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f08ff3a7b111ad4abe874e4e3993c50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Player.FallRecovery
+  fallDepth: 6
+  sampleInterval: 0.5
 --- !u!1 &2556547512590771072
 GameObject:
   m_ObjectHideFlags: 0
@@ -5232,6 +5248,7 @@ MonoBehaviour:
   sensitivity: 0.12
   minPitch: -30
   maxPitch: 55
+  startPitch: 12
   kickPitch: 2.5
   kickShake: 0.8
   kickTime: 0.18
