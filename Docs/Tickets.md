@@ -104,6 +104,8 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 14 | T73 | 스테이지1 길 안내 조명 (첫 계단·광장 출구, 그림자 없음) | P1 | 개발 | 완료 |
 | 15 | T75 | 주인공 블록 밀기 애니메이션 | P1 | 모델링·개발 | 완료 (`Player@Push.fbx` 클립 `Push`, `Player.controller` Pushing 상태. 코드는 feat/dev `CharacterAnimator`) |
 | 16 | T76 | 가만히 있을 때 대기 움직임 (숨쉬기·머리 흔들림): 주인공(멈췄을 때만)·마리·에단·배달원·이브 | P1 | 개발 | 완료 (`IdleBreath`, 뼈대 없는 캡슐은 몸 크기로) |
+| 17 | T77 | NPC 대화 카메라: 화자가 있는 대화는 NPC만 앞에서 비추고 플레이어는 숨김, 서 있는 NPC는 플레이어 쪽으로 돌아섬 | P1 | 개발 | 완료 (`DialogueCamera`, Stage1 `DialogueVCam`, 카메라 전환 0.5초) |
+| 18 | T78 | 애니메이션 다듬기: 어르신 앉은 대기 반복이 끊기지 않게, 밀기 동작이 제자리에서·밀 때만 꾸준히 | P1 | 모델링·개발 | 완료 (클립 설정은 art/modeling, `CharacterAnimator.pushHold`는 feat/dev) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 

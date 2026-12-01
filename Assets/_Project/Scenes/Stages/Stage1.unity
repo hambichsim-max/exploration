@@ -1530,6 +1530,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 0}
+  speakerTurnsToPlayer: 1
 --- !u!1001 &39263088
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4194,6 +4195,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 896953211}
+  speakerTurnsToPlayer: 1
 --- !u!1001 &107034603
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12027,6 +12029,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 311631280}
+  speakerTurnsToPlayer: 0
 --- !u!65 &292067547
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21010,7 +21013,7 @@ MonoBehaviour:
     DefaultMode: 2
   DefaultBlend:
     Style: 1
-    Time: 2
+    Time: 0.5
     CustomCurve:
       serializedVersion: 2
       m_Curve: []
@@ -31942,6 +31945,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 922588480}
+  speakerTurnsToPlayer: 1
 --- !u!1001 &906648769
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34793,6 +34797,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 2035314631}
+  speakerTurnsToPlayer: 1
 --- !u!4 &969512443 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5325f684e1943b24ca3e2e05e84df6b7, type: 3}
@@ -54193,6 +54198,57 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 714179568}
   m_SourcePrefab: {fileID: 100100000, guid: 0ee0afed6e615b1498a5c6f6ff645200, type: 3}
+--- !u!1 &1479696017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1479696018}
+  - component: {fileID: 1479696019}
+  m_Layer: 0
+  m_Name: DialogueCamera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1479696018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479696017}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1688517772}
+  m_Father: {fileID: 2100000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1479696019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479696017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31128dfe503825348bab2313c911ee2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueCamera
+  virtualCamera: {fileID: 1688517771}
+  distance: 1.7
+  side: 0.35
+  height: 0.05
+  npcTurnSpeed: 360
+  hidePlayer: 1
 --- !u!1001 &1480333836
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54631,6 +54687,7 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   speaker: {fileID: 0}
+  speakerTurnsToPlayer: 1
 --- !u!1001 &1484289997
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61581,6 +61638,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 0}
+  speakerTurnsToPlayer: 1
 --- !u!65 &1676815076
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -62072,6 +62130,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 922588480}
+  speakerTurnsToPlayer: 1
 --- !u!65 &1686998910
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -62193,6 +62252,81 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8253021904400645255, guid: 0ee0afed6e615b1498a5c6f6ff645200, type: 3}
+--- !u!1 &1688517771
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1688517772}
+  - component: {fileID: 1688517773}
+  m_Layer: 0
+  m_Name: DialogueVCam
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1688517772
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688517771}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1479696018}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1688517773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688517771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 1
+    m_Value: 50
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 0}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 65
+    OrthographicSize: 10
+    NearClipPlane: 0.05
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
 --- !u!1 &1691702259 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0ee0afed6e615b1498a5c6f6ff645200, type: 3}
@@ -78319,6 +78453,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   speaker: {fileID: 1200571463}
+  speakerTurnsToPlayer: 1
 --- !u!1001 &2089048369
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79171,6 +79306,7 @@ Transform:
   - {fileID: 273149697}
   - {fileID: 1916238057}
   - {fileID: 1070679372}
+  - {fileID: 1479696018}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2100000002

@@ -22,8 +22,10 @@ namespace BelowTheFlame.Dialogue
         [Tooltip("이 대화가 끝나야 켜지는 오브젝트 (다음 DialogueTrigger 등). 시작할 때 자동으로 꺼진다")]
         [SerializeField] private GameObject[] nextObjects = new GameObject[0];
         [SerializeField] private UnityEvent onFinished;
-        [Tooltip("대화 중 카메라가 비출 화자 (NPC). 비우면 카메라를 돌리지 않는다 (T74)")]
+        [Tooltip("대화 중 카메라가 비출 화자 (NPC). 비우면 카메라를 돌리지 않는다 (T74·T77)")]
         [SerializeField] private Transform speaker;
+        [Tooltip("대화 중 화자가 플레이어 쪽으로 돌아선다 (앉아 있는 NPC는 끈다)")]
+        [SerializeField] private bool speakerTurnsToPlayer = true;
 
         public bool Done { get; private set; }
         private bool started;
@@ -57,7 +59,12 @@ namespace BelowTheFlame.Dialogue
                 Finish();
                 return;
             }
-            if (speaker != null && Rig != null) Rig.FocusOn(speaker.position + Vector3.up * 1.2f);
+            if (speaker != null)
+            {
+                // 대화 카메라가 있으면 NPC만 비추고, 없으면 플레이 카메라를 화자 쪽으로 돌린다
+                if (DialogueCamera.Instance != null) DialogueCamera.Instance.Show(speaker, speakerTurnsToPlayer);
+                else if (Rig != null) Rig.FocusOn(speaker.position + Vector3.up * 1.2f);
+            }
             DialogueBox.Instance.Play(dialogue, Finish);
         }
 
@@ -73,7 +80,11 @@ namespace BelowTheFlame.Dialogue
         private void Finish()
         {
             Done = true;
-            if (speaker != null && Rig != null) Rig.ClearFocus();
+            if (speaker != null)
+            {
+                if (DialogueCamera.Instance != null && DialogueCamera.Instance.Speaker == speaker) DialogueCamera.Instance.Hide();
+                if (Rig != null) Rig.ClearFocus();
+            }
             if (dialogue != null && !string.IsNullOrEmpty(dialogue.objectiveAfter))
                 GameEvents.RaiseObjectiveChanged(dialogue.objectiveAfter);
             foreach (var go in nextObjects) if (go != null) go.SetActive(true);
