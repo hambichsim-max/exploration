@@ -59,8 +59,11 @@ namespace BelowTheFlame.Dialogue
                 if (d.sqrMagnitude > 0.01f) player.rotation = Quaternion.LookRotation(d);
                 if (hidePlayer)
                 {
-                    hidden = player.GetComponentsInChildren<Renderer>();
-                    foreach (var r in hidden) r.enabled = false;
+                    // 켜져 있던 렌더러만 숨기고 기억한다 (원래 꺼져 있던 것을 대화 뒤에 켜지 않게)
+                    var list = new System.Collections.Generic.List<Renderer>();
+                    foreach (var r in player.GetComponentsInChildren<Renderer>())
+                        if (r.enabled) { r.enabled = false; list.Add(r); }
+                    hidden = list.ToArray();
                 }
             }
             Place(true);
