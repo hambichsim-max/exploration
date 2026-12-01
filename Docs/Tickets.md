@@ -100,6 +100,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 10 | T69 | 스테이지1 효과음 연결 (줍기·퍼즐 해결·가로등 점등, 횃불 반복음 끔) | P1 | 개발 | 완료 (`SfxPlayer` 임시 사운드, `SfxCue`) |
 | 11 | T71 | 조작 안내 (시작 대사 뒤 이동·달리기·점프·시점, 화물 앞 밀기) | P1 | 개발 | 완료 (`HintTrigger`, HUD 진행 문구 자리) |
 | 12 | T72 | 퍼즐 해결 불티 (우물·가로등·게시판) | P1 | 개발 | 완료 (`FxPlayer.Burst`, `FxCue`) |
+| 13 | T74 | 대화 중 카메라가 화자(NPC)를 비춤 | P1 | 개발 | 완료 (`DialogueTrigger.speaker`, `CameraRig.FocusOn`) |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
