@@ -22,9 +22,20 @@ namespace BelowTheFlame.Player
         [SerializeField] private float kickShake = 0.8f;      // 좌우 흔들림 (초안)
         [SerializeField] private float kickTime = 0.18f;
 
+        [Header("대화 중 화자 비추기 (T74)")]
+        [SerializeField] private float focusTurnSpeed = 240f;   // 도/초
+        [SerializeField] private float focusPitch = 8f;
+
         private float yaw;
         private float pitch;
         private float kickLeft;
+        private bool focusing;
+        private Vector3 focusPoint;
+
+        /// <summary>화자 쪽으로 카메라를 돌린다. ClearFocus까지 유지 (대화가 끝나면 그 방향에서 다시 조작).</summary>
+        public void FocusOn(Vector3 worldPoint) { focusPoint = worldPoint; focusing = true; }
+        public void ClearFocus() => focusing = false;
+        public bool IsFocusing => focusing;
 
         /// <summary>지금 더해지고 있는 반동 각도 (테스트·디버그용).</summary>
         public float KickOffset { get; private set; }
@@ -45,7 +56,17 @@ namespace BelowTheFlame.Player
         {
             var gm = GameManager.Instance;
             bool playing = gm == null || gm.IsPlaying;
-            if (input != null && playing)
+            if (focusing)
+            {
+                Vector3 d = focusPoint - transform.position; d.y = 0f;
+                if (d.sqrMagnitude > 0.01f)
+                {
+                    float target = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                    yaw = Mathf.MoveTowardsAngle(yaw, target, focusTurnSpeed * Time.unscaledDeltaTime);
+                }
+                pitch = Mathf.MoveTowards(pitch, focusPitch, focusTurnSpeed * 0.5f * Time.unscaledDeltaTime);
+            }
+            else if (input != null && playing)
             {
                 Vector2 look = input.Look;
                 yaw += look.x * sensitivity;

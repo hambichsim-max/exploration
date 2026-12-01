@@ -22,6 +22,8 @@ namespace BelowTheFlame.Dialogue
         [Tooltip("이 대화가 끝나야 켜지는 오브젝트 (다음 DialogueTrigger 등). 시작할 때 자동으로 꺼진다")]
         [SerializeField] private GameObject[] nextObjects = new GameObject[0];
         [SerializeField] private UnityEvent onFinished;
+        [Tooltip("대화 중 카메라가 비출 화자 (NPC). 비우면 카메라를 돌리지 않는다 (T74)")]
+        [SerializeField] private Transform speaker;
 
         public bool Done { get; private set; }
         private bool started;
@@ -55,12 +57,23 @@ namespace BelowTheFlame.Dialogue
                 Finish();
                 return;
             }
+            if (speaker != null && Rig != null) Rig.FocusOn(speaker.position + Vector3.up * 1.2f);
             DialogueBox.Instance.Play(dialogue, Finish);
+        }
+
+        private static Player.CameraRig Rig
+        {
+            get
+            {
+                var gm = GameManager.Instance;
+                return gm != null && gm.Player != null ? gm.Player.GetComponentInChildren<Player.CameraRig>() : null;
+            }
         }
 
         private void Finish()
         {
             Done = true;
+            if (speaker != null && Rig != null) Rig.ClearFocus();
             if (dialogue != null && !string.IsNullOrEmpty(dialogue.objectiveAfter))
                 GameEvents.RaiseObjectiveChanged(dialogue.objectiveAfter);
             foreach (var go in nextObjects) if (go != null) go.SetActive(true);
