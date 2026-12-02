@@ -111,6 +111,9 @@ namespace BelowTheFlame.Dialogue
             {
                 var c = hits[i].collider.transform;
                 if (c.IsChildOf(speaker) || (player != null && c.IsChildOf(player))) continue;
+                // 투명 막이(NoClimb·EdgeBlocker 등 보이지 않는 콜라이더)는 시야를 가리지 않으므로 당기지 않는다 (T84)
+                var vis = c.GetComponent<Renderer>();
+                if (vis == null || !vis.enabled) continue;
                 if (hits[i].distance > 0f) best = Mathf.Min(best, hits[i].distance - 0.1f);
             }
             Vector3 pos = head + dir / len * Mathf.Max(0.6f, best);
