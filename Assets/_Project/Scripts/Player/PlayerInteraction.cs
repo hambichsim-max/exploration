@@ -49,6 +49,27 @@ namespace BelowTheFlame.Player
             return best;
         }
 
+        [Tooltip("조준하지 않아도 이 거리 안에서 그쪽을 보고 있으면 주울 수 있는 물건(QuestItem)을 대상으로 잡는다 (m)")]
+        [SerializeField] private float nearItemRadius = 1.8f;
+
+        /// <summary>가까이 있고 앞쪽(카메라 기준)에 있는 주울 수 있는 물건. 여럿이면 가장 가까운 것.</summary>
+        private IInteractable NearbyItem()
+        {
+            if (nearItemRadius <= 0f) return null;
+            Vector3 fwd = rayOrigin != null ? rayOrigin.forward : transform.forward; fwd.y = 0f;
+            int n = Physics.OverlapSphereNonAlloc(transform.position, nearItemRadius, nearHits, interactMask, QueryTriggerInteraction.Ignore);
+            World.QuestItem best = null; float bestDist = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                var item = nearHits[i].GetComponentInParent<World.QuestItem>();
+                if (item == null || !item.CanInteract) continue;
+                Vector3 to = nearHits[i].ClosestPoint(transform.position) - transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.0001f && Vector3.Dot(fwd.normalized, to.normalized) < 0.5f) continue;
+                if (to.magnitude < bestDist) { bestDist = to.magnitude; best = item; }
+            }
+            return best;
+        }
+
         [Header("조준 대상 강조 (T70)")]
         [Tooltip("E로 쓸 수 있는 대상을 조준하면 이 색으로 물들여 밝힌다. 알파 = 밝기(0이면 끔)")]
         [SerializeField] private Color highlightTint = new Color(1f, 0.85f, 0.55f, 0.45f);
@@ -93,6 +114,9 @@ namespace BelowTheFlame.Player
                 SetHighlight(pushing ? null : block);
                 return;
             }
+
+            // 바닥에 떨어진 물건은 조준하기 어려우므로 가까이서 그쪽을 보고 있으면 대상으로 잡는다 (T82)
+            if (target == null || !target.CanInteract) target = NearbyItem() ?? target;
 
             bool usable = target != null && target.CanInteract;
             SetPrompt(usable ? target.Prompt : null);
