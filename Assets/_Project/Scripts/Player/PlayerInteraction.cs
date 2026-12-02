@@ -25,7 +25,29 @@ namespace BelowTheFlame.Player
         [SerializeField] private float range = 3f;         // 초안
         [SerializeField] private LayerMask interactMask = ~0;
         [Tooltip("돌 블록을 바라볼 때 안내 (E 없음)")]
-        [SerializeField] private string blockHint = "돌 블록 · 걸어서 밀기";
+        [SerializeField] private string blockHint = "화물 쪽으로 걸어서 밀기";
+        [Tooltip("조준하지 않아도 이 거리 안에서 블록 쪽을 보고 있으면 밀기 안내를 띄운다 (m)")]
+        [SerializeField] private float nearBlockRadius = 1.4f;
+
+        private readonly Collider[] nearHits = new Collider[16];
+
+        /// <summary>가까이 있고 플레이어 앞쪽(카메라 기준)에 있는 밀 수 있는 블록.</summary>
+        private PushableBlock NearbyBlock()
+        {
+            if (nearBlockRadius <= 0f) return null;
+            Vector3 fwd = rayOrigin != null ? rayOrigin.forward : transform.forward; fwd.y = 0f;
+            int n = Physics.OverlapSphereNonAlloc(transform.position, nearBlockRadius, nearHits, interactMask, QueryTriggerInteraction.Ignore);
+            PushableBlock best = null; float bestDist = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                var b = nearHits[i].GetComponentInParent<PushableBlock>();
+                if (b == null) continue;
+                Vector3 to = nearHits[i].ClosestPoint(transform.position) - transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.0001f && Vector3.Dot(fwd.normalized, to.normalized) < 0.3f) continue;
+                if (to.magnitude < bestDist) { bestDist = to.magnitude; best = b; }
+            }
+            return best;
+        }
 
         [Header("조준 대상 강조 (T70)")]
         [Tooltip("E로 쓸 수 있는 대상을 조준하면 이 색으로 물들여 밝힌다. 알파 = 밝기(0이면 끔)")]
@@ -61,11 +83,14 @@ namespace BelowTheFlame.Player
             if (input == null) return;
 
             var target = FindTarget(out PushableBlock block);
+            // 조준하지 않아도 가까이서 블록 쪽을 보고 있으면 밀 수 있다고 알려 준다
+            if (block == null && (target == null || !target.CanInteract)) block = NearbyBlock();
             if (block != null)
             {
-                // 미는 중에는 안내를 숨긴다
-                SetPrompt(controller != null && controller.PushingBlock != null ? null : blockHint);
-                SetHighlight(null);
+                // 미는 중에는 안내·강조를 숨기고, 바라보기만 할 때는 밀 수 있는 블록도 밝혀 준다
+                bool pushing = controller != null && controller.PushingBlock != null;
+                SetPrompt(pushing ? null : blockHint);
+                SetHighlight(pushing ? null : block);
                 return;
             }
 
