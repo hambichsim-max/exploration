@@ -5104,7 +5104,8 @@ MonoBehaviour:
   interactMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  blockHint: "\uB3CC \uBE14\uB85D \xB7 \uAC78\uC5B4\uC11C \uBC00\uAE30"
+  blockHint: "\uD654\uBB3C \uCABD\uC73C\uB85C \uAC78\uC5B4\uC11C \uBC00\uAE30"
+  nearBlockRadius: 1.4
   highlightTint: {r: 1, g: 0.85, b: 0.55, a: 0.45}
 --- !u!114 &4069089559718250683
 MonoBehaviour:
