@@ -114,6 +114,7 @@ VFX(T32) `art/vfx`, 사운드(T33) `art/sound`, 빌드(T38)·발표(T40) 등.
 | 24 | T84 | 대화 카메라가 투명 막이(NoClimb 등)에 당겨져 확대되던 것 수정, 바닥 공고를 흰빛으로 빛나며 살짝 떠서 흔들리게(바닥 룬과 구분), 에단 부탁은 배달원 대사 2초 뒤 | P1 | 개발 | 완료 (`DialogueCamera`, `PickupGlow`, `M_Dev_FloorNotice`) |
 | 25 | T85 | 모델링 작업 씬 `modeling.unity` 통합(SIM 복제), 체크포인트·장치(몸체·손잡이) 모델 추가, `Docs/ModelingWorkflow.md` (커밋 022da37 메시지의 T14는 기존 티켓과 겹쳐 T85로 기록) | P1 | 모델링 | 완료 |
 | 26 | T86 | Stage1 광장 네 모서리에 장치 모델(Device_Body) 4개 배치 — 모델링 씬과 같은 위치, 박스 콜라이더 | P1 | 개발 | 완료 (`CentralPlaza/PlazaDevices`) |
+| 27 | T87 | 마리 우물 손잡이·이브 분배기 임시 도형을 장치 모델(Device_Body+Device_Handle)로 교체, 관·물줄기는 유지, 이브 장치는 바닥 높이에 맞춤 | P1 | 개발 | 완료 |
 
 ## 디자인 교체 목록 (임시 → 실제)
 
