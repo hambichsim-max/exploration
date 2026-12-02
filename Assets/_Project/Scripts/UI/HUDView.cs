@@ -170,11 +170,21 @@ namespace BelowTheFlame.UI
             for (int i = 0; i < hearts.Length; i++) if (hearts[i] != null) hearts[i].enabled = i < hp;
         }
 
+        private string promptText;
+
         private void OnPrompt(string p)
         {
+            promptText = p;
+            RefreshPrompt();
+        }
+
+        /// <summary>상호작용 안내는 플레이 중에만 보인다 (대화창과 겹치지 않게, T81).</summary>
+        private void RefreshPrompt()
+        {
             if (interactPrompt == null) return;
-            interactPrompt.gameObject.SetActive(!string.IsNullOrEmpty(p));
-            interactPrompt.text = p ?? "";
+            bool playing = GameManager.Instance == null || GameManager.Instance.IsPlaying;
+            interactPrompt.gameObject.SetActive(playing && !string.IsNullOrEmpty(promptText));
+            interactPrompt.text = promptText ?? "";
         }
 
         private void OnZone(string z) { if (zoneText != null) zoneText.text = z; }
@@ -188,6 +198,7 @@ namespace BelowTheFlame.UI
 
         private void OnState(GameState s)
         {
+            RefreshPrompt();
             SetActive(pausePanel, s == GameState.Paused);
             SetActive(gameOverPanel, s == GameState.GameOver);
             SetActive(clearPanel, s == GameState.Clear);

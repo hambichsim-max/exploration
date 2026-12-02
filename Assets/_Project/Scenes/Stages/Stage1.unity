@@ -1527,8 +1527,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueTrigger
   dialogue: {fileID: 11400000, guid: a33a28cfda481f24481af249c8b05a95, type: 2}
   playOnStart: 1
-  startDelay: 5
-  nextObjects: []
+  startDelay: 0.3
+  nextObjects:
+  - {fileID: 1678406759}
   onFinished:
     m_PersistentCalls:
       m_Calls: []
@@ -4198,7 +4199,8 @@ MonoBehaviour:
   dialogue: {fileID: 11400000, guid: 16aa9a98f33e84d43b6ba4f8bc6a25bd, type: 2}
   playOnStart: 0
   startDelay: 0.5
-  nextObjects: []
+  nextObjects:
+  - {fileID: 1878100786}
   onFinished:
     m_PersistentCalls:
       m_Calls: []
@@ -21625,7 +21627,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.15
+      value: -0.11
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -21633,7 +21635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 11.4
+      value: 12.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ddafd07553fb1c84caf12b6c3ce6199d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -60985,6 +60987,82 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5325f684e1943b24ca3e2e05e84df6b7, type: 3}
   m_PrefabInstance: {fileID: 1815897937}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1678406759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1678406760}
+  - component: {fileID: 1678406762}
+  - component: {fileID: 1678406761}
+  m_Layer: 0
+  m_Name: DLG_BoxAsk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1678406760
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1678406759}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1, y: 1.9, z: 7.8999996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1825375243}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1678406761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1678406759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b7bb0b6c8e8443380bc0c1de73e7f3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueTrigger
+  dialogue: {fileID: 11400000, guid: c8c39c4b5607de14aa8055a513f4d614, type: 2}
+  playOnStart: 0
+  startDelay: 0.5
+  nextObjects:
+  - {fileID: 1712981195}
+  onFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  speaker: {fileID: 896953211}
+  speakerTurnsToPlayer: 1
+--- !u!65 &1678406762
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1678406759}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.8, y: 2, z: 1.2}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1680253756
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62638,7 +62716,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1712981196
 Transform:
   m_ObjectHideFlags: 0
@@ -66139,6 +66217,8 @@ Transform:
   - {fileID: 1676815074}
   - {fileID: 1686998908}
   - {fileID: 905086940}
+  - {fileID: 1678406760}
+  - {fileID: 1878100787}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1828224355
@@ -68727,6 +68807,59 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5300804813452151629, guid: a05ecb5a3120bbc45a9cddaa21a63908, type: 3}
+--- !u!1 &1878100786
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1878100787}
+  - component: {fileID: 1878100788}
+  m_Layer: 0
+  m_Name: DLG_EthanAsk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1878100787
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878100786}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.80625, y: 1.1770298, z: 13.942101}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1825375243}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1878100788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878100786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b7bb0b6c8e8443380bc0c1de73e7f3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueTrigger
+  dialogue: {fileID: 11400000, guid: 5f693bf76b8477247b9659b4d8bdfd34, type: 2}
+  playOnStart: 1
+  startDelay: 0.6
+  nextObjects: []
+  onFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  speaker: {fileID: 1200571463}
+  speakerTurnsToPlayer: 1
 --- !u!4 &1882499651 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5325f684e1943b24ca3e2e05e84df6b7, type: 3}
