@@ -110,12 +110,14 @@ namespace BelowTheFlame.Player
             float extra = Vector3.Distance(rayOrigin.position, transform.position);
             int n = Physics.RaycastNonAlloc(rayOrigin.position, rayOrigin.forward, rayHits, range + extra, interactMask, QueryTriggerInteraction.Ignore);
 
-            // 가장 가까운 것부터, 플레이어 자신의 콜라이더는 건너뛴다
+            // 가장 가까운 것부터, 플레이어 자신의 콜라이더와 카메라~플레이어 사이(플레이어 등 뒤)의 물체는 건너뛴다
             RaycastHit best = default;
             float bestDist = float.MaxValue;
+            float behind = Mathf.Max(0f, extra - 0.3f);
             for (int i = 0; i < n; i++)
             {
                 if (rayHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (rayHits[i].distance < behind) continue;
                 if (rayHits[i].distance < bestDist) { bestDist = rayHits[i].distance; best = rayHits[i]; }
             }
             if (best.collider == null) return null;
