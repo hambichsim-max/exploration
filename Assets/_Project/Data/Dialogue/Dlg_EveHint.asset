@@ -18,3 +18,4 @@ MonoBehaviour:
     text: "(\uC784\uC2DC) \uC800 \uAC00\uB85C\uB4F1 \uB9D0\uC774\uC57C? \uBD84\uBC30\uAE30
       \uBC29\uD5A5\uB9CC \uBC14\uAFB8\uBA74 \uB2E4\uC2DC \uCF1C\uC9C8 \uAC70\uC57C."
   objectiveAfter: 
+  startQuest: {fileID: 11400000, guid: 946ce550102926c4f9a6837a24e5a16c, type: 2}

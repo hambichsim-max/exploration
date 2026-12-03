@@ -25,3 +25,4 @@ MonoBehaviour:
     text: "\uC800 \uD654\uBB3C \uC880 \uC606\uC73C\uB85C \uBC00\uC5B4\uC11C \uCE58\uC6CC
       \uC904 \uC218 \uC788\uC5B4?"
   objectiveAfter: 
+  startQuest: {fileID: 11400000, guid: cc159feafd3220640a381bbda36c9969, type: 2}

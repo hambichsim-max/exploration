@@ -87,6 +87,8 @@ namespace BelowTheFlame.Dialogue
             }
             if (dialogue != null && !string.IsNullOrEmpty(dialogue.objectiveAfter))
                 GameEvents.RaiseObjectiveChanged(dialogue.objectiveAfter);
+            if (dialogue != null && dialogue.startQuest != null)
+                Quest.QuestManager.Instance.Begin(dialogue.startQuest);
             foreach (var go in nextObjects) if (go != null) go.SetActive(true);
             onFinished?.Invoke();
         }

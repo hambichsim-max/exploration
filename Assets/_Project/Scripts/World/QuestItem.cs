@@ -12,6 +12,8 @@ namespace BelowTheFlame.World
     public class QuestItem : MonoBehaviour, IInteractable
     {
         [SerializeField] private string prompt = "E · 줍기";
+        [Tooltip("주웠을 때 (QuestStep.Advance 등을 꽂는다, T93)")]
+        [SerializeField] private UnityEngine.Events.UnityEvent onCollected;
 
         public bool Collected { get; private set; }
         public string Prompt => prompt;
@@ -27,6 +29,7 @@ namespace BelowTheFlame.World
             Sfx.Play(SfxId.Pickup);
             gameObject.SetActive(false);
             CollectedEvent?.Invoke(this);
+            onCollected?.Invoke();
         }
     }
 }
