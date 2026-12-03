@@ -1737,6 +1737,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 0}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &39263088
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4461,6 +4463,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 896953211}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &107034603
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12383,6 +12387,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 311631280}
   speakerTurnsToPlayer: 0
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &292067547
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32909,6 +32915,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 922588480}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &906648769
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35495,6 +35503,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 2035314631}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &969512443 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5325f684e1943b24ca3e2e05e84df6b7, type: 3}
@@ -50498,6 +50508,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Visual.InteractMarker
   target: {fileID: 1635539818}
   visual: {fileID: 761018895}
+  followTarget: 1
+  heightAbove: 0.35
   bob: 0.08
   bobSpeed: 2.2
 --- !u!1001 &1344025582
@@ -55676,6 +55688,8 @@ MonoBehaviour:
         m_CallState: 2
   speaker: {fileID: 0}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &1484289997
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62870,6 +62884,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 0}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &1676815076
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -62951,6 +62967,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 896953211}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &1678406762
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -63326,6 +63344,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 922588480}
   speakerTurnsToPlayer: 1
+  followSpeaker: 1
+  followOffset: {x: 0.099999905, y: 0.20000029, z: -2.3999996}
 --- !u!65 &1686998910
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -65284,6 +65304,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 2035314631}
   speakerTurnsToPlayer: 1
+  followSpeaker: 1
+  followOffset: {x: -0.36299992, y: 1, z: 1.2729998}
 --- !u!65 &1732525221
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -71063,6 +71085,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 1200571463}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1882499651 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5325f684e1943b24ca3e2e05e84df6b7, type: 3}
@@ -79783,6 +79807,8 @@ MonoBehaviour:
       m_Calls: []
   speaker: {fileID: 1200571463}
   speakerTurnsToPlayer: 1
+  followSpeaker: 0
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &2089048369
 PrefabInstance:
   m_ObjectHideFlags: 0

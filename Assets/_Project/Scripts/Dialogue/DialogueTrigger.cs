@@ -26,6 +26,10 @@ namespace BelowTheFlame.Dialogue
         [SerializeField] private Transform speaker;
         [Tooltip("대화 중 화자가 플레이어 쪽으로 돌아선다 (앉아 있는 NPC는 끈다)")]
         [SerializeField] private bool speakerTurnsToPlayer = true;
+        [Tooltip("켜면 대화 범위(이 오브젝트)가 화자(NPC) 위치 + followOffset에 붙어 다닌다 (T96). NPC를 옮겨도 범위가 따라간다")]
+        [SerializeField] private bool followSpeaker;
+        [Tooltip("화자 기준 범위 위치 (월드 축, m). 0이면 NPC 발밑이 중심")]
+        [SerializeField] private Vector3 followOffset;
 
         public bool Done { get; private set; }
         private bool started;
@@ -33,6 +37,17 @@ namespace BelowTheFlame.Dialogue
         private void Awake()
         {
             foreach (var go in nextObjects) if (go != null) go.SetActive(false);
+            Follow();
+        }
+
+        // 화자가 대화 중 돌아서도 범위는 돌지 않게 위치만 맞춘다 (매 프레임: 걸어 다니는 NPC 대비)
+        private void FixedUpdate() => Follow();
+
+        private void Follow()
+        {
+            if (!followSpeaker || speaker == null) return;
+            var p = speaker.position + followOffset;
+            if ((transform.position - p).sqrMagnitude > 1e-6f) transform.position = p;
         }
 
         private IEnumerator Start()
@@ -97,7 +112,9 @@ namespace BelowTheFlame.Dialogue
         {
             var box = GetComponent<BoxCollider>();
             Gizmos.color = Done ? new Color(0.5f, 0.5f, 0.5f, 0.6f) : new Color(1f, 0.6f, 0.2f, 0.8f);
-            Gizmos.matrix = transform.localToWorldMatrix;
+            // 화자를 따라가는 범위는 에디터에서도 화자 기준 자리에 그린다
+            Vector3 pos = followSpeaker && speaker != null ? speaker.position + followOffset : transform.position;
+            Gizmos.matrix = Matrix4x4.TRS(pos, transform.rotation, transform.lossyScale);
             if (box != null) Gizmos.DrawWireCube(box.center, box.size);
             else Gizmos.DrawWireSphere(Vector3.zero, 0.4f);
         }
