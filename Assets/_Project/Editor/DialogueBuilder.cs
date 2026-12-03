@@ -168,24 +168,12 @@ namespace BelowTheFlame.EditorTools
             var canvas = NewCanvas("ObjectiveUI", 11);
             var ui = canvas.AddComponent<ObjectiveUI>();
 
-            // 씬 Canvas에 미리 잡아 둔 목표 틀(UI_CurrentTarget RawImage)과 같은 자리·크기:
-            // 1920x1080 기준 가운데에서 (0, 462), 650x251.78 → 위 가운데 기준으로 바꾸면 윗변이 화면 위 47.89 바깥
             var panel = Img(canvas.transform, "Panel", Color.white, Sprite(ObjectiveSprite));
-            panel.preserveAspect = false;
-            var prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
-            prt.pivot = new Vector2(0.5f, 1f);
-            prt.sizeDelta = new Vector2(650f, 251.78f);
-            prt.anchoredPosition = new Vector2(0f, 47.89f);
             var group = panel.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
-
-            var text = Txt(panel.transform, "Text", "", 28, TextAlignmentOptions.Center);
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            var trt = text.rectTransform;
-            trt.anchorMin = new Vector2(180f / 2172f, 1f - 480f / 724f);
-            trt.anchorMax = new Vector2(1990f / 2172f, 1f - 335f / 724f);
-            trt.offsetMin = trt.offsetMax = Vector2.zero;
+            var text = Txt(panel.transform, "Text", "", 30, TextAlignmentOptions.Center);
+            LayoutObjective(panel, text);
+            BuildQuestList(canvas.transform);
 
             var so = new SerializedObject(ui);
             so.FindProperty("root").objectReferenceValue = group;
@@ -193,6 +181,77 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("initialObjective").stringValue = "";
             so.ApplyModifiedPropertiesWithoutUndo();
             return Save(canvas, ObjectivePrefab);
+        }
+
+        public const string KoreanFont = "Assets/_Project/Fonts/NotoSansKR SDF.asset";
+
+        /// <summary>
+        /// 목표 판(UI_CurrentTarget 2172x724)을 원래 비율로, 글씨는 가운데 어두운 띠(가로 152~2020, 세로 348~456 px) 안에 맞춘다 (T93).
+        /// 띠 윗선이 화면 위에서 64px(1080 기준)에 오도록 판을 위로 조금 올려 둔다 (그림 위쪽 투명 여백).
+        /// </summary>
+        public static void LayoutObjective(Image panel, TMP_Text text)
+        {
+            const float w = 2172f, h = 724f, width = 720f;
+            float height = width * h / w;
+            panel.preserveAspect = true;
+            var prt = panel.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
+            prt.pivot = new Vector2(0.5f, 1f);
+            prt.sizeDelta = new Vector2(width, height);
+            prt.anchoredPosition = new Vector2(0f, 323f / h * height - 64f);
+
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(KoreanFont);
+            if (font != null) text.font = font;
+            text.color = Ink;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 20f;
+            text.fontSizeMax = 30f;
+            text.margin = Vector4.zero;
+            var trt = text.rectTransform;
+            trt.anchorMin = new Vector2(200f / w, 1f - 456f / h);
+            trt.anchorMax = new Vector2(1972f / w, 1f - 350f / h);
+            trt.offsetMin = trt.offsetMax = Vector2.zero;
+            trt.anchoredPosition = Vector2.zero;
+        }
+
+        /// <summary>목표 판 바로 아래 퀘스트 목록 자리 (QuestList ▸ Entries). 이미 있으면 그대로 둔다 (T93).</summary>
+        public static QuestListUI BuildQuestList(Transform canvas)
+        {
+            var existing = canvas.GetComponentInChildren<QuestListUI>(true);
+            if (existing != null) return existing;
+
+            var go = new GameObject("QuestList", typeof(RectTransform));
+            go.transform.SetParent(canvas, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(540f, 400f);
+            rt.anchoredPosition = new Vector2(0f, -126f);   // 목표 판 아랫선(화면 위 ≈ 112px) 바로 아래
+
+            var entries = new GameObject("Entries", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            entries.transform.SetParent(go.transform, false);
+            var ert = (RectTransform)entries.transform;
+            ert.anchorMin = new Vector2(0f, 1f);
+            ert.anchorMax = new Vector2(1f, 1f);
+            ert.pivot = new Vector2(0.5f, 1f);
+            ert.offsetMin = ert.offsetMax = Vector2.zero;
+            var lg = entries.GetComponent<VerticalLayoutGroup>();
+            lg.spacing = 8f;
+            lg.childControlWidth = lg.childControlHeight = true;
+            lg.childForceExpandWidth = true;
+            lg.childForceExpandHeight = false;
+            entries.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            entries.SetActive(false);
+
+            var ui = go.AddComponent<QuestListUI>();
+            var so = new SerializedObject(ui);
+            so.FindProperty("container").objectReferenceValue = ert;
+            so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(KoreanFont);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return ui;
         }
 
         // ---------- 도우미 ----------

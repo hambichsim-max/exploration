@@ -22,6 +22,10 @@ namespace BelowTheFlame.UI
 
         [Header("중앙")]
         [SerializeField] private TMP_Text interactPrompt; // "E · 석판 회전"
+        [Tooltip("상호작용 안내 뒤 어두운 받침 (빛 위에서도 읽히게, T95). 비우면 글씨만 켜고 끈다")]
+        [SerializeField] private GameObject interactPlate;
+        [Tooltip("안내 앞 키 글자 색 (\"E · 줍기\" → E만 이 색으로)")]
+        [SerializeField] private Color promptKeyColor = new Color(1f, 0.75f, 0.4f);
 
         [Header("화면")]
         [SerializeField] private GameObject pausePanel;
@@ -183,8 +187,21 @@ namespace BelowTheFlame.UI
         {
             if (interactPrompt == null) return;
             bool playing = GameManager.Instance == null || GameManager.Instance.IsPlaying;
-            interactPrompt.gameObject.SetActive(playing && !string.IsNullOrEmpty(promptText));
-            interactPrompt.text = promptText ?? "";
+            bool show = playing && !string.IsNullOrEmpty(promptText);
+            interactPrompt.gameObject.SetActive(show);
+            if (interactPlate != null) interactPlate.SetActive(show);
+            interactPrompt.text = FormatPrompt(promptText);
+        }
+
+        /// <summary>"E · 공고 줍기" → 키 글자만 강조 "[E] 공고 줍기".</summary>
+        private string FormatPrompt(string p)
+        {
+            if (string.IsNullOrEmpty(p)) return "";
+            int dot = p.IndexOf(" · ", System.StringComparison.Ordinal);
+            if (dot <= 0 || dot > 6) return p;
+            string key = p.Substring(0, dot);
+            string rest = p.Substring(dot + 3);
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(promptKeyColor)}><b>[{key}]</b></color>  {rest}";
         }
 
         private void OnZone(string z) { if (zoneText != null) zoneText.text = z; }

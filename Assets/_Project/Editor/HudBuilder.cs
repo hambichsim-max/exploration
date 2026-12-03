@@ -122,6 +122,7 @@ namespace BelowTheFlame.EditorTools
             so.FindProperty("zoneText").objectReferenceValue = zoneText;
             so.FindProperty("puzzleText").objectReferenceValue = puzzleText;
             so.FindProperty("interactPrompt").objectReferenceValue = prompt;
+            so.FindProperty("interactPlate").objectReferenceValue = BuildPromptPlate(prompt);
             so.FindProperty("hearthNotice").objectReferenceValue = notice;
             so.FindProperty("pausePanel").objectReferenceValue = pause;
             so.FindProperty("gameOverPanel").objectReferenceValue = over;
@@ -194,6 +195,46 @@ namespace BelowTheFlame.EditorTools
             }
             dim.gameObject.SetActive(false);
             return dim.gameObject;
+        }
+
+        /// <summary>
+        /// 상호작용 안내를 어두운 둥근 받침(InteractPlate) 안에 넣는다. 받침은 글씨 길이에 맞춰 늘고 준다 (T95).
+        /// 이미 받침 안에 있으면 그 받침을 돌려준다.
+        /// </summary>
+        public static GameObject BuildPromptPlate(TMP_Text prompt)
+        {
+            if (prompt.transform.parent != null && prompt.transform.parent.name == "InteractPlate")
+                return prompt.transform.parent.gameObject;
+            var prt = prompt.rectTransform;
+            var plate = new GameObject("InteractPlate", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+            plate.transform.SetParent(prt.parent, false);
+            plate.transform.SetSiblingIndex(prt.GetSiblingIndex());
+            var rt = (RectTransform)plate.transform;
+            rt.anchorMin = rt.anchorMax = prt.anchorMin;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = prt.anchoredPosition;
+            var img = plate.GetComponent<Image>();
+            img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+            img.type = Image.Type.Sliced;
+            img.color = new Color(0.09f, 0.06f, 0.045f, 0.85f);
+            img.raycastTarget = false;
+            var lg = plate.GetComponent<HorizontalLayoutGroup>();
+            lg.padding = new RectOffset(28, 28, 8, 10);
+            lg.childAlignment = TextAnchor.MiddleCenter;
+            lg.childControlWidth = lg.childControlHeight = true;
+            lg.childForceExpandWidth = lg.childForceExpandHeight = false;
+            var fit = plate.GetComponent<ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            prt.SetParent(plate.transform, false);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Fonts/NotoSansKR SDF.asset");
+            if (font != null) prompt.font = font;
+            prompt.fontSize = 28;
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.textWrappingMode = TextWrappingModes.NoWrap;
+            prompt.color = new Color(1f, 0.95f, 0.88f);
+            plate.SetActive(false);
+            return plate;
         }
 
         private static Image Img(Transform parent, string name, Color color, Sprite sprite)

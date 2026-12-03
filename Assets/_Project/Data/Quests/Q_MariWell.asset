@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bedf50d7c10cf244a3e291e032237f7, type: 3}
+  m_Name: Q_MariWell
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestData
+  id: 
+  title: "\uB9C8\uB9AC\uC758 \uBD80\uD0C1"
+  sequential: 0
+  objectives:
+  - id: spout
+    text: "\uC7A5\uCE58 \uC190\uC7A1\uC774\uB97C \uB3CC\uB824 \uCD9C\uC218\uAD6C\uB97C
+      \uC591\uB3D9\uC774 \uCABD\uC73C\uB85C \uB9DE\uCD94\uAE30"
+    required: 1
