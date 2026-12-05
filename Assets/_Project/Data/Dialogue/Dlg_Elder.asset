@@ -14,34 +14,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
   lines:
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uC790\uB124, \uB0B4\uAC00 \uC5EC\uAE30 \uC774\uC0AC\uC628\uC9C0 \uAF64
       \uB418\uC5C8\uB294\uB370 \uC790\uB124\uB294 \uCC98\uC74C\uBCF4\uB294\uAD6C\uB9CC,,"
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uBC29\uAE08 \uC800 \uC9D1\uC5D0\uC11C \uB098\uC624\uB294 \uAC78 \uBD24\uB294\uB370."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uD639\uC2DC \uAC70\uAE30 \uC0AC\uB294 \uC0AC\uB78C\uD558\uACE0 \uC544\uB294
       \uC0AC\uC774\uC778\uAC00?"
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\u2026\u2026\uC544, \uB9D0\uC744 \uBABB \uD558\uB294\uAD6C\uBA3C."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uBB50, \uC544\uBB34\uD2BC \uC800 \uC9D1\uC740 \uC870\uC2EC\uD558\uAC8C."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uC2E0\uC5D0\uAC8C \uB300\uCCB4 \uC5B4\uB5A4 \uBBF8\uC6C0\uC744 \uC0C0\uB294\uC9C0,
       \uC800 \uC9D1\uC5D0\uB9CC \uC740\uCD1D\uC774 \uB04A\uACBC\uB2E4\uB354\uAD70."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uC804\uC5D0 \uBB38\uC774 \uC5F4\uB824 \uC788\uC5B4\uC11C \uC548\uC744
       \uBD24\uB294\uB370, \uC11D\uD654\uB41C \uC0AC\uB78C\uAE4C\uC9C0 \uC788\uC5C8\uC5B4."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uCBE7\uCBE7\u2026\u2026 \uBB34\uC2A8 \uC8C4\uB97C \uC9C0\uC5C8\uAE38\uB798."
   - speaker: "\uC5B4\uB974\uC2E0"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 6c5740a21dd048d45b4108f7b9724490, type: 3}
     text: "\uC790\uB124\uB3C4 \uAD1C\uD788 \uC5EE\uC774\uC9C0 \uB9D0\uAC8C."
   objectiveAfter: 
+  startQuest: {fileID: 0}
