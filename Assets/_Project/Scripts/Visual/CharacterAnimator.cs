@@ -1,5 +1,6 @@
 using BelowTheFlame.Core;
 using BelowTheFlame.Enemy;
+using BelowTheFlame.Fire;
 using BelowTheFlame.Player;
 using UnityEngine;
 using UnityEngine.AI;
@@ -8,7 +9,7 @@ namespace BelowTheFlame.Visual
 {
     /// <summary>
     /// 표현 전용: 이동 속도와 몬스터 상태를 애니메이션으로 보여 준다. 게임 규칙에는 관여하지 않는다.
-    /// - Animator가 있으면 파라미터로 넘긴다: Speed(m/s), MoveScale(걷기 클립 재생 배율), Attack(trigger), Stunned(bool),
+    /// - Animator가 있으면 파라미터로 넘긴다: Speed(m/s), MoveScale(걷기 클립 재생 배율), Attack(trigger: 몬스터 공격·플레이어 둔기 휘두르기), Stunned(bool),
     ///   Pushing(bool, 플레이어가 블록을 미는 중. 컨트롤러에 이 파라미터가 있을 때만).
     /// - 뼈대 없는 모델(body만 지정)은 코드로 움직인다: 걷기 통통 뛰기, 대기 숨쉬기, 공격 돌진, 경직 흔들림.
     /// 일시정지·게임오버 동안은 멈춘다.
@@ -40,6 +41,7 @@ namespace BelowTheFlame.Visual
         private NavMeshAgent agent;
         private EnemyController enemy;
         private PlayerController player;
+        private FireAttack fireAttack;
         private bool hasPushing;
         private float lastPushTime = -10f;
         private Vector3 lastPos;
@@ -56,6 +58,7 @@ namespace BelowTheFlame.Visual
             agent = GetComponent<NavMeshAgent>();
             enemy = GetComponent<EnemyController>();
             player = GetComponent<PlayerController>();
+            fireAttack = GetComponent<FireAttack>();
             if (animator != null)
                 foreach (var p in animator.parameters) if (p.nameHash == PushingId && p.type == AnimatorControllerParameterType.Bool) hasPushing = true;
             lastPos = transform.position;
@@ -65,11 +68,13 @@ namespace BelowTheFlame.Visual
         private void OnEnable()
         {
             if (enemy != null) { enemy.StateChanged += OnEnemyState; enemy.AttackStarted += OnAttack; }
+            if (fireAttack != null) fireAttack.Swung += OnAttack;
         }
 
         private void OnDisable()
         {
             if (enemy != null) { enemy.StateChanged -= OnEnemyState; enemy.AttackStarted -= OnAttack; }
+            if (fireAttack != null) fireAttack.Swung -= OnAttack;
         }
 
         private void OnEnemyState(EnemyState s)
