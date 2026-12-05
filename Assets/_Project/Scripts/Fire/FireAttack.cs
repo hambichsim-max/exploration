@@ -29,8 +29,8 @@ namespace BelowTheFlame.Fire
         [SerializeField] private LayerMask targetMask = ~0;
         [SerializeField] private LayerMask obstacleMask;    // 벽 레이어
         [SerializeField] private ParticleSystem attackVfx;
-        [Tooltip("클릭 후 타격(판정·불꽃·소리)까지의 시간. 휘두르기 애니메이션(Player_Swing)의 타격 프레임 0.17초에 맞춘다. 0이면 클릭 즉시")]
-        [SerializeField, Min(0f)] private float impactDelay = 0.17f;
+        [Tooltip("클릭 후 타격(판정·불꽃·소리)까지의 시간. 공격 애니메이션(Player_TorchAttack)에서 횃불이 가장 빠르게 몸 앞(정면 왼쪽 약 30°)을 지나는 0.27초에 맞춘다. 0이면 클릭 즉시")]
+        [SerializeField, Min(0f)] private float impactDelay = 0.27f;
 
         /// <summary>공격이 발동한 순간 (연료를 쓴 직후, 타격 전). 휘두르기 애니메이션 시작용.</summary>
         public event System.Action Swung;

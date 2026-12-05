@@ -5085,6 +5085,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   attackVfx: {fileID: 0}
+  impactDelay: 0.27
 --- !u!114 &1852754209966706594
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5106,6 +5107,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   blockHint: "\uD654\uBB3C \uCABD\uC73C\uB85C \uAC78\uC5B4\uC11C \uBC00\uAE30"
   nearBlockRadius: 1.4
+  nearItemRadius: 1.8
   highlightTint: {r: 1, g: 0.85, b: 0.55, a: 0.45}
 --- !u!114 &4069089559718250683
 MonoBehaviour:
