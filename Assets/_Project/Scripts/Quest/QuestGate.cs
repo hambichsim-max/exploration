@@ -19,11 +19,11 @@ namespace BelowTheFlame.Quest
         [Tooltip("켜면 대상이 지금 쓸 수 있을 때(IInteractable.CanInteract)만 외곽선을 보인다. 게시판처럼 앞 단계가 끝나야 쓰는 것")]
         [SerializeField] private bool outlineOnlyWhenUsable;
         [Tooltip("1보다 크면 블룸으로 빛난다")]
-        [SerializeField, ColorUsage(false, true)] private Color outlineColor = new Color(2.4f, 1.3f, 0.3f, 1f);
+        [SerializeField, ColorUsage(false, true)] private Color outlineColor = new Color(3.2f, 1.7f, 0.35f, 1f);
         [Tooltip("외곽선 두께 (화면 픽셀, 1080p 기준)")]
-        [SerializeField, Min(0f)] private float outlineWidth = 5f;
+        [SerializeField, Min(0f)] private float outlineWidth = 7f;
         [Tooltip("밝기가 오르내리는 정도 (0이면 고정)")]
-        [SerializeField, Range(0f, 1f)] private float pulse = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float pulse = 0.2f;
         [SerializeField] private float pulseSpeed = 2.5f;
         [Tooltip("외곽선을 두르지 않을 렌더러 (물줄기 등)")]
         [SerializeField] private Renderer[] exclude = new Renderer[0];
@@ -115,6 +115,13 @@ namespace BelowTheFlame.Quest
                 outlines.Add(AddShell(r, "_OutlineMask", mf.sharedMesh, maskMat)); sources.Add(r);
                 outlines.Add(AddShell(r, "_Outline", Smoothed(mf.sharedMesh), sharedMat)); sources.Add(r);
             }
+            // 캐릭터(스킨드 메쉬)는 같은 뼈대를 쓰는 껍질을 옆에 붙인다 → 자세가 바뀌어도 따라간다
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (skip.Contains(r) || r.name.StartsWith("_Outline") || r.sharedMesh == null) continue;
+                outlines.Add(AddSkinnedShell(r, "_OutlineMask", r.sharedMesh, maskMat)); sources.Add(r);
+                outlines.Add(AddSkinnedShell(r, "_Outline", Smoothed(r.sharedMesh), sharedMat)); sources.Add(r);
+            }
         }
 
         private Material MakeMat(string shader)
@@ -122,6 +129,29 @@ namespace BelowTheFlame.Quest
             var sh = Shader.Find(shader);
             if (sh == null) { Debug.LogWarning($"{shader} 셰이더가 없습니다", this); return null; }
             return new Material(sh) { name = shader + " (runtime)" };
+        }
+
+        private static Renderer AddSkinnedShell(SkinnedMeshRenderer src, string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.layer = src.gameObject.layer;
+            go.transform.SetParent(src.transform.parent, false);
+            go.transform.localPosition = src.transform.localPosition;
+            go.transform.localRotation = src.transform.localRotation;
+            go.transform.localScale = src.transform.localScale;
+            var r = go.AddComponent<SkinnedMeshRenderer>();
+            r.sharedMesh = mesh;
+            r.bones = src.bones;
+            r.rootBone = src.rootBone;
+            r.localBounds = src.localBounds;
+            var mats = new Material[mesh.subMeshCount];
+            for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            return r;
         }
 
         private static Renderer AddShell(Renderer src, string name, Mesh mesh, Material mat)
