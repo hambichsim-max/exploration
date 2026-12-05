@@ -24,5 +24,8 @@ namespace BelowTheFlame.Dialogue
 
         [Tooltip("대화가 끝나면 바꿀 목표 문구. 비우면 목표를 바꾸지 않는다")]
         public string objectiveAfter = "";
+
+        [Tooltip("대화가 끝나면 시작할 퀘스트 (NPC의 부탁). 비우면 없음 (T93)")]
+        public Quest.QuestData startQuest;
     }
 }
