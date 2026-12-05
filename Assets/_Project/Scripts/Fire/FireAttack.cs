@@ -29,8 +29,14 @@ namespace BelowTheFlame.Fire
         [SerializeField] private LayerMask targetMask = ~0;
         [SerializeField] private LayerMask obstacleMask;    // 벽 레이어
         [SerializeField] private ParticleSystem attackVfx;
+        [Tooltip("클릭 후 타격(판정·불꽃·소리)까지의 시간. 휘두르기 애니메이션(Player_Swing)의 타격 프레임 0.17초에 맞춘다. 0이면 클릭 즉시")]
+        [SerializeField, Min(0f)] private float impactDelay = 0.17f;
+
+        /// <summary>공격이 발동한 순간 (연료를 쓴 직후, 타격 전). 휘두르기 애니메이션 시작용.</summary>
+        public event System.Action Swung;
 
         private float cooldown;
+        private float impactTimer = -1f;   // ≥0이면 타격 대기 중
         private readonly Collider[] hits = new Collider[32];
         private readonly HashSet<IFlameTarget> hitThisAttack = new HashSet<IFlameTarget>();
 
@@ -50,11 +56,19 @@ namespace BelowTheFlame.Fire
         public void Tick(TickGroup group, float dt)
         {
             if (cooldown > 0f) cooldown -= dt;
+            if (impactTimer >= 0f)
+            {
+                impactTimer -= dt;
+                if (impactTimer < 0f && fire != null && fire.Config != null) Impact(fire.Config);
+            }
             if (input == null || !input.AttackPressed) return;
             TryAttack();
         }
 
-        /// <summary>쿨타임·연료 조건을 확인하고 화염 충격을 낸다. 실제로 발동했으면 맞힌 대상 수, 아니면 -1.</summary>
+        /// <summary>
+        /// 쿨타임·연료 조건을 확인하고 화염 충격을 낸다. 연료·쿨타임은 바로 쓰고, 타격은 impactDelay 뒤(휘두른 둔기가 앞에 닿을 때).
+        /// 발동 못 하면 -1. 즉시 타격(impactDelay 0)이면 맞힌 대상 수, 지연 타격이면 0.
+        /// </summary>
         public int TryAttack()
         {
             if (fire == null || fire.Config == null || cooldown > 0f) return -1;
@@ -63,6 +77,15 @@ namespace BelowTheFlame.Fire
             if (!fire.TrySpend(cfg.attackCost)) return -1; // 꺼짐 또는 연료 부족
 
             cooldown = cfg.attackCooldown;
+            Swung?.Invoke();
+            if (impactDelay > 0f) { impactTimer = impactDelay; return 0; }
+            return Impact(cfg);
+        }
+
+        // 타격 순간: 불꽃은 이때의 횃불 끝(휘두른 둔기가 몸 앞에 온 위치)에서 터진다
+        private int Impact(FireConfig cfg)
+        {
+            impactTimer = -1f;
             if (attackVfx != null) attackVfx.Play();
             Sfx.Play(SfxId.FlameShock);
             Vector3 fxFrom = origin != null ? origin.position : SenseOrigin;
