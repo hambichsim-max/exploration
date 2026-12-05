@@ -16,11 +16,20 @@ namespace BelowTheFlame.World
 
         private Vector3 start;
         private float t;
+        private bool hold;
+
+        /// <summary>S9 탈출: 도착점(선착장 아래)으로 가서 그대로 멈춰 기다린다.</summary>
+        public void HoldAtDestination() => hold = true;
 
         private void Awake() => start = transform.position;
 
         private void Update()
         {
+            if (hold)
+            {
+                transform.position = Vector3.MoveTowards(transform.position, destination, Vector3.Distance(start, destination) / travelTime * Time.deltaTime);
+                return;
+            }
             t += Time.deltaTime;
             float cycle = 2f * (travelTime + waitTime);
             float c = t % cycle;
