@@ -130,7 +130,7 @@ namespace BelowTheFlame.Player
         {
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
             var block = hit.collider.GetComponentInParent<PushableBlock>();
-            if (block == null) return;
+            if (block == null || !Quest.QuestGate.Allows(block)) return;   // 부탁받기 전에는 밀리지 않는다
             Vector3 move = PlanarVelocity;
             if (move.sqrMagnitude < 0.01f) return;
             Vector3 n = -hit.normal; n.y = 0f;

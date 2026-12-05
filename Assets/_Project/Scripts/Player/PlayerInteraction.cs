@@ -41,7 +41,7 @@ namespace BelowTheFlame.Player
             for (int i = 0; i < n; i++)
             {
                 var b = nearHits[i].GetComponentInParent<PushableBlock>();
-                if (b == null) continue;
+                if (b == null || !Quest.QuestGate.Allows(b)) continue;
                 Vector3 to = nearHits[i].ClosestPoint(transform.position) - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.0001f && Vector3.Dot(fwd.normalized, to.normalized) < 0.3f) continue;
                 if (to.magnitude < bestDist) { bestDist = to.magnitude; best = b; }
@@ -62,7 +62,7 @@ namespace BelowTheFlame.Player
             for (int i = 0; i < n; i++)
             {
                 var item = nearHits[i].GetComponentInParent<World.QuestItem>();
-                if (item == null || !item.CanInteract) continue;
+                if (item == null || !item.CanInteract || !Quest.QuestGate.Allows(item)) continue;
                 Vector3 to = nearHits[i].ClosestPoint(transform.position) - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.0001f && Vector3.Dot(fwd.normalized, to.normalized) < 0.5f) continue;
                 if (to.magnitude < bestDist) { bestDist = to.magnitude; best = item; }
@@ -104,6 +104,9 @@ namespace BelowTheFlame.Player
             if (input == null) return;
 
             var target = FindTarget(out PushableBlock block);
+            // 부탁 대화(퀘스트 시작) 전에는 그 대상과 상호작용하지 않는다
+            if (block != null && !Quest.QuestGate.Allows(block)) block = null;
+            if (target != null && !Quest.QuestGate.Allows(target as Component)) target = null;
             // 조준하지 않아도 가까이서 블록 쪽을 보고 있으면 밀 수 있다고 알려 준다
             if (block == null && (target == null || !target.CanInteract)) block = NearbyBlock();
             if (block != null)

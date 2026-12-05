@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_SebAsk
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uC138\uBE0C"
+    portrait: {fileID: 0}
+    text: "\uC5EC\uAE34 \uD5C8\uAC00 \uAD6C\uC5ED\uC774\uB2E4."
+  - speaker: "\uC138\uBE0C"
+    portrait: {fileID: 0}
+    text: "\uC0AC\uB78C\uC740 \uC218\uC1A1\uC120\uC5D0 \uD0C8 \uC218 \uC5C6\uC5B4.
+      \uD654\uBB3C\uB9CC \uC774\uB3D9\uD560 \uC218 \uC788\uC9C0."
+  - speaker: "\uC138\uBE0C"
+    portrait: {fileID: 0}
+    text: "\uC810\uAC80 \uC911\uC774\uB2C8 \uC2DC\uC124\uC744 \uD568\uBD80\uB85C
+      \uAC74\uB4DC\uB9AC\uC9C0 \uB9C8."
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uC810\uAC80 \uC911\uC774\uB77C\uBA74 \uB3D9\uB825 \uACF5\uAE09\uC774
+      \uBC14\uB00C\uC5B4 \uC788\uACA0\uB124."
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uC800\uAE30 \uAE30\uB85D\uD310\uBD80\uD130 \uBCF4\uC790."
+  objectiveAfter: 
+  startQuest: {fileID: 11400000, guid: 7bbb27f2d8f0b614e837fb7c0c8dce60, type: 2}

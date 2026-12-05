@@ -64,6 +64,24 @@ namespace BelowTheFlame.Dialogue
             if (!playOnStart && other.CompareTag("Player")) PlayNow();
         }
 
+        // 앞 대화가 끝나 이 범위가 켜질 때 플레이어가 이미 안에 서 있으면 OnTriggerEnter가 오지 않는다
+        // (CharacterController는 움직일 때만 들어옴을 알린다). 켜진 직후 한 번 겹침을 직접 확인한다.
+        private void OnEnable()
+        {
+            if (!playOnStart && !started) StartCoroutine(CheckAlreadyInside());
+        }
+
+        private IEnumerator CheckAlreadyInside()
+        {
+            yield return new WaitForFixedUpdate();
+            var box = GetComponent<BoxCollider>();
+            if (box == null || !box.enabled || started) yield break;
+            Vector3 center = transform.TransformPoint(box.center);
+            Vector3 half = Vector3.Scale(box.size, transform.lossyScale) * 0.5f;
+            foreach (var c in Physics.OverlapBox(center, half, transform.rotation, ~0, QueryTriggerInteraction.Ignore))
+                if (c.CompareTag("Player")) { PlayNow(); yield break; }
+        }
+
         public void PlayNow()
         {
             if (started) return;

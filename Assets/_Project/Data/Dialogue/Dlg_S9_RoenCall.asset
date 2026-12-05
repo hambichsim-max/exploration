@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S9_RoenCall
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uB85C\uC5D4"
+    portrait: {fileID: 0}
+    text: "\uC5EC\uAE30\uC57C!"
+  - speaker: "\uB85C\uC5D4"
+    portrait: {fileID: 0}
+    text: "\uC5EC\uAE30\uAE4C\uC9C0 \uC628 \uAC78 \uBCF4\uBA74 \uB0B4\uB824\uAC00\uACE0
+      \uC2F6\uC740 \uAC70\uC9C0??"
+  - speaker: "\uB85C\uC5D4"
+    portrait: {fileID: 0}
+    text: "\uBBF8\uB9AC \uB9D0\uC774\uB77C\uB3C4 \uD574\uC8FC\uC9C0. \uADF8\uB7FC
+      \uC774\uB807\uAC8C \uAE09\uD558\uAC8C \uC548 \uB0B4\uB824\uAC00\uB3C4 \uB420
+      \uD150\uB370."
+  - speaker: "\uB85C\uC5D4"
+    portrait: {fileID: 0}
+    text: "\uC800 \uC544\uB798 \uD654\uBB3C \uD50C\uB7AB\uD3FC\uC774 \uBCF4\uC774\uC9C0?"
+  - speaker: "\uB85C\uC5D4"
+    portrait: {fileID: 0}
+    text: "\uC800\uAC78 \uD0C0\uBA74 \uC9C0\uC0C1\uC73C\uB85C \uB0B4\uB824\uAC08
+      \uC218 \uC788\uC5B4!"
+  objectiveAfter: 
+  startQuest: {fileID: 0}
