@@ -10127,6 +10127,7 @@ MonoBehaviour:
   playbackScale: 0.7
   minMoveScale: 0.6
   maxMoveScale: 2
+  pushHold: 0.35
   body: {fileID: 0}
   hopHeight: 0.12
   hopsPerMeter: 1.6
@@ -10150,7 +10151,10 @@ MonoBehaviour:
   interactMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  releaseDistance: 2.5
+  blockHint: "\uD654\uBB3C \uCABD\uC73C\uB85C \uAC78\uC5B4\uC11C \uBC00\uAE30"
+  nearBlockRadius: 1.4
+  nearItemRadius: 1.8
+  highlightTint: {r: 1, g: 0.85, b: 0.55, a: 0.45}
 --- !u!114 &268938970
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10226,8 +10230,8 @@ MonoBehaviour:
   cameraTransform: {fileID: 990062564}
   walkSpeed: 2.5
   runSpeed: 5.5
-  holdingSpeed: 1.5
   jumpHeight: 1.2
+  pushAlign: 0.6
   rotationLerp: 12
   gravity: -20
 --- !u!114 &268938974
@@ -22629,7 +22633,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9cbb76d1c63d6334a88ece00bc4f10bf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 34.04
+      value: 34.29
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9cbb76d1c63d6334a88ece00bc4f10bf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -38812,9 +38816,12 @@ MonoBehaviour:
   sensitivity: 0.12
   minPitch: -30
   maxPitch: 55
+  startPitch: 12
   kickPitch: 2.5
   kickShake: 0.8
   kickTime: 0.18
+  focusTurnSpeed: 240
+  focusPitch: 8
 --- !u!1001 &1146415055
 PrefabInstance:
   m_ObjectHideFlags: 0
