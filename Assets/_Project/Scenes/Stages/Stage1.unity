@@ -32836,10 +32836,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 50a7692ba3380364b8d28cc58a4a9aa1, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: fa88651fed15fe548b915c35201578d6, type: 2}
     - target: {fileID: 919132149155446097, guid: 50a7692ba3380364b8d28cc58a4a9aa1, type: 3}
       propertyPath: m_Name
       value: NPC_House_Base
