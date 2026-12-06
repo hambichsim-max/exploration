@@ -16,6 +16,9 @@ namespace BelowTheFlame.EditorTools
     public static class CharacterModelBuilder
     {
         private const string Root = "Assets/_Project/Art/Characters/";
+        // 캐릭터 폴더 안 종류별 하위 폴더
+        private const string ModelsDir = "Models/";
+        private const string AnimDir = "Animations/";
 
         private struct Spec
         {
@@ -51,14 +54,14 @@ namespace BelowTheFlame.EditorTools
         private static void Apply(Spec s, bool rebuildController = true)
         {
             string dir = Root + s.folder + "/";
-            var ctrl = rebuildController ? null : AssetDatabase.LoadAssetAtPath<AnimatorController>(dir + s.folder + ".controller");
+            var ctrl = rebuildController ? null : AssetDatabase.LoadAssetAtPath<AnimatorController>(dir + AnimDir + s.folder + ".controller");
             if (ctrl == null) ctrl = BuildController(dir, s);
             if (ctrl == null) return;
 
             var host = s.player ? GameObject.FindWithTag("Player") : GameObject.Find(s.sceneObject);
             if (host == null) { Debug.LogWarning($"씬에 {s.sceneObject} 없음"); return; }
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(dir + s.folder + ".fbx");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(dir + ModelsDir + s.folder + ".fbx");
             if (model == null) { Debug.Log($"{s.folder}: 모델 파일 없음, 캡슐 유지 (컨트롤러만 준비)"); return; }
 
             var old = host.transform.Find("Model");
@@ -196,7 +199,7 @@ namespace BelowTheFlame.EditorTools
         {
             var walk = Clip(dir, s.folder, "Walk");
             if (walk == null) { Debug.LogWarning($"{s.folder}: Walk 클립 없음"); return null; }
-            string path = dir + s.folder + ".controller";
+            string path = dir + AnimDir + s.folder + ".controller";
             AssetDatabase.DeleteAsset(path);
             var c = AnimatorController.CreateAnimatorControllerAtPath(path);
             c.AddParameter("Speed", AnimatorControllerParameterType.Float);
@@ -299,7 +302,7 @@ namespace BelowTheFlame.EditorTools
             settings.keepOriginalPositionXZ = false;
             AnimationUtility.SetAnimationClipSettings(idle, settings);
 
-            string path = dir + folder + "_Idle.anim";
+            string path = dir + AnimDir + folder + "_Idle.anim";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(idle, path);
             return idle;
@@ -308,7 +311,7 @@ namespace BelowTheFlame.EditorTools
         /// <summary>모델 FBX 안의 클립 또는 "폴더@이름.fbx"의 클립. (만들어 둔 _Idle.anim은 매번 새로 만든다)</summary>
         private static AnimationClip Clip(string dir, string folder, string name)
         {
-            foreach (var p in new[] { dir + folder + ".fbx", dir + folder + "@" + name + ".fbx" })
+            foreach (var p in new[] { dir + ModelsDir + folder + ".fbx", dir + ModelsDir + folder + "@" + name + ".fbx" })
                 foreach (var a in AssetDatabase.LoadAllAssetsAtPath(p))
                     if (a is AnimationClip clip && clip.name == name) return clip;
             return null;

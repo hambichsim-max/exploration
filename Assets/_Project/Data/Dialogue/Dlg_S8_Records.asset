@@ -17,12 +17,15 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
     text: "\uBCF4\uC548\uBB38 \uB3D9\uB825\uC774 \uBD84\uBC30\uAE30 \uB450 \uAC1C\uB85C
       \uB098\uB258\uC5B4 \uB4E4\uC5B4\uAC00."
+    image: {fileID: 21300000, guid: 81872d71d9fe2a24fa232cf3abd9ba60, type: 3}
   - speaker: "\uBD88\uAF43"
     portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
     text: "\uD654\uBB3C \uB3D9\uB825\uC740 \uB530\uB85C\uC57C. \uBCF4\uC548 \uCABD\uB9CC
       \uB3CC\uB824\uB193\uC73C\uBA74 \uB3FC."
+    image: {fileID: 21300000, guid: 81872d71d9fe2a24fa232cf3abd9ba60, type: 3}
   - speaker: "\uBD88\uAF43"
     portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
     text: "\uC591\uCABD \uBD84\uBC30\uAE30\uB97C \uB458 \uB2E4 \uC6B0\uD68C\uC2DC\uD0A4\uC790."
+    image: {fileID: 21300000, guid: 81872d71d9fe2a24fa232cf3abd9ba60, type: 3}
   objectiveAfter: 
   startQuest: {fileID: 0}

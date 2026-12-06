@@ -107,8 +107,9 @@ fix: StoryBuilder S3 자막 줄바꿈 오류 (T58)
 | --- | --- |
 | `Scenes/Stages/StageN.unity` | 실제 게임 스테이지 (Build Settings에 순서대로 등록) |
 | `Scenes/Stages/StageN/` | 그 스테이지의 라이트맵·LightingSettings·Volume 프로필 (Unity가 씬 이름으로 만든다) |
-| `Scenes/Dev-test/` | 개발·테스트용 씬. `TestScene.unity`(4구역 그레이박스 통합 씬, 테스트가 사용), `D3·D4·D5·D7`(테스트가 쓰는 기능별 씬) |
+| `Scenes/Dev-test/` | 테스트 씬 `TestScene.unity` 하나만 둔다 (그레이박스 통합 씬, PlayMode 테스트가 사용) |
 
+- 씬은 실제 스테이지와 `TestScene` 외에 늘리지 않는다. 실험용 씬(`modeling_*` 등)은 커밋하지 않고, 남길 결과는 스테이지 씬에 반영한다
 - 새 스테이지는 `StageN.unity`로 만들고 `Stages/` 아래에 둔다. 이름에 사람 이름·임시 이름(`sim`, `test2`)을 쓰지 않는다
 - 스테이지 씬을 옮기거나 이름을 바꾸면 Build Settings와 테스트·빌더 코드의 경로 상수도 같이 고친다
 
@@ -117,17 +118,24 @@ fix: StoryBuilder S3 자막 줄바꿈 오류 (T58)
 ```
 Assets/_Project/
   Art/
-    Characters/<이름>/    캐릭터·몬스터·NPC 모델, 머티리얼, Textures/, 애니메이션 (art/modeling)
-    Environment/<지역>/<소품>/  배경 모델·텍스처·머티리얼 (art/modeling)  예: Environment/Town/Well/
-    Environment/Sky/      스카이박스 파노라마 (art/modeling)
-    Materials/            공용 머티리얼: Dev/(그레이박스 M_Dev_*), Fx/(불·빛·석화 연출), Murals/(벽화)
+    Characters/<이름>/    캐릭터·몬스터·NPC (art/modeling)
+      Models/             <이름>.fbx, <이름>@<클립>.fbx, 무기 fbx
+      Animations/         .controller, .overrideController, .anim, .mask
+      Materials/  Textures/
+    Environment/<지역>/<소품>/{Models,Materials,Textures}  배경 (art/modeling)  예: Environment/Town/Well/Models/Well.fbx
+    Environment/Sky/{Materials,Textures}  스카이박스 (art/modeling)
+    Props/<소품>/{Models,Materials,Textures}  레벨 소품: Bridge, Checkpoint, Device, Common(배관·철문 등 Prop_*) (art/modeling)
+    Materials/            공용 머티리얼: Dev/(그레이박스 M_Dev_*), Fx/(연출), Murals/(벽화), Outline/(외곽선), Environment/(스테이지 공용)
+    Shaders/              .shader 파일만
     Story/                스토리 2D 컷 (art/ui)
     UI/                   HUD·대화창 등 UI 스프라이트 (art/ui)
-  Data/ Fonts/ Prefabs/ Resources/ Scripts/ Editor/ Tests/   (feat/dev, Prefabs/UI는 art/ui)
-  Scenes/  Stages/, Dev/  (feat/dev)
+  Data/                   ScriptableObject: Config/(FireConfig), Enemies/(EnemyConfig), Dialogue/, Quests/, Story/
+  Fonts/ Prefabs/ Resources/ Scripts/ Editor/ Tests/   (feat/dev, Prefabs/UI는 art/ui)
+  Scenes/  Stages/Stage1.unity + Stages/Stage1/(라이트맵·라이팅·볼륨·NavMesh), Dev-test/TestScene.unity  (feat/dev)
 ```
 
-- 폴더·파일 이름은 **영어 PascalCase**, 공백·한글·숫자 접두어(`0. UI`)를 쓰지 않는다. 예: `NoticeBoard/NoticeBoard.fbx`, `NoticeBoard_BaseColor.png`
+- 한 폴더에는 한 종류의 파일만 둔다 (모델은 `Models/`, 텍스처는 `Textures/` …). `Unsorted`·`Workspace` 같은 임시 폴더를 만들지 않는다
+- 폴더·파일 이름은 **영어 PascalCase**, 공백·한글·숫자 접두어(`0. UI`)를 쓰지 않는다. 예: `NoticeBoard/Models/NoticeBoard.fbx`, `NoticeBoard_BaseColor.png`
 - 텍스처는 `<모델>_<채널>.png` (`BaseColor`, `Normal`, `Metallic`, `Roughness`), 머티리얼은 `<모델>.mat` 또는 `M_<용도>.mat`
 - 생성 도구가 붙인 이름(`tripo_node_…`, `New Material`)은 가져온 뒤 바로 위 규칙으로 바꾼다
 - 빌더 메뉴(`BelowTheFlame > …`)는 없는 것만 만든다. "덮어쓰기" 메뉴는 손으로 고친 배치를 지우니 주의

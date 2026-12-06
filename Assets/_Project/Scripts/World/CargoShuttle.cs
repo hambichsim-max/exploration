@@ -13,6 +13,8 @@ namespace BelowTheFlame.World
         [SerializeField, Min(0.1f)] private float travelTime = 8f;
         [Tooltip("양 끝에서 멈춰 있는 시간 (초)")]
         [SerializeField, Min(0f)] private float waitTime = 3f;
+        [Tooltip("HoldAtDestination 뒤 도착점으로 가는 속도 (m/s). 0이면 평소 속도 (거리 ÷ travelTime)")]
+        [SerializeField, Min(0f)] private float holdSpeed;
 
         private Vector3 start;
         private float t;
@@ -27,7 +29,8 @@ namespace BelowTheFlame.World
         {
             if (hold)
             {
-                transform.position = Vector3.MoveTowards(transform.position, destination, Vector3.Distance(start, destination) / travelTime * Time.deltaTime);
+                float speed = holdSpeed > 0f ? holdSpeed : Vector3.Distance(start, destination) / travelTime;
+                transform.position = Vector3.MoveTowards(transform.position, destination, speed * Time.deltaTime);
                 return;
             }
             t += Time.deltaTime;

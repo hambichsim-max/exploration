@@ -22,6 +22,8 @@ namespace BelowTheFlame.Dialogue
         [Tooltip("이 대화가 끝나야 켜지는 오브젝트 (다음 DialogueTrigger 등). 시작할 때 자동으로 꺼진다")]
         [SerializeField] private GameObject[] nextObjects = new GameObject[0];
         [SerializeField] private UnityEvent onFinished;
+        [Tooltip("대화가 시작될 때 (첫 줄이 뜨기 전)")]
+        [SerializeField] private UnityEvent onStarted;
         [Tooltip("대화 중 카메라가 비출 화자 (NPC). 비우면 카메라를 돌리지 않는다 (T74·T77)")]
         [SerializeField] private Transform speaker;
         [Tooltip("대화 중 화자가 플레이어 쪽으로 돌아선다 (앉아 있는 NPC는 끈다)")]
@@ -36,8 +38,21 @@ namespace BelowTheFlame.Dialogue
 
         private void Awake()
         {
-            foreach (var go in nextObjects) if (go != null) go.SetActive(false);
+            HideChain(this, new System.Collections.Generic.HashSet<DialogueTrigger>());
             Follow();
+        }
+
+        // 다음 대화들을 연쇄 끝까지 꺼 둔다. Awake 순서는 정해져 있지 않아서, 앞 대화가 중간 대화를 먼저 꺼 버리면
+        // 중간 대화의 Awake가 돌지 않아 그 뒤 대화(playOnStart 등)가 켜진 채 남아 시작하자마자 재생될 수 있다.
+        private static void HideChain(DialogueTrigger t, System.Collections.Generic.HashSet<DialogueTrigger> seen)
+        {
+            if (!seen.Add(t)) return;
+            foreach (var go in t.nextObjects)
+            {
+                if (go == null) continue;
+                go.SetActive(false);
+                foreach (var next in go.GetComponentsInChildren<DialogueTrigger>(true)) HideChain(next, seen);
+            }
         }
 
         // 화자가 대화 중 돌아서도 범위는 돌지 않게 위치만 맞춘다 (매 프레임: 걸어 다니는 NPC 대비)
@@ -86,6 +101,7 @@ namespace BelowTheFlame.Dialogue
         {
             if (started) return;
             started = true;
+            onStarted?.Invoke();
             if (DialogueBox.Instance == null)
             {
                 Debug.LogWarning("씬에 DialogueBox(DialogueUI 프리팹)가 없습니다", this);

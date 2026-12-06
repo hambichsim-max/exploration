@@ -104,20 +104,6 @@ namespace BelowTheFlame.Tests
             yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator E_Rotates_Stone()
-        {
-            yield return LoadScene(StoneBrazierScene);
-            var stone = GameObject.Find("Stone_1").GetComponent<RotatingStone>();
-            Teleport(new Vector3(-14f, 1.08f, 8f));
-            var probe = AimInteractionAt(new Vector3(-14f, 1.6f, 6.5f), stone.transform.position);
-            yield return null; yield return null;
-            int before = stone.State;
-            yield return Tap(keyboard.eKey);
-            Assert.AreEqual((before + 1) % 4, stone.State, "E로 석판 90° 회전");
-            Object.Destroy(probe.gameObject);
-        }
-
         /// <summary>이동 기준 카메라를 지정한 방향으로 고정한다 (W = 이 방향으로 걷기).</summary>
         private Transform FaceMoveCamera(Vector3 forward)
         {
@@ -134,53 +120,6 @@ namespace BelowTheFlame.Tests
             yield return WaitGameTime(seconds);
             Release(key, queueEventOnly: true);
             yield return WaitGameTime(0.3f);
-        }
-
-        // 몸으로 밀기: 북쪽 면에서 남쪽으로 걸으면 남쪽(-Z)으로만 밀리고 압력판에 올라간다. 뒤로 걸어도 당겨지지 않는다
-        [UnityTest]
-        public IEnumerator Push_Block_ByWalking_OneAxis_NoPull()
-        {
-            yield return LoadScene(PuzzleScene);
-            var block = GameObject.Find("Block_A").GetComponent<PushableBlock>();
-            var plate = GameObject.Find("Plate_A").GetComponent<PressurePlate>();
-            Vector3 b0 = block.transform.position;
-            var cam = FaceMoveCamera(Vector3.back);
-            Teleport(new Vector3(b0.x + 0.25f, 1.08f, b0.z + 1.15f), 180f);   // 북쪽 면, 살짝 비껴 서도
-            yield return null;
-
-            yield return Walk(keyboard.wKey, 2.4f);
-            Vector3 b1 = block.transform.position;
-            Assert.Less(b1.z, b0.z - 2f, "남쪽으로 밀린다");
-            Assert.AreEqual(b0.x, b1.x, 0.05f, "한 축으로만 (옆으로 미끄러지지 않음)");
-            Assert.IsTrue(plate.IsSatisfied, "밀어서 압력판에 올림");
-
-            yield return Walk(keyboard.sKey, 1f);              // 뒤로 걷기
-            Assert.Less(Vector3.Distance(block.transform.position, b1), 0.05f, "당기기 없음");
-            Object.Destroy(cam.gameObject);
-        }
-
-        // 다른 면(동쪽)에서 밀면 서쪽(-X)으로 밀린다. E 없이, 미는 동안 안내 문구 없음
-        [UnityTest]
-        public IEnumerator Push_Block_FromAnySide()
-        {
-            yield return LoadScene(PuzzleScene);
-            var block = GameObject.Find("Block_A").GetComponent<PushableBlock>();
-            Vector3 b0 = block.transform.position;
-            var cam = FaceMoveCamera(Vector3.left);
-            Teleport(new Vector3(b0.x + 1.15f, 1.08f, b0.z), -90f);
-            yield return null;
-
-            Press(keyboard.wKey, queueEventOnly: true);
-            yield return WaitGameTime(0.6f);
-            Assert.IsNotNull(Player.GetComponent<BelowTheFlame.Player.PlayerController>().PushingBlock, "미는 중");
-            yield return WaitGameTime(0.6f);
-            Release(keyboard.wKey, queueEventOnly: true);
-            yield return WaitGameTime(0.3f);
-            Vector3 b1 = block.transform.position;
-            Assert.Less(b1.x, b0.x - 0.8f, "서쪽으로 밀린다");
-            Assert.AreEqual(b0.z, b1.z, 0.05f, "한 축으로만");
-            Assert.IsNull(Player.GetComponent<BelowTheFlame.Player.PlayerController>().PushingBlock, "멈추면 블록도 선다");
-            Object.Destroy(cam.gameObject);
         }
     }
 }

@@ -4,15 +4,14 @@
 
 - 시작 전에 `git branch --show-current`, `git status --short --branch`로 브랜치와 로컬 작업을 확인한다. 기존 프로젝트 폴더에서 `art/modeling` 브랜치를 사용한다.
 - 프로젝트의 분야별 브랜치, 씬 소유권, 티켓별 커밋 규칙은 [CONTRIBUTING.md](../CONTRIBUTING.md)를 따른다. 초기화 작업의 기준은 SIM이 저장된 `107fc48`이다.
-- Unity 6000.3.24f1에서 `Assets/_Project/Scenes/modeling.unity`를 열어 모델링과 레벨 디자인을 진행한다. 게임 스테이지는 `Assets/_Project/Scenes/Stages/Stage1.unity`에서 관리한다. 대규모 배치 실험이나 메시 최적화는 Modeling 씬을 다시 복제해 진행한다.
+- Unity 6000.3.24f1에서 `Assets/_Project/Scenes/Stages/Stage1.unity`를 열어 모델링과 레벨 디자인을 진행한다. 실험용 씬을 복제해 썼다면 결과를 Stage1에 반영하고 복제 씬은 커밋하지 않는다.
 - Game View의 검수 해상도는 1920×1080을 사용한다. 출시 해상도, 빌드 씬 목록, 공유 URP 및 Renderer 설정은 개발 담당 범위다.
 
 ## 에셋과 라이팅
 
 - 수정 전 에셋 사용처를 확인한다. 공유 FBX, Mesh, Texture, Material, Prefab, Animator Controller, Animation Clip은 재사용하고, 변경이 필요한 에셋만 복제해 Modeling 참조를 교체한다. 원본과 신규 `.meta`를 함께 관리하고 GUID 중복을 확인한다.
-- Modeling 전용 에셋은 `Assets/_Project/Art/ModelingWorkspace/` 아래에서 필요한 종류별 폴더를 만든다. 씬 전용 Lighting Settings와 Global Volume Profile은 `Assets/_Project/Scenes/modeling/`에 둔다.
-- 초기 Modeling 씬은 `Assets/_Project/Scenes/Stages/Stage1/`의 기존 Lighting Data, 라이트맵, Reflection Probe 텍스처를 공유한다. Modeling 전용 베이크가 필요해지면 Modeling만 열고 활성 씬을 확인한 뒤 `Lightmapping.lightingDataAsset = null`로 Modeling의 참조만 해제하고 씬을 저장한다. 공유 중에는 Lighting 창의 **Clear Baked Data**를 사용하면 원본 베이크 파일까지 삭제될 수 있다.
-- Modeling 전용 Lighting Settings를 확인하고 Generate Lighting을 실행한다. 생성 파일이 Modeling 폴더에 있고 씬을 다시 열었을 때 라이트맵과 프로브가 연결되는지 확인한다. 바닥 문양 조명과 Central Plaza 회전 조명을 확인한다. SSAO는 공유 URP Renderer Feature에서 관리한다.
+- 새 소품은 `Assets/_Project/Art/Props/<소품>/{Models,Materials,Textures}`에 둔다. Stage1의 Lighting Settings·Global Volume·라이트맵은 `Assets/_Project/Scenes/Stages/Stage1/`에 있다.
+- Stage1의 Lighting Settings를 확인하고 Generate Lighting을 실행한다. 생성 파일이 `Stages/Stage1/` 폴더에 있고 씬을 다시 열었을 때 라이트맵과 프로브가 연결되는지 확인한다. 바닥 문양 조명과 Central Plaza 회전 조명을 확인한다. SSAO는 공유 URP Renderer Feature에서 관리한다.
 
 ## 배치와 검수
 

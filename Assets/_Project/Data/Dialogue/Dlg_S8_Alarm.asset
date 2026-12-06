@@ -16,8 +16,15 @@ MonoBehaviour:
   - speaker: "\uC138\uBE0C"
     portrait: {fileID: 0}
     text: "\uBB34\uC2A8 \uC9D3\uC774\uC57C! \uACBD\uBCF4\uB97C \uC6B8\uB824!"
+    image: {fileID: 0}
   - speaker: "\uBD88\uAF43"
     portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
     text: "\uB4E4\uCF30\uB2E4! \uC120\uCC29\uC7A5\uC73C\uB85C \uB6F0\uC5B4!"
-  objectiveAfter: "\uC218\uC1A1 \uC120\uCC29\uC7A5\uC73C\uB85C \uD0C8\uCD9C\uD558\uAE30"
+    image: {fileID: 0}
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uADFC\uB370\u2026 \uC120\uCC29\uC7A5\uC774 \uC5B4\uB290 \uCABD\uC774\uC5C8\uC9C0?!"
+    image: {fileID: 0}
+  objectiveAfter: "\uC120\uCC29\uC7A5\uC73C\uB85C \uAC00\uB294 \uAE38 \uCC3E\uAE30
+    \u2014 \uC9D1\uD589\uC790\uC5D0\uAC8C \uC7A1\uD788\uC9C0 \uB9C8!"
   startQuest: {fileID: 0}

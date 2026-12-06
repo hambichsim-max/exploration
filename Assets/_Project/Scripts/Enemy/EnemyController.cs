@@ -26,6 +26,12 @@ namespace BelowTheFlame.Enemy
         [Tooltip("추적 중 멈추는 거리 = 공격 거리 × 이 값. 0이면 플레이어를 계속 밀어붙인다")]
         [SerializeField] private float chaseStopRatio = 0.8f;   // 초안
 
+        [Header("경보 추격 (S9 집행자)")]
+        [Tooltip("켜면 시야와 상관없이 늘 플레이어 위치를 안다: 놓치지 않고 끝까지 쫓아온다")]
+        [SerializeField] private bool relentless;
+        [Tooltip("추격 속도 (m/s). 0이면 EnemyConfig.moveSpeed")]
+        [SerializeField, Min(0f)] private float chaseSpeedOverride;
+
         public EnemyState State { get; private set; } = EnemyState.Patrol;
 
         /// <summary>표현용: 상태가 바뀔 때 (애니메이션 등).</summary>
@@ -124,8 +130,9 @@ namespace BelowTheFlame.Enemy
             Vector3 target = player.position + Vector3.up * 1.2f;
             float dist = Vector3.Distance(eyePos, target);
 
-            canSeePlayer = dist <= DetectRange(gm.Fire)
-                           && !Physics.Linecast(eyePos, target, obstacleMask, QueryTriggerInteraction.Ignore);
+            canSeePlayer = relentless
+                           || (dist <= DetectRange(gm.Fire)
+                               && !Physics.Linecast(eyePos, target, obstacleMask, QueryTriggerInteraction.Ignore));
             if (canSeePlayer) lastSeenPos = player.position;
         }
 
@@ -188,7 +195,8 @@ namespace BelowTheFlame.Enemy
             lostTimer = canSeePlayer ? 0f : lostTimer + dt;
             if (lostTimer >= config.loseTargetTime) { EnterState(EnemyState.Return); return; }
 
-            agent.speed = config.moveSpeed * (lit ? 1f : config.darkChaseSpeedMultiplier);
+            float baseSpeed = chaseSpeedOverride > 0f ? chaseSpeedOverride : config.moveSpeed;
+            agent.speed = baseSpeed * (lit ? 1f : config.darkChaseSpeedMultiplier);
 
             float dist = Vector3.Distance(transform.position, playerPos);
 

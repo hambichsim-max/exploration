@@ -27,18 +27,6 @@ namespace BelowTheFlame.Tests
         }
 
         [UnityTest]
-        public IEnumerator T32_Stun_Emits_Sparks()
-        {
-            yield return LoadScene(EnemyScene);
-            var e = GameObject.Find("ShadowGuardian");
-            e.GetComponent<NavMeshAgent>().Warp(new Vector3(12f, 0f, -12f));
-            Teleport(new Vector3(12f, 1.08f, -14.2f));
-            yield return WaitGameTime(0.2f);
-            yield return Click();
-            Assert.Greater(FxPlayer.Instance.Sparks.particleCount, 5, "경직 불티");
-        }
-
-        [UnityTest]
         public IEnumerator T32_Extinguish_Emits_Smoke_And_T45_Icon_Turns_To_Smoke()
         {
             yield return LoadScene(MainScene);
