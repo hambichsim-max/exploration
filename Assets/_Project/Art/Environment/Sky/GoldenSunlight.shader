@@ -4,7 +4,7 @@ Shader "BelowTheFlame/Golden Sunlight"
     {
         _Tint ("Tint", Color) = (1,0.77,0.38,1)
         [Toggle(_GOLDEN_DUST)] _Dust ("Dust Billboard", Float) = 0
-        _ShaftControls ("Opacity, Pulse Amount, Pulse Rate", Vector) = (0.065,0.14,0.065,0)
+        _ShaftControls ("Opacity, Pulse Amount, Pulse Rate, Pulse Phase", Vector) = (0.065,0.14,0.065,0)
     }
 
     SubShader
@@ -81,7 +81,7 @@ Shader "BelowTheFlame/Golden Sunlight"
                     float across = abs(input.uv.x * 2.0 - 1.0) / beamWidth;
                     float edge = 1.0 - smoothstep(0.0, 1.0, across);
                     float ends = smoothstep(0.0, 0.44, height) * (1.0 - smoothstep(0.68, 1.0, height));
-                    float pulse = 1.0 + _ShaftControls.y * sin(_Time.y * TWO_PI * _ShaftControls.z);
+                    float pulse = 1.0 + _ShaftControls.y * sin(_Time.y * TWO_PI * _ShaftControls.z + _ShaftControls.w);
                     return half4(_Tint.rgb, edge * edge * ends * _Tint.a * _ShaftControls.x * pulse);
                 #endif
             }
