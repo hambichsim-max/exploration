@@ -19,12 +19,16 @@ namespace BelowTheFlame.Puzzle
         [SerializeField] private Renderer glyphRenderer;          // 문양 Emission
         [SerializeField] private Color glyphGlow = new Color(1f, 0.55f, 0.2f) * 2f;
         [SerializeField] private string prompt = "E · 석판 회전";
+        [Tooltip("끄면 E로는 돌릴 수 없다 (망치로 내려쳐 돌리는 장치: HammerHitTarget이 Advance를 부른다)")]
+        [SerializeField] private bool allowInteract = true;
 
         public int State { get; private set; }
         public bool IsSatisfied => State == targetState;
         public string Prompt => prompt;
         // 회전 중(연속 입력 방지)이거나 퍼즐이 이미 풀렸으면 돌릴 수 없다
-        public bool CanInteract => !rotating && (puzzle == null || !puzzle.IsSolved);
+        public bool CanAdvance => !rotating && (puzzle == null || !puzzle.IsSolved);
+        public bool CanInteract => allowInteract && CanAdvance;
+        public Transform Rotor => rotor;
         public bool IsRotating => rotating;
         public bool GlyphLit { get; private set; }
 
@@ -44,6 +48,13 @@ namespace BelowTheFlame.Puzzle
         public void Interact(PlayerInteraction by)
         {
             if (!CanInteract) return;
+            Advance();
+        }
+
+        /// <summary>한 단계(90°) 돌린다. 현재 회전에서 이어서 돌므로 중간에 비틀어 둔 상태에서 불러도 된다.</summary>
+        public void Advance()
+        {
+            if (!CanAdvance) return;
             State = (State + 1) % 4;
             from = rotor.localRotation;
             to = Quaternion.Euler(0f, 0f, State * 90f);

@@ -78,7 +78,21 @@ namespace BelowTheFlame.Fire
             }
             SetRecharging(false);
             if (!IsLit) return;
+            if (IsFuelFree) return;   // 연료 소모 없는 구역 (FuelFreeZone)
             SetFuel(Fuel - config.RateOf(Mode) * dt);
+        }
+
+        // ---------- 연료 소모 없는 구역 ----------
+
+        private readonly System.Collections.Generic.HashSet<Object> fuelFreeSources = new System.Collections.Generic.HashSet<Object>();
+
+        /// <summary>FuelFreeZone 안에 있는지. 안에서는 시간 소모도, 공격·점화 비용도 들지 않는다.</summary>
+        public bool IsFuelFree => fuelFreeSources.Count > 0;
+
+        public void SetFuelFreeSource(Object source, bool inside)
+        {
+            if (inside) fuelFreeSources.Add(source);
+            else fuelFreeSources.Remove(source);
         }
 
         // ---------- 화로 충전 (T50) ----------
@@ -119,7 +133,9 @@ namespace BelowTheFlame.Fire
         /// <summary>즉시 소모(공격·점화). 불이 꺼졌거나 연료가 모자라면 false.</summary>
         public bool TrySpend(float cost)
         {
-            if (!IsLit || Fuel < cost) return false;
+            if (!IsLit) return false;
+            if (IsFuelFree) return true;
+            if (Fuel < cost) return false;
             SetFuel(Fuel - cost);
             return true;
         }

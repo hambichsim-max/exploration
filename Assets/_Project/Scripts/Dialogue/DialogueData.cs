@@ -11,6 +11,8 @@ namespace BelowTheFlame.Dialogue
         [Tooltip("왼쪽 초상화 칸 그림. 비우면 칸만 보인다")]
         public Sprite portrait;
         [TextArea(2, 4)] public string text;
+        [Tooltip("이 줄이 나오는 동안 화면 위쪽에 크게 띄울 사진·문서 (조사한 기록 등). 비우면 없음")]
+        public Sprite image;
     }
 
     /// <summary>

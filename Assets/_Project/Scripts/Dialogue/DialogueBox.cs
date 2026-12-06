@@ -30,6 +30,10 @@ namespace BelowTheFlame.Dialogue
         [Tooltip("초당 글자 수. 0이면 한 번에 보여준다")]
         [SerializeField] private float charsPerSecond = 30f;
         [SerializeField] private float fadeTime = 0.15f;
+        [Header("사진 (DialogueLine.image). 비워 두면 실행할 때 화면 위쪽에 액자를 만든다")]
+        [SerializeField] private CanvasGroup photoGroup;
+        [SerializeField] private Image photo;
+        [SerializeField] private Vector2 photoMaxSize = new Vector2(820f, 470f);
 
         public bool IsPlaying { get; private set; }
 
@@ -47,6 +51,51 @@ namespace BelowTheFlame.Dialogue
             if (root != null) { root.alpha = 0f; root.gameObject.SetActive(false); }
             if (advanceAction.bindings.Count == 0) AddDefaultBindings();
             advanceAction.performed += OnAdvance;
+            if (photoGroup == null || photo == null) BuildPhotoFrame();
+            if (photoGroup != null) { photoGroup.alpha = 0f; photoGroup.gameObject.SetActive(false); }
+        }
+
+        // 대화창과 같은 캔버스에 액자(어두운 테두리 + 사진)를 만든다. 대화창 위쪽 가운데.
+        private void BuildPhotoFrame()
+        {
+            var canvas = root != null ? root.GetComponentInParent<Canvas>() : GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+
+            var frameGo = new GameObject("DialoguePhoto", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            var frame = (RectTransform)frameGo.transform;
+            frame.SetParent(canvas.transform, false);
+            frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            frame.anchoredPosition = new Vector2(0f, 110f);
+            var bg = frameGo.GetComponent<Image>();
+            bg.color = new Color(0.16f, 0.11f, 0.08f, 0.96f);
+            bg.raycastTarget = false;
+            photoGroup = frameGo.GetComponent<CanvasGroup>();
+            photoGroup.blocksRaycasts = false;
+
+            var picGo = new GameObject("Photo", typeof(RectTransform), typeof(Image));
+            var pic = (RectTransform)picGo.transform;
+            pic.SetParent(frame, false);
+            pic.anchorMin = Vector2.zero; pic.anchorMax = Vector2.one;
+            pic.offsetMin = new Vector2(14f, 14f); pic.offsetMax = new Vector2(-14f, -14f);
+            photo = picGo.GetComponent<Image>();
+            photo.preserveAspect = true;
+            photo.raycastTarget = false;
+        }
+
+        private void ShowPhoto(Sprite s)
+        {
+            if (photoGroup == null || photo == null) return;
+            if (s == null) { photoGroup.gameObject.SetActive(false); return; }
+            photo.sprite = s;
+            // 사진 비율대로 액자 크기를 맞춘다 (최대 photoMaxSize, 테두리 14px)
+            float aspect = s.rect.width / Mathf.Max(1f, s.rect.height);
+            float w = photoMaxSize.x, h = w / aspect;
+            if (h > photoMaxSize.y) { h = photoMaxSize.y; w = h * aspect; }
+            ((RectTransform)photoGroup.transform).sizeDelta = new Vector2(w + 28f, h + 28f);
+            photoGroup.gameObject.SetActive(true);
+            photoGroup.transform.SetAsLastSibling();
+            photoGroup.alpha = root != null ? root.alpha : 1f;
         }
 
         private void AddDefaultBindings()
@@ -114,6 +163,7 @@ namespace BelowTheFlame.Dialogue
             advanceAction.Disable();
             yield return Fade(1f, 0f);
             if (root != null) root.gameObject.SetActive(false);
+            ShowPhoto(null);
 
             // 다음 대화가 줄 서 있으면 상태를 Playing으로 돌리지 않고 이어서 재생
             if (pending.Count > 0)
@@ -139,6 +189,7 @@ namespace BelowTheFlame.Dialogue
                 portrait.sprite = line.portrait;
                 portrait.enabled = line.portrait != null;
             }
+            ShowPhoto(line.image);
         }
 
         private void SetHint(bool on)
@@ -152,9 +203,11 @@ namespace BelowTheFlame.Dialogue
             for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
             {
                 root.alpha = Mathf.Lerp(from, to, t / fadeTime);
+                if (photoGroup != null) photoGroup.alpha = root.alpha;
                 yield return null;
             }
             root.alpha = to;
+            if (photoGroup != null) photoGroup.alpha = to;
         }
     }
 }
