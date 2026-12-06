@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BelowTheFlame.EditorTools
 {
     /// <summary>
-    /// Art/Characters/폴더/폴더@이름.fbx (Mixamo "Without Skin" 애니메이션)을 처음 가져올 때
+    /// Art/Characters/폴더/Models/폴더@이름.fbx (Mixamo "Without Skin" 애니메이션)을 처음 가져올 때
     /// Humanoid + 같은 폴더 모델의 Avatar 복사 + 클립 이름을 "이름"으로, 반복 재생으로 맞춘다.
     /// 그러면 Apply Character Models가 그 클립(Idle, Walk, Hit …)을 바로 찾아 쓴다.
     /// 이미 설정을 손댄 파일(meta가 있던 파일)은 건드리지 않는다.

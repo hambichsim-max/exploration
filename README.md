@@ -16,7 +16,7 @@
 
 1. [Git LFS](https://git-lfs.com)를 설치하고 `git lfs install`을 한 번 실행한다 (GitHub Desktop은 기본 포함)
 2. 저장소를 받고 Unity Hub → **Add project from disk**로 이 폴더를 연다
-3. `Stage1.unity`(마을)를 열고 Play. 타이틀부터 엔딩까지 이어지는 흐름은 `Dev/TestScene.unity`에서 확인한다
+3. `Stage1.unity`(마을)를 열고 Play. 타이틀부터 엔딩까지 이어지는 흐름은 `Dev-test/TestScene.unity`에서 확인한다
 
 ## 조작
 
@@ -34,16 +34,18 @@ PR을 올리기 전에 모두 통과해야 한다.
 ```
 Assets/_Project/          ← 우리 프로젝트의 모든 것 (외부 에셋은 이 밖에)
   Art/
-    Characters/  캐릭터·몬스터·NPC 모델과 애니메이션   ← 모델링
-    Environment/ 배경 모델 (Town/…, Sky/)              ← 모델링
-    Materials/   Dev/(그레이박스), Fx/(연출), Murals/(벽화)
+    Characters/  캐릭터별 Models/ Animations/ Materials/ Textures/   ← 모델링
+    Environment/ 배경 (Town/<소품>/, Sky/), 소품별 Models/ Materials/ Textures/  ← 모델링
+    Props/       레벨 소품 (Bridge, Checkpoint, Device, Common)        ← 모델링
+    Materials/   Dev/(그레이박스), Fx/(연출), Murals/(벽화), Outline/, Environment/
+    Shaders/     셰이더
     Story/       스토리 2D 컷                           ← UI
     UI/          UI 스프라이트                          ← UI
   Prefabs/UI/  HUD, StoryUI 프리팹                ← UI(배치·그림) / 개발(스크립트)
   Fonts/       Noto Sans KR + TMP 폰트 에셋, OFL.txt
   Resources/   실행 중 불러오는 리소스 (Fx)
-  Data/        ScriptableObject (FireConfig, EnemyConfig, Story 시퀀스)
-  Scenes/      Stages/(실제 스테이지), Dev/(Main 그레이박스 통합 씬, D1~D8 기능별 확인 씬)
+  Data/        ScriptableObject: Config/, Enemies/, Dialogue/, Quests/, Story/
+  Scenes/      Stages/Stage1(실제 스테이지), Dev-test/TestScene(테스트 씬) — 씬은 이 둘만
   Scripts/     런타임 코드 (아래)
   Editor/      빌더 메뉴 (BelowTheFlame > …)
   Tests/       PlayMode 테스트

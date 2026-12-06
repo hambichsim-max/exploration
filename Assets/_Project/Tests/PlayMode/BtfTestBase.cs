@@ -18,10 +18,6 @@ namespace BelowTheFlame.Tests
     public abstract class BtfTestBase : InputTestFixture
     {
         protected const string MainScene = "Assets/_Project/Scenes/Dev-test/TestScene.unity";
-        protected const string CombatScene = "Assets/_Project/Scenes/Dev-test/D3_Combat.unity";
-        protected const string PuzzleScene = "Assets/_Project/Scenes/Dev-test/D4_Puzzle.unity";
-        protected const string EnemyScene = "Assets/_Project/Scenes/Dev-test/D5_Enemy.unity";
-        protected const string StoneBrazierScene = "Assets/_Project/Scenes/Dev-test/D7_StoneBrazier.unity";
 
         protected Keyboard keyboard;
         protected Mouse mouse;

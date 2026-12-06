@@ -116,7 +116,7 @@ namespace BelowTheFlame.EditorTools
             // T57 석화 식물 → 생명 회복 (돌색 → 초록)
             RestorePlants(zr2.transform, new[] { new Vector3(-11f, 0f, 39f), new Vector3(-11.2f, 0f, 47f), new Vector3(11.2f, 0f, 44f), new Vector3(-7f, 0f, 65f), new Vector3(3.5f, 0f, 65.2f) });
 
-            Enemy(z, "ShadowGuardian", "Assets/_Project/Data/ShadowGuardian.asset", "M_Dev_Enemy",
+            Enemy(z, "ShadowGuardian", "Assets/_Project/Data/Enemies/ShadowGuardian.asset", "M_Dev_Enemy",
                 new Vector3(-9f, 0f, 45f), new Vector3(9f, 0f, 45f), new Vector3(9f, 0f, 56f), new Vector3(-9f, 0f, 56f));
 
             Corridor(z, "Corridor_2", 66f, 74f);
@@ -153,7 +153,7 @@ namespace BelowTheFlame.EditorTools
             for (int i = 0; i < murals.Length; i++)
                 Mural(z, "Mural_" + (i + 1), murals[i], new Vector3(5.98f, 2f, 102.5f + i * 3.2f), 90f);
 
-            Enemy(z, "FlameStalker", "Assets/_Project/Data/FlameStalker.asset", "M_Dev_Stalker",
+            Enemy(z, "FlameStalker", "Assets/_Project/Data/Enemies/FlameStalker.asset", "M_Dev_Stalker",
                 new Vector3(-3f, 0f, 102f), new Vector3(3f, 0f, 102f), new Vector3(3f, 0f, 112f), new Vector3(-3f, 0f, 112f));
 
             // 화로 3개 순서 퍼즐 (정답 B2 → B1 → B3) → 고대 화로 → 출구 문
@@ -497,8 +497,8 @@ namespace BelowTheFlame.EditorTools
         /// </summary>
         private static void MakePetrifiedNpc(Transform parent, string name, Vector3 pos, float yaw)
         {
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Characters/Player/Player.fbx");
-            var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Art/Characters/Player/Player.controller");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Characters/Player/Models/Player.fbx");
+            var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Art/Characters/Player/Animations/Player.controller");
             var root = new GameObject(name); root.transform.SetParent(parent, false);
             root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
             root.layer = interactableLayer;

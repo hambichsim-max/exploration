@@ -41,5 +41,5 @@ GDD 목표: 첫 클리어 15~20분, 구역별 입구 2~3분 / 보관실 4~5분 /
 | 함정 통과 실패 | 진자 `period` 3 → 2.5 | 3 → 3.5, 가시 `warnTime` 0.6 → 0.8 |
 | 전체 시간 15분 미만 | 구역 크기·퍼즐 수 늘리기 (빌더 수치) | 통로·방 줄이기 |
 
-수치는 대부분 에셋(`Data/FireConfig.asset`, `Data/ShadowGuardian.asset`, `Data/FlameStalker.asset`)이나
+수치는 대부분 에셋(`Data/Config/FireConfig.asset`, `Data/Enemies/ShadowGuardian.asset`, `Data/Enemies/FlameStalker.asset`)이나
 `LevelGrayboxBuilder`의 배치 수치에서 바꾼다. 빌더를 다시 돌리면 `Level` 배치가 새로 만들어진다.

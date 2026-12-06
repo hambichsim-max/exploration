@@ -77,7 +77,7 @@
 - NavMeshSurface는 `Environment`에 두고 Collect Objects = Children (플레이어·몬스터가 베이크에 들어가지 않게)
 - 몬스터가 오를 수 있는 단 높이는 약 0.75m. 길을 막을 낮은 벽은 1m 이상으로 (0.8m는 NavMesh가 이어짐)
 - 추적 중 멈추는 거리 = 공격 거리 × 0.8 (EnemyController.chaseStopRatio)
-- 참고 씬: `Assets/_Project/Scenes/Dev-test/D5_Enemy.unity` (그림자 수호자 1, 순찰 지점 3, 시야벽, 1m 낮은 벽)
+- 참고 씬: 없음 (기능별 씬 D3·D4·D5·D7은 정리됨, 배치는 `Stages/Stage1.unity` 참고)
 - 에셋: `Data/ShadowGuardian.asset`, `Data/FlameStalker.asset` (위 "1. 에셋 만들기"의 값 그대로)
   - 같은 프리팹 구조에 Config·재질·순찰 지점만 바꾸면 2종이 된다 (NavMeshAgent Speed는 Config.moveSpeed와 맞춘다)
 - 참고 씬: `Assets/_Project/Scenes/Dev-test/TestScene.unity` (수호자 + 추적자)
@@ -90,7 +90,7 @@
   - **몸으로 민다** (E 없음): 블록 옆면에 붙어 그 면 쪽으로 걸으면 면 반대 방향(동·서·남·북 중 하나)으로만 밀린다. 당기기 없음
   - 미는 동안 블록·플레이어 모두 `pushSpeed`(2.0 m/s), 블록은 마찰 0 재질. 밀지 않으면 0.12초 안에 멈춘다
 - 플레이어에 `PlayerInteraction`이 있어야 E 상호작용이 된다 (D1~D3 테스트 씬에는 없음)
-- 참고 씬: `Assets/_Project/Scenes/Dev-test/D4_Puzzle.unity` (압력판 2, 블록 2, 문, 밀 수 없는 상자)
+- 참고 씬: 없음 (기능별 씬 D3·D4·D5·D7은 정리됨, 배치는 `Stages/Stage1.unity` 참고)
 - 석판: 콜라이더(Trigger 아님) + `RotatingStone` (startState ≠ targetState)
   - 레이어 Interactable. 회전은 rotor의 로컬 Z축이라 석판 앞면이 플레이어 쪽(-Z)을 보게 둔다
   - 문양 머티리얼은 Emission을 켜 두고 기본 Emission 색은 검정 (강불 8m 안에서만 발광)
@@ -100,7 +100,7 @@
     화로 간격은 3.5m 넘게 두는 것을 권장)
   - 순서가 틀리면 "화로 순서가 틀렸다 · 불이 꺼졌다" 진행 문구가 뜬다 (progressLabel이 있을 때)
   - 화로·석판 주변은 경사로·단 같은 높이 차가 없게 둔다 (플레이어가 높이 서면 화염 충격 사거리가 줄어든다)
-- 참고 씬: `Assets/_Project/Scenes/Dev-test/D7_StoneBrazier.unity` (석판 3, 화로 3 순서 B2→B1→B3, 문 2, 재점화 지점)
+- 참고 씬: 없음 (기능별 씬 D3·D4·D5·D7은 정리됨, 배치는 `Stages/Stage1.unity` 참고)
 - `onSolved`에 `Door.Open` 연결. 최종 제단은 `GameManager.ClearGame`도 연결
 
 ## 7. 월드
@@ -121,7 +121,7 @@
 본 레벨에는 넣지 않는다. 시스템이 생기기 전 확인용.
 - `FlameTargetDummy`: 화염 충격을 맞으면 횟수를 세고 주황색으로 빛남 (몬스터 대용)
 - `DamageZone`: 머무는 동안 피해 1 (함정 대용, 무적 1.2초는 PlayerHealth가 처리)
-- 참고 씬: `Assets/_Project/Scenes/Dev-test/D3_Combat.unity` (판정 지점 2곳, 피해 구역, 보급품 3개, 재점화 지점)
+- 참고 씬: 없음 (기능별 씬 D3·D4·D5·D7은 정리됨, 배치는 `Stages/Stage1.unity` 참고)
 
 ## 8. UI
 
