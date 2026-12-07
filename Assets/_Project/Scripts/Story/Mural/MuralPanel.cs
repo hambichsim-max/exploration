@@ -37,9 +37,9 @@ namespace BelowTheFlame.Story.Mural
         [Tooltip("불빛 반경 (벽화 높이 대비)")]
         public float lightRadius = 0.24f;
         [Tooltip("초당 마스크가 차는 속도")]
-        public float paintRate = 2.6f;
+        public float paintRate = 4f;
         [Tooltip("이 비율만큼 밝히면 완성")]
-        [Range(0.3f, 1f)] public float completeAt = 0.78f;
+        [Range(0.3f, 1f)] public float completeAt = 0.6f;
 
         public State CurrentState { get; private set; }
         public float Progress { get; private set; }
