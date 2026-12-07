@@ -260,8 +260,8 @@ MonoBehaviour:
   revealedWarm: 0.2
   startDesat: 0
   lightRadius: 0.24
-  paintRate: 2.6
-  completeAt: 0.78
+  paintRate: 4
+  completeAt: 0.6
 --- !u!1 &151122731
 GameObject:
   m_ObjectHideFlags: 0
@@ -836,8 +836,8 @@ MonoBehaviour:
   revealedWarm: 0
   startDesat: 1
   lightRadius: 0.24
-  paintRate: 2.6
-  completeAt: 0.78
+  paintRate: 4
+  completeAt: 0.6
 --- !u!1 &380152579
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,7 +1039,7 @@ MonoBehaviour:
   spirit: {fileID: 1997146946}
   bubbleOffset: {x: 60, y: 0}
   bubbleY: -350
-  teaserDelay: 1.4
+  teaserDelay: 0.6
   hintGroup: {fileID: 1415808882}
   background: {fileID: 765004414}
   backgroundStart: {r: 0.62, g: 0.6, b: 0.58, a: 1}
@@ -1192,8 +1192,8 @@ MonoBehaviour:
   revealedWarm: 0.5
   startDesat: 0
   lightRadius: 0.24
-  paintRate: 2.6
-  completeAt: 0.78
+  paintRate: 4
+  completeAt: 0.6
 --- !u!1 &761245740
 GameObject:
   m_ObjectHideFlags: 0
@@ -2286,8 +2286,8 @@ MonoBehaviour:
   revealedWarm: 0.2
   startDesat: 0
   lightRadius: 0.24
-  paintRate: 2.6
-  completeAt: 0.78
+  paintRate: 4
+  completeAt: 0.6
 --- !u!1 &1415808881
 GameObject:
   m_ObjectHideFlags: 0
@@ -2908,8 +2908,8 @@ MonoBehaviour:
   revealedWarm: 0.15
   startDesat: 0
   lightRadius: 0.24
-  paintRate: 2.6
-  completeAt: 0.78
+  paintRate: 4
+  completeAt: 0.6
 --- !u!1 &1625974629
 GameObject:
   m_ObjectHideFlags: 0
