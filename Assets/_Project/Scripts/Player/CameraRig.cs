@@ -37,6 +37,14 @@ namespace BelowTheFlame.Player
         public void ClearFocus() => focusing = false;
         public bool IsFocusing => focusing;
 
+        /// <summary>카메라를 바로 이 방향(월드 Y각)으로 돌린다. 체크포인트에서 다시 시작할 때 갈 길을 보게 한다.</summary>
+        public void SnapYaw(float worldYaw)
+        {
+            focusing = false;
+            yaw = worldYaw;
+            pitch = Mathf.Clamp(startPitch, minPitch, maxPitch);
+        }
+
         /// <summary>지금 더해지고 있는 반동 각도 (테스트·디버그용).</summary>
         public float KickOffset { get; private set; }
 
