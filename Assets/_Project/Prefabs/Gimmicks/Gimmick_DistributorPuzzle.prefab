@@ -426,7 +426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46ee2cf3a2c907f448346234f51923f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestGate
-  quest: {fileID: 11400000, guid: 7bbb27f2d8f0b614e837fb7c0c8dce60, type: 2}
+  quest: {fileID: 0}
   outline: 1
   outlineOnlyWhenUsable: 0
   outlineColor: {r: 3.2, g: 1.7, b: 0.35, a: 1}
@@ -1163,7 +1163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46ee2cf3a2c907f448346234f51923f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestGate
-  quest: {fileID: 11400000, guid: 7bbb27f2d8f0b614e837fb7c0c8dce60, type: 2}
+  quest: {fileID: 0}
   outline: 1
   outlineOnlyWhenUsable: 0
   outlineColor: {r: 3.2, g: 1.7, b: 0.35, a: 1}
@@ -1251,7 +1251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: afd5d1a9d12b94040b28cf95c5389591, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestStep
-  quest: {fileID: 11400000, guid: 7bbb27f2d8f0b614e837fb7c0c8dce60, type: 2}
+  quest: {fileID: 0}
   objectiveId: bypass
   amount: 1
 --- !u!1 &9024219694638525368

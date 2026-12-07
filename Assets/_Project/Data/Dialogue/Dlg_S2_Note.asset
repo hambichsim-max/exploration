@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_Note
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uCABD\uC9C0\uC57C. '\uD654\uB85C\uAC00 \uAEBC\uC9C0\uBA74 \uC544\uB798\uCE35\uBD80\uD130
+      \uAD73\uB294\uB2E4.'"
+    image: {fileID: 0}
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\u2026\uADF8\uB798\uC11C \uB2E4\uB4E4 \uC704\uB85C \uC62C\uB77C\uAC00\uB824
+      \uD588\uAD6C\uB098."
+    image: {fileID: 0}
+  objectiveAfter: 
+  startQuest: {fileID: 0}

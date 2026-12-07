@@ -53,8 +53,7 @@ MonoBehaviour:
   hearthId: HEARTH_01
   zoneId: zone2
   rechargeRadius: 4
-  requiredPuzzleIds:
-  - zone2_plates
+  requiredPuzzleIds: []
   requireAll: 1
   ignitionDuration: 2
   ignitionFuelCost: 0

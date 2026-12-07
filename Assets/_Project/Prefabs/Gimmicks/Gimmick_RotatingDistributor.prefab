@@ -69,7 +69,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46ee2cf3a2c907f448346234f51923f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestGate
-  quest: {fileID: 11400000, guid: 946ce550102926c4f9a6837a24e5a16c, type: 2}
+  quest: {fileID: 0}
   outline: 1
   outlineOnlyWhenUsable: 0
   outlineColor: {r: 3.2, g: 1.7, b: 0.35, a: 1}
