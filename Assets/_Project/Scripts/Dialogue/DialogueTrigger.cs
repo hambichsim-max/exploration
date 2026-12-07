@@ -32,6 +32,8 @@ namespace BelowTheFlame.Dialogue
         [SerializeField] private bool followSpeaker;
         [Tooltip("화자 기준 범위 위치 (월드 축, m). 0이면 NPC 발밑이 중심")]
         [SerializeField] private Vector3 followOffset;
+        [Tooltip("켜면 플레이어가 범위에 들어와도 땅(발판)에 발이 닿을 때까지 기다렸다가 재생한다 (뛰어내려 착지하는 곳: 대화가 공중에서 시작되면 대화 중 멈춰 공중에 뜬다)")]
+        [SerializeField] private bool waitUntilGrounded;
 
         public bool Done { get; private set; }
         private bool started;
@@ -76,7 +78,23 @@ namespace BelowTheFlame.Dialogue
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!playOnStart && other.CompareTag("Player")) PlayNow();
+            if (!playOnStart && other.CompareTag("Player")) PlayWhenReady(other.transform);
+        }
+
+        private bool waiting;
+
+        private void PlayWhenReady(Transform player)
+        {
+            if (!waitUntilGrounded) { PlayNow(); return; }
+            if (!waiting && !started) StartCoroutine(WaitGrounded(player.GetComponentInParent<Player.PlayerController>()));
+        }
+
+        private IEnumerator WaitGrounded(Player.PlayerController pc)
+        {
+            waiting = true;
+            while (pc != null && !pc.IsGrounded) yield return null;
+            waiting = false;
+            PlayNow();
         }
 
         // 앞 대화가 끝나 이 범위가 켜질 때 플레이어가 이미 안에 서 있으면 OnTriggerEnter가 오지 않는다
@@ -94,7 +112,7 @@ namespace BelowTheFlame.Dialogue
             Vector3 center = transform.TransformPoint(box.center);
             Vector3 half = Vector3.Scale(box.size, transform.lossyScale) * 0.5f;
             foreach (var c in Physics.OverlapBox(center, half, transform.rotation, ~0, QueryTriggerInteraction.Ignore))
-                if (c.CompareTag("Player")) { PlayNow(); yield break; }
+                if (c.CompareTag("Player")) { PlayWhenReady(c.transform); yield break; }
         }
 
         public void PlayNow()

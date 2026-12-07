@@ -27,11 +27,26 @@ namespace BelowTheFlame.Player
         private void OnEnable() => GameManager.Register(TickGroup.Input, this);
         private void OnDisable() => GameManager.Unregister(TickGroup.Input, this);
 
+        private static int lockCount;
+        /// <summary>연출(장비 바꾸기 등) 동안 조작을 막는다. Lock 한 번에 Unlock 한 번.</summary>
+        public static bool Locked => lockCount > 0;
+        public static void Lock() => lockCount++;
+        public static void Unlock() => lockCount = Mathf.Max(0, lockCount - 1);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLock() => lockCount = 0;
+
         public void Tick(TickGroup group, float dt)
         {
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
+            if (Locked)
+            {
+                Move = Look = Vector2.zero;
+                Run = JumpPressed = InteractPressed = InteractHeld = AttackPressed = Aim = FlameCyclePressed = RefuelPressed = false;
+                return;
+            }
 
             Vector2 m = Vector2.zero;
             if (kb.wKey.isPressed) m.y += 1f;

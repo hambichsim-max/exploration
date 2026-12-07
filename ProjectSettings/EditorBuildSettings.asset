@@ -6,11 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Start cutScene.unity
+    guid: bdde089fd1d673d45bfc3ed3d08bc47d
+  - enabled: 1
     path: Assets/_Project/Scenes/Stages/Stage1.unity
     guid: 2033ace63f8349143919855d9d19efb5
   - enabled: 1
     path: Assets/_Project/Scenes/Dev-test/TestScene.unity
     guid: d4abfd41672754546b258918334b9e1c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stages/Stage1_FallCutscene.unity
+    guid: 8b7cc2875dc8b364fb89e19b0d01f5da
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

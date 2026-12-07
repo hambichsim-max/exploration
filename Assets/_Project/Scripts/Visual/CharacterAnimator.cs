@@ -51,6 +51,7 @@ namespace BelowTheFlame.Visual
         private Quaternion bodyRot;
         private float phase, time, attackTimer = -1f, smoothSpeed;
         private bool stunned;
+        private PlayerGearRig gear;
 
         private void Awake()
         {
@@ -58,6 +59,7 @@ namespace BelowTheFlame.Visual
             agent = GetComponent<NavMeshAgent>();
             enemy = GetComponent<EnemyController>();
             player = GetComponent<PlayerController>();
+            gear = GetComponent<PlayerGearRig>();
             fireAttack = GetComponent<FireAttack>();
             if (animator != null)
                 foreach (var p in animator.parameters) if (p.nameHash == PushingId && p.type == AnimatorControllerParameterType.Bool) hasPushing = true;
@@ -95,8 +97,15 @@ namespace BelowTheFlame.Visual
             if (animator == null && body == null) return;
             var gm = GameManager.Instance;
             bool playing = gm == null || gm.IsPlaying;
-            if (animator != null) animator.speed = playing ? 1f : 0f;
-            if (!playing) { lastPos = transform.position; return; }
+            // 장비 연출(망치 내려두기·횃불 들기)은 대화 중에도 몸이 움직여야 한다
+            bool performing = gear != null && gear.Busy;
+            if (animator != null) animator.speed = playing || performing ? 1f : 0f;
+            if (!playing || performing)
+            {
+                lastPos = transform.position;
+                if (performing && animator != null) animator.SetFloat(SpeedId, 0f, 0.1f, Time.deltaTime);
+                return;
+            }
 
             float dt = Time.deltaTime;
             Vector3 delta = transform.position - lastPos;

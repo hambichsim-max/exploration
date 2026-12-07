@@ -30,6 +30,8 @@ namespace BelowTheFlame.Visual
         private PlayerController player;
         private Transform spine, chest, neck, head, lShoulder, rShoulder, lArm, rArm;
         private Quaternion[] rest;
+        private Quaternion[] lastBasis;
+        private Quaternion?[] lastSet;
         private Transform[] bones;
         private Vector3 restScale;
         private float seed, weight = 1f;
@@ -57,6 +59,8 @@ namespace BelowTheFlame.Visual
             }
             bones = new[] { spine, chest, neck, head, lShoulder, rShoulder, lArm, rArm };
             rest = new Quaternion[bones.Length];
+            lastBasis = new Quaternion[bones.Length];
+            lastSet = new Quaternion?[bones.Length];
             for (int i = 0; i < bones.Length; i++) if (bones[i] != null) rest[i] = bones[i].localRotation;
             restScale = transform.localScale;
         }
@@ -102,8 +106,15 @@ namespace BelowTheFlame.Visual
             var b = bones[i];
             if (b == null) return;
             // Animator가 있으면 이번 프레임 애니메이션 자세 위에, 없으면 원래 자세 위에 더한다
-            var basis = animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null ? b.localRotation : rest[i];
+            Quaternion basis = rest[i];
+            if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+            {
+                // 애니메이션이 이 뼈를 안 움직이면 지난 프레임에 더한 값이 그대로 남아 있다 → 지난 기준을 다시 쓴다 (누적되어 팔이 돌아가던 문제)
+                basis = lastSet[i].HasValue && b.localRotation == lastSet[i].Value ? lastBasis[i] : b.localRotation;
+            }
+            lastBasis[i] = basis;
             b.localRotation = basis * offset;
+            lastSet[i] = b.localRotation;
         }
     }
 }

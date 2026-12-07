@@ -20,6 +20,12 @@ namespace BelowTheFlame.UI
         [SerializeField] private RectTransform container;
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Color background = new Color(0.12f, 0.08f, 0.06f, 0.72f);
+        [Tooltip("칸 틀 (9-slice 스프라이트). 비우면 background 색 사각형")]
+        [SerializeField] private Sprite frame;
+        [Tooltip("틀 테두리 두께 배율의 역수 (2x로 그린 틀이면 2)")]
+        [SerializeField] private float framePixelsPerUnit = 2f;
+        [Tooltip("틀 안쪽 여백 (왼쪽, 오른쪽, 위, 아래). 왼쪽은 구리 띠를 피한다")]
+        [SerializeField] private Vector4 framePadding = new Vector4(44f, 26f, 16f, 18f);
         [SerializeField] private Color titleColor = new Color(1f, 0.72f, 0.4f);
         [SerializeField] private Color textColor = new Color(1f, 0.93f, 0.82f);
         [SerializeField] private Color doneColor = new Color(0.62f, 0.57f, 0.5f);
@@ -104,10 +110,21 @@ namespace BelowTheFlame.UI
             var go = new GameObject("Quest_" + id, typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup));
             go.transform.SetParent(Container, false);
             var img = go.GetComponent<Image>();
-            img.color = background;
             img.raycastTarget = false;
             var lg = go.GetComponent<VerticalLayoutGroup>();
-            lg.padding = new RectOffset(22, 22, 10, 12);
+            if (frame != null)
+            {
+                img.sprite = frame;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = framePixelsPerUnit;
+                img.color = Color.white;
+                lg.padding = new RectOffset((int)framePadding.x, (int)framePadding.y, (int)framePadding.z, (int)framePadding.w);
+            }
+            else
+            {
+                img.color = background;
+                lg.padding = new RectOffset(22, 22, 10, 12);
+            }
             lg.childControlWidth = lg.childControlHeight = true;
             lg.childForceExpandWidth = true;
             lg.childForceExpandHeight = false;
