@@ -31,6 +31,9 @@ namespace BelowTheFlame.Fire
         [SerializeField] private ParticleSystem attackVfx;
         [Tooltip("클릭 후 타격(판정·불꽃·소리)까지의 시간. 공격 애니메이션(Player_TorchAttack)에서 횃불이 가장 빠르게 몸 앞(정면 왼쪽 약 30°)을 지나는 0.27초에 맞춘다. 0이면 클릭 즉시")]
         [SerializeField, Min(0f)] private float impactDelay = 0.27f;
+        [Tooltip("켜면 공격(클릭)해도 불꽃 게이지(연료)가 줄지 않는다. 불이 꺼져 있으면 여전히 공격할 수 없다.\n" +
+                 "씬마다 플레이어 인스턴스에서 따로 켠다 (예: Stage1)")]
+        [SerializeField] private bool freeAttack;
 
         /// <summary>공격이 발동한 순간 (연료를 쓴 직후, 타격 전). 휘두르기 애니메이션 시작용.</summary>
         public event System.Action Swung;
@@ -74,7 +77,8 @@ namespace BelowTheFlame.Fire
             if (fire == null || fire.Config == null || cooldown > 0f) return -1;
 
             var cfg = fire.Config;
-            if (!fire.TrySpend(cfg.attackCost)) return -1; // 꺼짐 또는 연료 부족
+            if (freeAttack) { if (!fire.IsLit) return -1; }       // 연료를 쓰지 않는 공격
+            else if (!fire.TrySpend(cfg.attackCost)) return -1; // 꺼짐 또는 연료 부족
 
             cooldown = cfg.attackCooldown;
             Swung?.Invoke();
