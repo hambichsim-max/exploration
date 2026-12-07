@@ -141,7 +141,12 @@ namespace BelowTheFlame.Core
         /// <summary>게임오버 화면의 재시작 버튼에서 호출. 원본 SYS-06 저장 항목 규칙.</summary>
         public void RestartFromCheckpoint()
         {
-            if (respawnPoint != null) player.Teleport(respawnPoint);
+            if (respawnPoint != null)
+            {
+                player.Teleport(respawnPoint);
+                var rig = player.GetComponentInChildren<CameraRig>();
+                if (rig != null) rig.SnapYaw(respawnPoint.eulerAngles.y);
+            }
             playerHealth.HealFull();
             fire.EnsureMinimumFuel(fire.Config != null ? fire.Config.checkpointMinFuel : 50f);   // 최소 50 보장
             fire.ClearReserve();          // 보유 보급품은 사망 시 사라지고
@@ -152,6 +157,7 @@ namespace BelowTheFlame.Core
                 if (mb is IResettable r) r.ResetState();
 
             GameEvents.RaisePuzzleProgress(null);   // 초기화된 퍼즐의 이전 진행 문구가 남지 않게
+            GameEvents.RaiseHint(null);             // 죽기 전에 떠 있던 안내·혼잣말도 지운다 (이미 본 안내는 다시 뜨지 않는다)
             SetState(GameState.Playing);
         }
 
