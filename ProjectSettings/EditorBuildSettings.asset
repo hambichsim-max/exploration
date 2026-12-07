@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Stages/Stage1_FallCutscene.unity
     guid: 8b7cc2875dc8b364fb89e19b0d01f5da
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stages/Stage2.unity
+    guid: 70fbf72dd7e062243a9c3fc441d46e48
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

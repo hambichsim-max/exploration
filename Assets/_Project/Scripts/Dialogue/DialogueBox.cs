@@ -11,6 +11,7 @@ namespace BelowTheFlame.Dialogue
 {
     /// <summary>
     /// NPC 대화창 (UI_NpcDialogue). 왼쪽 초상화 + 이름표, 오른쪽 대사.
+    /// 초상화·사진이 한 줄도 없는 대화는 대화창 없이 화면 아래 안내 띠(HintPanelUI)에 "이름: 대사"로 한 줄씩 띄운다.
     /// 재생 중에는 GameState.Dialogue라 게임플레이 틱(이동·연료 소모·몬스터)이 멈춘다.
     /// 넘기기(advanceAction, 기본 Space · 좌클릭 · 게임패드 A): 글자가 다 나오기 전이면 한 번에 다 보여주고,
     /// 다 나왔으면 다음 줄. 키는 Inspector에서 바꾼다. 액션은 대화 중에만 켜고 이벤트로 받는다(폴링 없음).
@@ -36,6 +37,9 @@ namespace BelowTheFlame.Dialogue
         [SerializeField] private Vector2 photoMaxSize = new Vector2(820f, 470f);
 
         public bool IsPlaying { get; private set; }
+
+        /// <summary>대화창(초상화 패널)이 화면에 떠 있는지. 초상화·사진이 없는 대화는 패널 없이 안내 띠로 띄운다.</summary>
+        public bool IsPanelVisible { get; private set; }
 
         /// <summary>테스트에서 입력 대신 호출한다.</summary>
         public void Advance() => advanceRequested = true;
@@ -133,6 +137,25 @@ namespace BelowTheFlame.Dialogue
             var gm = GameManager.Instance;
             gm?.SetState(GameState.Dialogue);
 
+            // 초상화·사진이 한 줄도 없는 대화 (석화에서 풀린 NPC 등)는 대화창 없이 화면 아래 안내 띠로 한 줄씩 띄운다
+            if (!HasPictures(data))
+            {
+                advanceAction.Enable();
+                foreach (var line in data.lines)
+                {
+                    GameEvents.RaiseHint(string.IsNullOrEmpty(line.speaker) ? line.text : $"{line.speaker}: {line.text}");
+                    yield return null;
+                    advanceRequested = false;
+                    while (!advanceRequested) yield return null;
+                    advanceRequested = false;
+                }
+                advanceAction.Disable();
+                GameEvents.RaiseHint(null);
+                yield return FinishRoutine(gm, onFinished);
+                yield break;
+            }
+
+            IsPanelVisible = true;
             if (root != null) root.gameObject.SetActive(true);
             advanceAction.Enable();
             yield return Fade(0f, 1f);
@@ -168,7 +191,19 @@ namespace BelowTheFlame.Dialogue
             yield return Fade(1f, 0f);
             if (root != null) root.gameObject.SetActive(false);
             ShowPhoto(null);
+            IsPanelVisible = false;
+            yield return FinishRoutine(gm, onFinished);
+        }
 
+        private static bool HasPictures(DialogueData data)
+        {
+            foreach (var line in data.lines)
+                if (line.portrait != null || line.image != null) return true;
+            return false;
+        }
+
+        private IEnumerator FinishRoutine(GameManager gm, Action onFinished)
+        {
             // 다음 대화가 줄 서 있으면 상태를 Playing으로 돌리지 않고 이어서 재생
             if (pending.Count > 0)
             {
