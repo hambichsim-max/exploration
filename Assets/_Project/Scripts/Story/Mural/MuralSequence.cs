@@ -59,8 +59,8 @@ namespace BelowTheFlame.Story.Mural
         public Sprite emberSprite;
         [TextArea(2, 4)] public string finaleText = "잊고 있던 기억이\n불빛 속에서 되살아납니다";
         public Vector2 finaleBubblePos = new Vector2(60f, -350f);
-        [Tooltip("피날레에서 다섯 장을 한 줄로 놓을 때 간격")]
-        public float finaleSpacing = 880f;
+        [Tooltip("피날레에서 다섯 장을 한 줄로 놓을 때 벽화 사이 틈")]
+        public float finaleGap = 110f;
         public float finaleDelay = 3.2f;
 
         [Header("끝난 뒤")]
@@ -278,8 +278,17 @@ namespace BelowTheFlame.Story.Mural
             var canvasRect = (RectTransform)strip.parent;
             int n = panels.Length;
             var from = new Vector2[n]; var to = new Vector2[n];
-            for (int i = 0; i < n; i++) { from[i] = panels[i].Rect.anchoredPosition; to[i] = new Vector2((i - (n - 1) * 0.5f) * finaleSpacing, muralY); }
-            float total = (n - 1) * finaleSpacing + 820f;
+            // 벽화마다 폭이 달라서(5번은 넓다) 실제 폭 + 간격으로 한 줄을 만든다
+            float total = 0f;
+            for (int i = 0; i < n; i++) total += panels[i].Rect.rect.width + (i > 0 ? finaleGap : 0f);
+            float cursor = -total * 0.5f;
+            for (int i = 0; i < n; i++)
+            {
+                float w = panels[i].Rect.rect.width;
+                from[i] = panels[i].Rect.anchoredPosition;
+                to[i] = new Vector2(cursor + w * 0.5f, muralY);
+                cursor += w + finaleGap;
+            }
             float scale = Mathf.Min(1f, (canvasRect.rect.width - 120f) / total);
             Vector2 s0 = strip.anchoredPosition; float sc0 = strip.localScale.x;
             foreach (var p in panels) if (p.CurrentState != MuralPanel.State.Revealed) p.SetState(MuralPanel.State.Revealed, true);
