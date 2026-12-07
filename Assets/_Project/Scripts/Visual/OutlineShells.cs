@@ -54,9 +54,11 @@ namespace BelowTheFlame.Visual
 
         public void SetShown(bool on)
         {
-            if (shown == on) return;
+            if (shown == on && !on) return;
             shown = on;
-            foreach (var r in outlines) if (r != null) r.enabled = on;
+            // 원래 부품이 꺼져 있으면(숨긴 모델) 외곽선도 그리지 않는다 → 보이지 않는 물체에 테두리만 뜨지 않게
+            for (int i = 0; i < outlines.Count; i++)
+                if (outlines[i] != null) outlines[i].enabled = on && sources[i] != null && sources[i].enabled;
         }
 
         /// <summary>보이는 동안 매 프레임 부른다: 색(밝기 맥동 포함)·두께·껍질 기준점.</summary>
