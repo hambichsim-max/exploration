@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BelowTheFlame.World
 {
     /// <summary>
-    /// 조작 안내 (T71). HUD 진행 문구 자리에 잠깐 띄웠다가 지운다 (다른 문구로 바뀌었으면 건드리지 않는다).
+    /// 조작 안내 (T71). 화면 아래 안내 띠(HintPanelUI)에 잠깐 띄웠다가 지운다 (다른 문구로 바뀌었으면 건드리지 않는다).
     /// Trigger 콜라이더가 있으면 플레이어가 들어올 때, 없으면 UnityEvent에서 Show()를 불러 띄운다. 한 번만.
     /// </summary>
     public class HintTrigger : MonoBehaviour
@@ -17,8 +17,8 @@ namespace BelowTheFlame.World
 
         private static string current;
 
-        private void OnEnable() => GameEvents.PuzzleProgress += Track;
-        private void OnDisable() => GameEvents.PuzzleProgress -= Track;
+        private void OnEnable() => GameEvents.HintChanged += Track;
+        private void OnDisable() => GameEvents.HintChanged -= Track;
         private static void Track(string s) => current = s;
 
         private void OnTriggerEnter(Collider other)
@@ -30,7 +30,7 @@ namespace BelowTheFlame.World
         {
             if (Shown || string.IsNullOrEmpty(text)) return;
             Shown = true;
-            GameEvents.RaisePuzzleProgress(text);
+            GameEvents.RaiseHint(text);
             StartCoroutine(Hide());
         }
 
@@ -43,7 +43,7 @@ namespace BelowTheFlame.World
                 if (GameManager.Instance == null || GameManager.Instance.IsPlaying) t += Time.deltaTime;
                 yield return null;
             }
-            if (current == text) GameEvents.RaisePuzzleProgress(null);
+            if (current == text) GameEvents.RaiseHint(null);
         }
     }
 }

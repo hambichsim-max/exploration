@@ -25,6 +25,7 @@ namespace BelowTheFlame.Core
         public static event Action<string> PuzzleSolved;
         public static event Action<string> ZoneEntered;
         public static event Action<string> PuzzleProgress;        // 예: "석판 1 / 3 활성화"
+        public static event Action<string> HintChanged;           // 안내·혼잣말 (HintTrigger). null이면 숨김
         public static event Action<string> ObjectiveChanged;      // 현재 목표 문구 (빈 문자열이면 숨김)
 
         // 퀘스트 (T93). 상태는 QuestManager가 갖고, 여기선 바뀌었다는 것만 알린다
@@ -64,6 +65,7 @@ namespace BelowTheFlame.Core
         public static void RaisePuzzleSolved(string id) => PuzzleSolved?.Invoke(id);
         public static void RaiseZoneEntered(string name) => ZoneEntered?.Invoke(name);
         public static void RaisePuzzleProgress(string s) => PuzzleProgress?.Invoke(s);
+        public static void RaiseHint(string s) => HintChanged?.Invoke(s);
         public static void RaiseObjectiveChanged(string s) => ObjectiveChanged?.Invoke(s);
         public static void RaiseQuestsChanged() => QuestsChanged?.Invoke();
         public static void RaiseQuestStarted(string id) => QuestStarted?.Invoke(id);
