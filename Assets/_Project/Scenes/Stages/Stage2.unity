@@ -11163,6 +11163,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0ee0afed6e615b1498a5c6f6ff645200, type: 3}
   m_PrefabInstance: {fileID: 296500219}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1036339162
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036339163}
+  m_Layer: 0
+  m_Name: "TorchSocket_RightHand (\uC624\uB978\uC190 \uD683\uBD88 \uC790\uB9AC)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1036339163
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036339162}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7504404, y: 0.20694362, z: 0.47445726, w: 0.41097915}
+  m_LocalPosition: {x: -0.074, y: 0.003, z: -0.091}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3000002782}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1046667624
 GameObject:
   m_ObjectHideFlags: 0
@@ -41231,9 +41262,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1843723130380200255, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1036339163}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2553753352724875003, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3000002790}
   m_SourcePrefab: {fileID: 100100000, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+--- !u!4 &3000002782 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1843723130380200255, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+  m_PrefabInstance: {fileID: 3000002781}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3000002783 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2837793364656390616, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
@@ -41244,7 +41286,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8748694436977219050, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
   m_PrefabInstance: {fileID: 3000002781}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3000002789}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 68ff35a136db90e4499d5e86c7230f3b, type: 3}
@@ -41255,7 +41297,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2815713244094293131, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
   m_PrefabInstance: {fileID: 3000002781}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3000002789}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41f28479c2b8de0488a00c8d35529fc7, type: 3}
@@ -41266,12 +41308,67 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6797474792121738563, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
   m_PrefabInstance: {fileID: 3000002781}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3000002789}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0761a5709a06999428ec5d228881ff71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BelowTheFlame.Fire.FireController
+--- !u!4 &3000002787 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8031262725073798085, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+  m_PrefabInstance: {fileID: 3000002781}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3000002788 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5474546531533279624, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+  m_PrefabInstance: {fileID: 3000002781}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3000002789 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2553753352724875003, guid: 4f1d2c3191e19ab49a5247f3dc3a57b3, type: 3}
+  m_PrefabInstance: {fileID: 3000002781}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3000002790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3000002789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff4f3c255fdb8f4f8e64fadf84f8341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Player.PlayerGearRig
+  startLoadout: 1
+  useCarryOver: 1
+  torch: {fileID: 3000002787}
+  hammer: {fileID: 0}
+  hipBone: {fileID: 3000002788}
+  rightHand: {fileID: 3000002782}
+  hipSocket: {fileID: 0}
+  handSocket: {fileID: 1036339163}
+  hipLocalPosition: {x: 0, y: 0, z: 0}
+  hipLocalEuler: {x: 0, y: 0, z: 0}
+  handLocalPosition: {x: -0.074, y: 0.003, z: -0.091}
+  handLocalEuler: {x: 305.59, y: 248.64, z: 172.16}
+  landingFloor: {fileID: 0}
+  dropPoints: []
+  minPlayerDistance: 0.6
+  maxReachDistance: 1
+  dropOffset: {x: 0.3, y: 0, z: 0.45}
+  dropEuler: {x: 0, y: 0, z: 90}
+  dropLift: 0.06
+  hammerFlame: {fileID: 0}
+  flameFadeTime: 0.5
+  settleDelay: 0.3
+  hammerMoveTime: 1.3
+  betweenDelay: 0.35
+  torchMoveTime: 0.85
+  endHold: 0.25
+  landingTimeout: 6
+  holdingTorchParam: HoldingTorch
 --- !u!1 &3000002887
 GameObject:
   m_ObjectHideFlags: 0
