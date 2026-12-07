@@ -10,14 +10,14 @@ using Object = UnityEngine.Object;
 
 public static class UndergroundBuilder
 {
-    private const string Town = "Assets/_Project/Art/Environment/Town/";
-    private const string Arch = "Assets/_Project/Art/Props/Arch/Models/Prop_Arch";
+    private const string StageFloor = "Assets/_Project/Art/Stage2/Floor/";
+    private const int TileSeed = 202602;
     private const string Review = "Assets/_Project/Scenes/UndergroundReview.unity";
     private const string Output = "Assets/_Project/Scenes/modeling_underground_B1_B6.unity";
     private const string Logs = "Logs/UndergroundReview";
-    private const float FlightLength = 2.6f;
+    private const float FlightLength = 2.8f;
+    private const float TileDepth = 0.24f;
     private const float FlightHeight = 0.435f * 2.5f;
-    private const int LandingWidth = 3;
     private static readonly string[] FloorNames =
     {
         "B1_Arrival", "B2_Unloading", "B3_Residential", "B4_Workshop",
@@ -73,133 +73,130 @@ public static class UndergroundBuilder
     public static void Build()
     {
         Directory.CreateDirectory(Logs);
-        var scene = File.Exists(Logs + "/Base.unity")
-            ? OpenReviewCopy()
-            : EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        var root = Group(null, "UNDERGROUND");
-        var connections = Group(root, "FLOOR_CONNECTIONS");
-        var stone = AssetDatabase.LoadAssetAtPath<Material>(
-            "Assets/_Project/Art/Materials/Props/M_Prop_StoneWarmDark.mat");
-        var tiles = new[] { "01_Plain", "02_SmallRune", "03_LargeRune", "04_ConnectionRune" }
-            .Select(name => Model(Town + "Floor/Models/Floor_Tile_" + name + ".fbx")).ToArray();
-        var stair = Model(Town + "Stairs/Models/Stairs.fbx");
-        var piers = Model(Arch + "Pier.fbx");
-        var voussoirs = Model(Arch + "Voussoir.fbx");
-        var keystone = Model(Arch + "Keystone.fbx");
-
+        var scene = OpenReviewCopy();
+        var root = scene.GetRootGameObjects().Single(obj => obj.name == "UNDERGROUND").transform;
+        var connections = root.Find("FLOOR_CONNECTIONS");
+        var models = new[] { "Plain", "Stone", "Diamond", "MetalTrim" }
+            .Select(name => ReadTile(root, name)).ToArray();
+        var counts = new int[models.Length];
+        var random = new System.Random(TileSeed);
+        var lengths = new[] { 24, 27, 27, 26, 29, 24 };
         var route = new List<Vector3>();
         var flights = new List<Landing>();
         var results = new List<string>();
         var firstRow = 0f;
         for (var i = 0; i < Plans.Length; i++)
         {
+            var floor = root.Find(FloorNames[i]);
+            var oldFloor = floor.Find("Floor");
+            var oldPlan = Plans[i];
+            var rows = Enumerable.Range(0, lengths[i]).Select(z => oldPlan[z * oldPlan.Length / lengths[i]]).ToArray();
             var y = -i * FlightHeight;
-            var plan = Plans[i];
             var incoming = i == 0 ? 7 : ConnectionColumns[i - 1];
             var outgoing = i == Plans.Length - 1 ? 7 : ConnectionColumns[i];
-            var floor = Group(root, FloorNames[i]);
+            if (oldFloor.GetChild(0).name.StartsWith("Tile ", StringComparison.Ordinal))
+                StretchExistingEdges(floor, oldPlan.Length, rows.Length);
+            Object.DestroyImmediate(oldFloor.gameObject);
             floor.position = new Vector3(0, y, firstRow);
 
-            var cells = new Dictionary<Vector2Int, char>();
-            for (var z = 0; z < plan.Length; z++)
-            for (var x = 0; x < plan[z].Length; x++)
-                if (plan[z][x] != ' ')
-                    cells.Add(new Vector2Int(x, z), plan[z][x]);
-
-            var entryCell = new Vector2Int(incoming, 0);
-            var exitCell = new Vector2Int(outgoing, plan.Length - 1);
-            var walkable = new HashSet<Vector2Int>(cells.Keys);
-            if (i == Plans.Length - 1)
-                foreach (var pierColumn in new[] { 3, 7, 11 })
-                    walkable.Remove(new Vector2Int(pierColumn, 3));
-            route.AddRange(WalkPath(walkable, entryCell, exitCell).Select(
-                cell => new Vector3(cell.x - 7, y, firstRow + cell.y)));
-            var floorTiles = Group(floor, "Floor");
-            var edges = Group(floor, "Walls");
-            foreach (var cell in cells)
+            var tiles = Group(floor, "Floor");
+            var variants = new Dictionary<Vector2Int, int>();
+            for (var z = 0; z < rows.Length; z++)
+            for (var x = 0; x < rows[z].Length; x++)
             {
-                var x = cell.Key.x;
-                var z = cell.Key.y;
-                var port = (z == 0 && IsLanding(x, incoming)) ||
-                    (z == plan.Length - 1 && IsLanding(x, outgoing));
-                var variant = port ? 3 : cell.Value == 'x' ? (x == 6 || i == 4 ? 2 : 1) : 0;
-                Tile(tiles[variant], floorTiles, new Vector3(x - 7, -0.2f, z));
-                foreach (var direction in Directions)
-                {
-                    if (cells.ContainsKey(cell.Key + direction) ||
-                        (z == 0 && direction == Vector2Int.down && IsLanding(x, incoming)) ||
-                        (z == plan.Length - 1 && direction == Vector2Int.up && IsLanding(x, outgoing)))
-                        continue;
-                    var center = new Vector3(x - 7 + direction.x * 0.46f, 0.43f, z + direction.y * 0.46f);
-                    var size = direction.x == 0 ? new Vector3(1, 0.86f, 0.08f) : new Vector3(0.08f, 0.86f, 1);
-                    Block(edges, "Stone parapet", center, size, stone);
-                }
+                if (rows[z][x] == ' ')
+                    continue;
+                var cell = new Vector2Int(x, z);
+                var variant = ChooseTile(variants, cell, random, models.Length);
+                variants.Add(cell, variant);
+                counts[variant]++;
+                Tile(models[variant], tiles, new Vector3(x - 7, 0, z));
             }
 
-            var exit = new Landing(outgoing, firstRow + plan.Length - 0.5f, y);
+            var walkable = new HashSet<Vector2Int>(variants.Keys);
+            var architecture = floor.Find("Architecture");
+            if (architecture != null)
+                foreach (Transform part in architecture)
+                    if (part.name == "Arch pier")
+                        walkable.Remove(new Vector2Int(Mathf.RoundToInt(part.localPosition.x) + 7,
+                            Mathf.RoundToInt(part.localPosition.z + architecture.localPosition.z)));
+            route.AddRange(WalkPath(walkable, new Vector2Int(incoming, 0), new Vector2Int(outgoing, rows.Length - 1))
+                .Select(cell => new Vector3(cell.x - 7, y, firstRow + cell.y)));
+
+            var exit = new Landing(outgoing, firstRow + rows.Length - 0.5f, y);
             if (i < Plans.Length - 1)
             {
-                Flight(stair, connections, $"B{i + 1}_to_B{i + 2}", exit);
+                MoveFlight(connections.Find($"B{i + 1}_to_B{i + 2}"), exit);
                 flights.Add(exit);
             }
 
-            var count = cells.Count;
+            var count = variants.Count;
             if (i == 0 || i == Plans.Length - 1)
             {
-                var annex = Group(floor, "Internal_Stairs");
                 var entry = i == 0
                     ? new Landing(incoming, firstRow - 0.5f - FlightLength, y + FlightHeight)
                     : exit;
-                Flight(stair, annex, "Landing staircase", entry);
+                MoveFlight(floor.Find("Internal_Stairs/Landing staircase"), entry);
                 flights.Add(entry);
                 var start = i == 0 ? entry.Edge - 1.5f : entry.Edge + FlightLength + 0.5f;
                 var height = i == 0 ? y + FlightHeight : y - FlightHeight;
-                var terminal = Group(floorTiles, "Terminal landing");
+                var terminal = Group(tiles, "Terminal landing");
+                var variantsAtLanding = new Dictionary<Vector2Int, int>();
                 for (var row = 0; row < 2; row++)
                 for (var x = -1; x <= 1; x++)
-                    Tile(tiles[row == 0 ? 3 : 0], terminal,
-                        new Vector3(x, height - y - 0.2f, start + row - firstRow));
-                for (var side = -1; side <= 1; side += 2)
-                    Block(edges, "Landing parapet", new Vector3(side * 1.46f, height - y + 0.43f,
-                        start + 0.5f - firstRow), new Vector3(0.08f, 0.86f, 2), stone);
+                {
+                    var cell = new Vector2Int(x, row);
+                    var variant = ChooseTile(variantsAtLanding, cell, random, models.Length);
+                    variantsAtLanding.Add(cell, variant);
+                    counts[variant]++;
+                    Tile(models[variant], terminal, new Vector3(x, height - y, start + row - firstRow));
+                }
+                foreach (Transform wall in floor.Find("Walls"))
+                    if (wall.name == "Landing parapet")
+                    {
+                        var position = wall.localPosition;
+                        position.z = start + 0.5f - firstRow;
+                        wall.localPosition = position;
+                    }
+                if (i == 0)
+                    route.Insert(0, new Vector3(0, height, start + 1));
+                else
+                    route.Add(new Vector3(0, height, start));
                 count += 6;
             }
-            if (i == Plans.Length - 1)
-            {
-                var architecture = Group(floor, "Architecture");
-                DoubleArch(architecture, piers, voussoirs, keystone);
-            }
 
-            results.Add($"{FloorNames[i]}\t{count}\t{y:F3} m");
+            var width = variants.Keys.Max(cell => cell.x) - variants.Keys.Min(cell => cell.x) + 1;
+            var depth = rows.Length + (i == 0 || i == Plans.Length - 1 ? FlightLength + 2 : 0);
+            results.Add($"{FloorNames[i]}: {width} x {depth:F1} m, 1:{depth / width:F2}, {count} tiles");
             firstRow = exit.Edge + FlightLength + 0.5f;
         }
 
-        connections.SetAsLastSibling();
+        var length = firstRow - FlightLength;
+        Physics.SyncTransforms();
+        var allTiles = root.GetComponentsInChildren<BoxCollider>().Where(c => c.name.StartsWith("Stage2 Tile ", StringComparison.Ordinal)).ToArray();
+        var map = allTiles[0].bounds;
+        foreach (var tile in allTiles)
+            map.Encapsulate(tile.bounds);
+        results.Add($"Overall: {map.size.x:F1} x {map.size.z:F1} m, 1:{map.size.z / map.size.x:F2}; {counts.Sum()} tiles");
+        for (var i = 0; i < models.Length; i++)
+            results.Add($"{models[i].Prefab.name}: {counts[i]} tiles; {models[i].MaterialReport}");
         var camera = Object.FindFirstObjectByType<Camera>();
-        if (camera == null)
-            camera = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
-        camera.gameObject.tag = "MainCamera";
-        camera.clearFlags = CameraClearFlags.SolidColor;
-        camera.backgroundColor = new Color(0.10f, 0.13f, 0.17f);
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.5f, 0.49f, 0.47f);
-        var length = firstRow - FlightLength - 0.5f;
         var centerPoint = new Vector3(0, -2, length * 0.50f);
-        Frame(camera, centerPoint, new Vector3(0.85f, 0.85f, -0.65f), length * 0.34f);
+        Frame(camera, centerPoint, new Vector3(0.85f, 0.85f, -0.65f), length * 0.32f);
         EditorSceneManager.MarkSceneDirty(scene);
-        if (!EditorSceneManager.SaveScene(scene, Review))
+        if (!EditorSceneManager.SaveScene(scene))
             throw new InvalidOperationException("Could not save the underground review scene.");
 
         scene = EditorSceneManager.OpenScene(Review);
         Physics.SyncTransforms();
         var checks = Validate(scene, flights, route);
         results.AddRange(checks);
-        File.WriteAllLines(Logs + "/results.txt", results);
+        File.WriteAllLines(Logs + "/stage2-floor-results.txt", results);
 
         camera = Object.FindFirstObjectByType<Camera>();
         if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             CaptureViews(camera, centerPoint, length);
-        Frame(camera, centerPoint, new Vector3(0.85f, 0.85f, -0.65f), length * 0.34f);
+        Frame(camera, centerPoint, new Vector3(0.85f, 0.85f, -0.65f), length * 0.32f);
 
         if (!EditorSceneManager.SaveScene(scene, Output))
             throw new InvalidOperationException("Could not save the final underground scene.");
@@ -208,12 +205,59 @@ public static class UndergroundBuilder
 
     private static Scene OpenReviewCopy()
     {
-        File.Copy(Logs + "/Base.unity", Review, true);
-        AssetDatabase.Refresh();
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Review) != null)
+            throw new InvalidOperationException("A previous underground review scene still exists: " + Review);
+        if (!AssetDatabase.CopyAsset(Output, Review))
+            throw new InvalidOperationException("Could not duplicate the existing underground scene.");
         return EditorSceneManager.OpenScene(Review);
     }
 
-    private static bool IsLanding(int column, int center) => Mathf.Abs(column - center) <= LandingWidth / 2;
+    private static float MapRow(float z, int oldLength, int newLength)
+    {
+        var source = (z + 0.5f) * newLength / oldLength;
+        return Mathf.Ceil(source - 0.0001f) - 0.5f;
+    }
+
+    private static void StretchExistingEdges(Transform floor, int oldLength, int newLength)
+    {
+        foreach (Transform wall in floor.Find("Walls"))
+        {
+            if (wall.name != "Stone parapet")
+                continue;
+            var position = wall.localPosition;
+            var scale = wall.localScale;
+            var row = Mathf.Round(position.z);
+            if (scale.z > 0.5f)
+            {
+                var near = MapRow(row - 0.5f, oldLength, newLength);
+                var far = MapRow(row + 0.5f, oldLength, newLength);
+                position.z = (near + far) * 0.5f;
+                scale.z = far - near;
+            }
+            else
+            {
+                var side = Mathf.Sign(position.z - row);
+                position.z = MapRow(row + side * 0.5f, oldLength, newLength) - side * scale.z * 0.5f;
+            }
+            wall.localPosition = position;
+            wall.localScale = scale;
+        }
+        var architecture = floor.Find("Architecture");
+        if (architecture != null)
+            architecture.localPosition += Vector3.forward * (Mathf.Floor(newLength * 0.5f) - 3);
+    }
+
+    private static int ChooseTile(Dictionary<Vector2Int, int> variants, Vector2Int cell,
+        System.Random random, int modelCount)
+    {
+        var left = variants.TryGetValue(cell + Vector2Int.left, out var a) ? a : -1;
+        var previous = variants.TryGetValue(cell + Vector2Int.down, out var b) ? b : -1;
+        var choice = random.Next(modelCount - (left < 0 ? 0 : 1) - (previous < 0 || previous == left ? 0 : 1));
+        for (var variant = 0; variant < modelCount; variant++)
+            if (variant != left && variant != previous && choice-- == 0)
+                return variant;
+        throw new InvalidOperationException("No floor variant was available.");
+    }
 
     private static Transform Group(Transform parent, string name)
     {
@@ -228,65 +272,53 @@ public static class UndergroundBuilder
             ?? throw new InvalidOperationException("Missing model: " + path);
     }
 
-    private static GameObject Place(GameObject model, Transform parent, string name, Vector3 center,
-        Quaternion rotation, Vector3 scale)
+    private sealed class FloorModel
     {
-        var placement = Group(parent, name);
-        placement.SetLocalPositionAndRotation(center, rotation);
-        placement.localScale = scale;
-        PrefabUtility.InstantiatePrefab(model, placement);
-        return placement.gameObject;
+        public GameObject Prefab;
+        public Bounds Bounds;
+        public string MaterialReport;
     }
 
-    private static void Tile(GameObject model, Transform parent, Vector3 bottom)
+    private static FloorModel ReadTile(Transform root, string name)
     {
-        var obj = Place(model, parent, $"Tile {bottom.x:g3}, {bottom.z:g3}", bottom, Quaternion.identity, Vector3.one);
-        var collider = obj.AddComponent<BoxCollider>();
-        collider.center = Vector3.up * 0.1f;
-        collider.size = new Vector3(1, 0.2f, 1);
-    }
-
-    private static void Block(Transform parent, string name, Vector3 center, Vector3 size, Material material)
-    {
-        var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        obj.name = name;
-        obj.transform.SetParent(parent, false);
-        obj.transform.localPosition = center;
-        obj.transform.localScale = size;
-        obj.GetComponent<MeshRenderer>().sharedMaterial = material;
-    }
-
-    private static void Flight(GameObject model, Transform parent, string name, Landing high)
-    {
-        // The imported stair descends along local +X and has integral side rails.
-        // Set rise and run independently to keep the risers below the player's 0.3 m step offset.
-        var world = new Vector3(high.Column - 7, high.Height - FlightHeight, high.Edge + FlightLength * 0.5f);
-        var obj = Place(model, parent, name, parent.InverseTransformPoint(world),
-            Quaternion.Euler(0, -90, 0), new Vector3(FlightLength, 2.5f, 3f / 0.8826f));
-        foreach (var filter in obj.GetComponentsInChildren<MeshFilter>())
-            if (filter.GetComponent<Collider>() == null)
-                filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
-    }
-
-    private static void DoubleArch(Transform parent, GameObject pier, GameObject wedge, GameObject key)
-    {
-        for (var x = -4; x <= 4; x += 4)
+        var prefab = Model(StageFloor + "Floor_" + name + ".fbx");
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+        try
         {
-            var obj = Place(pier, parent, "Arch pier", new Vector3(x, 1.44f, 3),
-                Quaternion.identity, new Vector3(0.56f, 2.88f, 0.65f));
-            obj.AddComponent<BoxCollider>().size = Vector3.one;
+            var renderers = instance.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var renderer in renderers)
+                bounds.Encapsulate(renderer.bounds);
+            var report = string.Join(", ", renderers.SelectMany(r => r.sharedMaterials).Distinct()
+                .Select(mat => $"{mat.name}, texture: {AssetDatabase.GetAssetPath(mat.mainTexture)}"));
+            return new FloorModel { Prefab = prefab, Bounds = bounds, MaterialReport = report };
         }
-
-        foreach (var x in new[] { -2f, 2f })
-        for (var segment = 0; segment <= 8; segment++)
+        finally
         {
-            var angle = segment * 22.5f;
-            var radial = Quaternion.Euler(0, 0, angle) * Vector3.right;
-            var position = new Vector3(x, 2.82f, 3) + radial * 2f;
-            var obj = Place(segment == 4 ? key : wedge, parent, "Arch stone", position,
-                Quaternion.Euler(0, 0, angle - 90), new Vector3(0.84f, 0.48f, 0.65f));
-            obj.AddComponent<BoxCollider>().size = Vector3.one;
+            Object.DestroyImmediate(instance);
         }
+    }
+
+    private static void Tile(FloorModel model, Transform parent, Vector3 surface)
+    {
+        var tile = Group(parent, $"Stage2 Tile {surface.x:g3}, {surface.z:g3}");
+        tile.localPosition = surface;
+        var mount = Group(tile, "Model");
+        var mesh = model.Bounds;
+        mount.localScale = new Vector3(1 / mesh.size.x, TileDepth / mesh.size.y, 1 / mesh.size.z);
+        mount.localPosition = -Vector3.Scale(new Vector3(mesh.center.x, mesh.max.y, mesh.center.z), mount.localScale);
+        PrefabUtility.InstantiatePrefab(model.Prefab, mount);
+        var collider = tile.gameObject.AddComponent<BoxCollider>();
+        collider.center = Vector3.down * (TileDepth * 0.5f);
+        collider.size = new Vector3(1, TileDepth, 1);
+    }
+
+    private static void MoveFlight(Transform flight, Landing high)
+    {
+        flight.position = new Vector3(high.Column - 7, high.Height - FlightHeight, high.Edge + FlightLength * 0.5f);
+        var scale = flight.localScale;
+        scale.x = FlightLength;
+        flight.localScale = scale;
     }
 
     private static IEnumerable<string> Validate(Scene scene, IEnumerable<Landing> flights, List<Vector3> route)
@@ -375,6 +407,9 @@ public static class UndergroundBuilder
             Object.DestroyImmediate(probe);
         }
 
+        if (passes != total || routePasses != 2)
+            throw new InvalidOperationException($"Underground traversal failed: {passes}/{total} stair directions, {routePasses}/2 routes.");
+
         return new[]
         {
             $"Mesh objects: {modelCount}; missing references: {missing}",
@@ -446,17 +481,17 @@ public static class UndergroundBuilder
     {
         camera.orthographic = true;
         camera.orthographicSize = size;
-        camera.transform.position = center + offset.normalized * 100;
+        camera.transform.position = center + offset.normalized * 150;
         camera.transform.rotation = Quaternion.LookRotation(-offset.normalized,
             Mathf.Abs(offset.normalized.y) > 0.999f ? Vector3.forward : Vector3.up);
-        camera.farClipPlane = 200;
+        camera.farClipPlane = 350;
     }
 
     private static void CaptureViews(Camera camera, Vector3 center, float length)
     {
         Frame(camera, center, new Vector3(0.85f, 0.85f, -0.65f), length * 0.34f);
         SaveImage(Capture(camera, 1440, 900), "01-overview");
-        Frame(camera, center, new Vector3(1, 0, 0), length * 0.27f);
+        Frame(camera, center, new Vector3(1, 0, 0), length * 0.24f);
         SaveImage(Capture(camera, 1440, 620), "02-side");
         var root = GameObject.Find("UNDERGROUND").transform;
         const int width = 480;
@@ -471,7 +506,7 @@ public static class UndergroundBuilder
             var bounds = colliders[0].bounds;
             foreach (var collider in colliders)
                 bounds.Encapsulate(collider.bounds);
-            Frame(camera, bounds.center, Vector3.up, 7.8f);
+            Frame(camera, bounds.center, Vector3.up, bounds.extents.z + 0.8f);
             var panel = Capture(camera, width, height);
             chart.SetPixels(i % 3 * width, (1 - i / 3) * height, width, height, panel.GetPixels());
             Object.DestroyImmediate(panel);
