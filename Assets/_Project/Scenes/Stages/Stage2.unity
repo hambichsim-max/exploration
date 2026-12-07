@@ -924,6 +924,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: S2_FloorNote
       objectReference: {fileID: 0}
+    - target: {fileID: 7531792057946232846, guid: b2bdea186f99a624c87d9c3ea0671c27, type: 3}
+      propertyPath: prompt
+      value: "E · 쪽지 줍기"
+      objectReference: {fileID: 0}
     - target: {fileID: 73792874446421592, guid: b2bdea186f99a624c87d9c3ea0671c27, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.6000004
