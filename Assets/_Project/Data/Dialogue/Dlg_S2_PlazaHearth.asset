@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_PlazaHearth
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uB450 \uBC88\uC9F8 \uD654\uB85C\uC57C. \uC4F0\uB7EC\uC838\uB3C4 \uC5EC\uAE30\uC11C
+      \uB2E4\uC2DC \uC77C\uC5B4\uC124 \uC218 \uC788\uC5B4."
+    image: {fileID: 0}
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uAD11\uC7A5 \uB05D \uAD00\uBB38\uC740 \uC555\uB825\uD310\uC73C\uB85C
+      \uC5F4\uB824. \uD654\uBB3C\uC744 \uBC00\uC5B4 \uC62C\uB824\uC57C \uD574."
+    image: {fileID: 0}
+  objectiveAfter: "\uD654\uBB3C\uC744 \uC555\uB825\uD310\uC5D0 \uC62C\uB824 \uACC4\uB2E8
+    \uAD00\uBB38 \uC5F4\uAE30"
+  startQuest: {fileID: 0}

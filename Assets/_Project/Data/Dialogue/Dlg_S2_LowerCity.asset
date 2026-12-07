@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_LowerCity
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uC5EC\uAE30\uAC00 \uD558\uCE35 \uB3C4\uC2DC\u2026"
+    image: {fileID: 0}
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uB354 \uAE4A\uC740 \uACF3\uC5D0 \uC9C4\uC9DC \uBD88\uAF43\uC774 \uC7A0\uB4E4\uC5B4
+      \uC788\uC5B4. \uAC00\uC790."
+    image: {fileID: 0}
+  objectiveAfter: "\uD558\uCE35 \uB3C4\uC2DC \uB3C4\uCC29"
+  startQuest: {fileID: 0}

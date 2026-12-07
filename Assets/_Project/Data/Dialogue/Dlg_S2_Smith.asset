@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_Smith
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uACF5\uBC29\uC9C0\uAE30"
+    portrait: {fileID: 0}
+    text: "\u2026\uBD88\uC744 \uB4E4\uACE0 \uC654\uAD6C\uBA3C. \uB9C8\uB2F9\uC758
+      \uBD84\uBC30\uAE30 \uB9D0\uC774\uC624."
+    image: {fileID: 0}
+  - speaker: "\uACF5\uBC29\uC9C0\uAE30"
+    portrait: {fileID: 0}
+    text: "\uB3CC\uB9AC\uB2E4 \uBCF4\uBA74 \uB538\uAE4D \uAC78\uB9AC\uB294 \uC790\uB9AC\uAC00
+      \uD558\uB098\uC529 \uC788\uC18C. \uB458 \uB2E4 \uAC78\uB9AC\uBA74 \uBD81\uCABD
+      \uB9C9\uC774\uAC00 \uB0B4\uB824\uAC00\uC9C0."
+    image: {fileID: 0}
+  - speaker: "\uACF5\uBC29\uC9C0\uAE30"
+    portrait: {fileID: 0}
+    text: "\uAD11\uC7A5 \uD654\uB85C\uAE4C\uC9C0\uB9CC \uAC00\uBA74 \uC228\uC744
+      \uB3CC\uB9B4 \uC218 \uC788\uC744 \uAC70\uC694."
+    image: {fileID: 0}
+  objectiveAfter: 
+  startQuest: {fileID: 0}
