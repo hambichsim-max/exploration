@@ -294,7 +294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: afd5d1a9d12b94040b28cf95c5389591, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestStep
-  quest: {fileID: 11400000, guid: cc159feafd3220640a381bbda36c9969, type: 2}
+  quest: {fileID: 0}
   objectiveId: cargo
   amount: 1
 --- !u!114 &4546253757307839646
@@ -309,7 +309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46ee2cf3a2c907f448346234f51923f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestGate
-  quest: {fileID: 11400000, guid: cc159feafd3220640a381bbda36c9969, type: 2}
+  quest: {fileID: 0}
   outline: 1
   outlineOnlyWhenUsable: 0
   outlineColor: {r: 3.2, g: 1.7, b: 0.35, a: 1}

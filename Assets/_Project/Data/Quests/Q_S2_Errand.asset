@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bedf50d7c10cf244a3e291e032237f7, type: 3}
+  m_Name: Q_S2_Errand
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Quest.QuestData
+  id: 
+  title: "\uC774\uB808\uC758 \uBD80\uD0C1"
+  sequential: 1
+  objectives:
+  - id: collect
+    text: "\uBD81\uCABD \uD68C\uB791\uC5D0\uC11C \uB4F1\uBD88 \uC0C1\uC790 \uCC3E\uAE30"
+    required: 1
+  - id: deliver
+    text: "\uC774\uB808\uC758 \uAC8C\uC2DC\uD310\uC5D0 \uB4F1\uBD88 \uC0C1\uC790
+      \uB193\uAE30"
+    required: 1

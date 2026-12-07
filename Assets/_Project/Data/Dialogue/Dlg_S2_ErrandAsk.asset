@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_ErrandAsk
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uC774\uB808"
+    portrait: {fileID: 0}
+    text: "\uBD88\uBE5B\uC774\uB2E4\u2026! \uAC70\uAE30, \uC0AC\uB78C \uB9DE\uC9C0?"
+    image: {fileID: 0}
+  - speaker: "\uC774\uB808"
+    portrait: {fileID: 0}
+    text: "\uBD80\uD0C1 \uD558\uB098\uB9CC \uB4E4\uC5B4\uC918. \uBD81\uCABD \uD68C\uB791\uC5D0
+      \uC6B0\uB9AC \uC9D1 \uB4F1\uBD88 \uC0C1\uC790\uB97C \uB450\uACE0 \uC654\uC5B4."
+    image: {fileID: 0}
+  - speaker: "\uC774\uB808"
+    portrait: {fileID: 0}
+    text: "\uAC00\uC838\uB2E4 \uC774 \uAC8C\uC2DC\uD310 \uC606\uC5D0 \uB194 \uC918.
+      \uB09C \uC5EC\uAE30\uC11C \uBABB \uC6C0\uC9C1\uC5EC."
+    image: {fileID: 0}
+  objectiveAfter: 
+  startQuest: {fileID: 11400000, guid: 8fd0e49d1ec21944680fd1f7c6276818, type: 2}

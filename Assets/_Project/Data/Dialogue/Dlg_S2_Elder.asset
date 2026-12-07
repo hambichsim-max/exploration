@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_Elder
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uB178\uC778"
+    portrait: {fileID: 0}
+    text: "\u2026\uC544\uB4E4\uC774 \uC800\uB807\uAC8C \uAD73\uC5B4 \uBC84\uB838\uC18C."
+    image: {fileID: 0}
+  - speaker: "\uB178\uC778"
+    portrait: {fileID: 0}
+    text: "\uAE4A\uC740 \uACF3\uC758 \uD654\uB85C\uAC00 \uB2E4\uC2DC \uCF1C\uC9C0\uBA74
+      \uD480\uB9B4\uC9C0\uB3C4 \uBAA8\uB974\uC9C0."
+    image: {fileID: 0}
+  objectiveAfter: 
+  startQuest: {fileID: 0}
