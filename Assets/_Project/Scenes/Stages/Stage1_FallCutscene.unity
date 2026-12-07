@@ -26967,7 +26967,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 594cad13622d2484b9db2c251b5101f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Core.SceneLoader
-  sceneName: 
+  sceneName: Stage2
   delay: 0
 --- !u!114 &635760620
 MonoBehaviour:

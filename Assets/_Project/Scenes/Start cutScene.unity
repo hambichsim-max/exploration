@@ -1040,7 +1040,10 @@ MonoBehaviour:
   bubbleOffset: {x: 60, y: 0}
   bubbleY: -350
   teaserDelay: 0.6
-  hintGroup: {fileID: 1415808882}
+  hintGroup: {fileID: 0}
+  hintText: {fileID: 0}
+  nextHint: "\uBE5B\uB098\uB294 \uB2E4\uC74C \uBCBD\uD654\uB85C \uBD88\uBE5B\uC744
+    \uC62E\uACA8 \uBCF4\uC138\uC694"
   background: {fileID: 765004414}
   backgroundStart: {r: 0.62, g: 0.6, b: 0.58, a: 1}
   backgroundEnd: {r: 1, g: 0.8, b: 0.6, a: 1}
@@ -1050,7 +1053,7 @@ MonoBehaviour:
   finaleText: "\uC78A\uACE0 \uC788\uB358 \uAE30\uC5B5\uC774\n\uBD88\uBE5B \uC18D\uC5D0\uC11C
     \uB418\uC0B4\uC544\uB0A9\uB2C8\uB2E4"
   finaleBubblePos: {x: 60, y: -350}
-  finaleSpacing: 880
+  finaleGap: 110
   finaleDelay: 3.2
   nextSceneName: Stage1
   nextSceneDelay: 6
@@ -2306,7 +2309,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!225 &1415808882
 CanvasGroup:
   m_ObjectHideFlags: 0

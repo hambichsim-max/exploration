@@ -1,0 +1,165 @@
+# Blender background script: Stage 2 NPC variants.
+#  1) recoloured base textures (clothing hue/value shift, skin tones kept)
+#  2) unit-sized accessory meshes (fitted to each head/neck in Unity)
+# Usage: blender -b -P s2_npcs.py -- <project Assets/_Project dir> <out dir>
+import bpy, bmesh, math, sys, os
+import numpy as np
+from mathutils import Vector
+
+args = sys.argv[sys.argv.index("--") + 1:]
+proj, out = args[0], args[1]
+os.makedirs(out, exist_ok=True)
+
+# ---------- textures ----------
+def rgb_to_hsv(c):
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    mx = np.max(c[..., :3], axis=-1); mn = np.min(c[..., :3], axis=-1); d = mx - mn
+    h = np.zeros_like(mx)
+    m = d > 1e-6
+    rc = np.where(m, (mx - r) / np.where(m, d, 1), 0)
+    gc = np.where(m, (mx - g) / np.where(m, d, 1), 0)
+    bc = np.where(m, (mx - b) / np.where(m, d, 1), 0)
+    h = np.where(r == mx, bc - gc, np.where(g == mx, 2.0 + rc - bc, 4.0 + gc - rc))
+    h = np.where(m, (h / 6.0) % 1.0, 0)
+    s = np.where(mx > 1e-6, d / np.where(mx > 1e-6, mx, 1), 0)
+    return h, s, mx
+
+def hsv_to_rgb(h, s, v):
+    i = np.floor(h * 6.0).astype(int) % 6
+    f = h * 6.0 - np.floor(h * 6.0)
+    p = v * (1 - s); q = v * (1 - s * f); t = v * (1 - s * (1 - f))
+    r = np.choose(i, [v, q, p, p, t, v]); g = np.choose(i, [t, v, v, q, p, p]); b = np.choose(i, [p, p, t, v, v, q])
+    return np.stack([r, g, b], axis=-1)
+
+def recolor(src, dst, hue=0.0, sat=1.0, val=1.0, soot=0.0, warm=0.0):
+    img = bpy.data.images.load(src)
+    w, hgt = img.size
+    px = np.empty(w * hgt * 4, dtype=np.float32); img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)
+    h, s, v = rgb_to_hsv(px)
+    # skin and hair-ish tones: orange hues with mid saturation and decent value -> keep
+    skin = (((h < 0.14) | (h > 0.95)) & (s > 0.12) & (s < 0.85) & (v > 0.55))
+    k = np.where(skin, 0.0, 1.0)
+    h2 = (h + hue * k) % 1.0
+    s2 = np.clip(s * (1 + (sat - 1) * k), 0, 1)
+    v2 = np.clip(v * (1 + (val - 1) * k), 0, 1)
+    rgb = hsv_to_rgb(h2, s2, v2)
+    if soot > 0:   # grimy darkening on dark clothing areas
+        dark = (v2 < 0.5) & ~skin
+        rgb[dark] *= (1 - soot)
+    if warm != 0:
+        rgb[..., 0] = np.clip(rgb[..., 0] * (1 + warm), 0, 1)
+        rgb[..., 2] = np.clip(rgb[..., 2] * (1 - warm), 0, 1)
+    px[:, :3] = rgb
+    out_img = bpy.data.images.new(os.path.basename(dst), w, hgt, alpha=True)
+    out_img.pixels.foreach_set(px.ravel())
+    out_img.filepath_raw = dst; out_img.file_format = 'PNG'; out_img.save()
+    print("TEX", dst, w, hgt, "skin%", round(float(skin.mean()) * 100, 1))
+
+C = os.path.join(proj, "Art", "Characters")
+T = lambda n: os.path.join(C, n, "Textures", n + "_BaseColor.png")
+recolor(T("NPC_Roen"),  os.path.join(out, "S2_NPC_Survivor_BaseColor.png"), hue=0.0,  sat=0.55, val=0.78, soot=0.25)
+recolor(T("NPC_Mari"),  os.path.join(out, "S2_NPC_Ire_BaseColor.png"),      hue=-0.07, sat=1.2,  val=0.92)
+recolor(T("NPC_Elder"), os.path.join(out, "S2_NPC_Elder_BaseColor.png"),    hue=0.0,  sat=0.35, val=1.02)
+recolor(T("NPC_Evan"),  os.path.join(out, "S2_NPC_Smith_BaseColor.png"),    hue=-0.05, sat=0.8, val=0.72, soot=0.3, warm=0.06)
+recolor(T("Player"),    os.path.join(out, "S2_NPC_Son_BaseColor.png"),      hue=0.0,  sat=0.45, val=0.92)
+
+# ---------- accessories (unit sized: head width = 1, origin at attach point, +Y up in Unity, front -Z) ----------
+for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+MATS = {}
+def mat(n, rgb):
+    if n not in MATS:
+        m = bpy.data.materials.new(n); m.diffuse_color = (*rgb, 1); MATS[n] = m
+    return MATS[n]
+PARTS = []
+def add(me, m, loc=(0, 0, 0), rot=(0, 0, 0)):
+    o = bpy.data.objects.new("p", me); bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot; o.data.materials.append(m); PARTS.append(o); return o
+def cone(r1, r2, d, loc, m, rot=(0, 0, 0), seg=20):
+    me = bpy.data.meshes.new("c"); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r1, radius2=r2, depth=d); bm.to_mesh(me); bm.free()
+    return add(me, m, loc, rot)
+def sphere(r, loc, m, scale=(1, 1, 1), half=False):
+    me = bpy.data.meshes.new("s"); bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=10, radius=r)
+    if half:
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context='VERTS')
+    for v in bm.verts: v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
+    bm.to_mesh(me); bm.free(); return add(me, m, loc)
+def torus(R, r, loc, m, rot=(0, 0, 0), seg=24, ring=8, sy=1.0):
+    me = bpy.data.meshes.new("t"); bm = bmesh.new(); rows = []
+    for i in range(seg):
+        a = 2 * math.pi * i / seg; row = []
+        for j in range(ring):
+            b = 2 * math.pi * j / ring
+            row.append(bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a) * sy, r * math.sin(b))))
+        rows.append(row)
+    for i in range(seg):
+        for j in range(ring):
+            bm.faces.new((rows[i][j], rows[(i + 1) % seg][j], rows[(i + 1) % seg][(j + 1) % ring], rows[i][(j + 1) % ring]))
+    bm.to_mesh(me); bm.free(); return add(me, m, loc, rot)
+def box(size, loc, m, rot=(0, 0, 0)):
+    me = bpy.data.meshes.new("b"); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    bm.to_mesh(me); bm.free(); return add(me, m, loc, rot)
+
+def export(name):
+    global PARTS
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in PARTS: o.select_set(True)
+    bpy.context.view_layer.objects.active = PARTS[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name
+    slot = [s.material.name for s in o.material_slots]; pm = [slot[p.material_index] for p in o.data.polygons]
+    names = list(dict.fromkeys(slot)); o.data.materials.clear()
+    for n in names: o.data.materials.append(bpy.data.materials[n])
+    for p, n in zip(o.data.polygons, pm): p.material_index = names.index(n)
+    o.rotation_euler = (0, 0, math.pi); bpy.ops.object.transform_apply(rotation=True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
+    for p in o.data.polygons: p.use_smooth = True
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out, name + ".fbx"), use_selection=True, object_types={'MESH'},
+                             axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True,
+                             mesh_smooth_type='FACE', add_leaf_bones=False)
+    print("ACC", name, names)
+    bpy.data.objects.remove(o, do_unlink=True); PARTS = []
+
+CLOTH_GREY = mat("S2N_ClothGrey", (0.35, 0.33, 0.3)); CLOTH_RED = mat("S2N_ClothRed", (0.45, 0.12, 0.08))
+CLOTH_TEAL = mat("S2N_ClothTeal", (0.1, 0.32, 0.3)); LEATHER = mat("S2N_Leather", (0.22, 0.13, 0.07))
+FELT = mat("S2N_Felt", (0.2, 0.18, 0.16)); METAL = mat("S2N_Metal", (0.3, 0.28, 0.25)); LENS = mat("S2N_Lens", (0.9, 0.55, 0.2))
+
+# Survivor: ragged neck scarf (attach = neck centre)
+torus(0.42, 0.13, (0, 0, 0), CLOTH_GREY, seg=20, ring=8, sy=0.9)
+box((0.22, 0.08, 0.45), (0.18, -0.4, -0.25), CLOTH_GREY, rot=(0.25, 0.1, 0.15))
+box((0.18, 0.07, 0.36), (-0.05, -0.42, -0.2), CLOTH_GREY, rot=(0.2, -0.05, -0.1))
+export("S2_Acc_SurvivorScarf")
+
+# Ire: tied headband with knot tails (attach = head centre at brow height)
+torus(0.52, 0.06, (0, 0, 0), CLOTH_RED, seg=28, ring=6, sy=1.08)
+sphere(0.09, (0.0, 0.56, 0.0), CLOTH_RED)
+box((0.12, 0.04, 0.4), (0.08, 0.6, -0.22), CLOTH_RED, rot=(0.3, 0.2, 0.3))
+box((0.12, 0.04, 0.34), (-0.08, 0.6, -0.2), CLOTH_RED, rot=(0.3, -0.2, -0.3))
+export("S2_Acc_IreHeadband")
+
+# Elder: felt skullcap with a rolled brim and a small top knot (attach = crown)
+sphere(0.54, (0, 0, 0), FELT, scale=(1, 1.05, 0.7), half=True)
+torus(0.54, 0.07, (0, 0, 0.02), LEATHER, seg=28, ring=6, sy=1.05)
+cone(0.07, 0.03, 0.12, (0, 0, 0.42), FELT, seg=8)
+export("S2_Acc_ElderCap")
+
+# Smith: goggles pushed up on the forehead with a strap (attach = head centre at brow height)
+torus(0.53, 0.05, (0, 0, 0), LEATHER, seg=28, ring=6, sy=1.08)
+for x in (-0.17, 0.17):
+    cone(0.13, 0.13, 0.12, (x, -0.55, 0.03), METAL, rot=(math.pi / 2, 0, 0), seg=14)
+    cone(0.1, 0.1, 0.02, (x, -0.62, 0.03), LENS, rot=(math.pi / 2, 0, 0), seg=14)
+box((0.1, 0.06, 0.05), (0, -0.56, 0.03), METAL)
+export("S2_Acc_SmithGoggles")
+
+# Son: flat newsboy cap with a peak (attach = crown)
+sphere(0.56, (0, 0, 0), CLOTH_TEAL, scale=(1.02, 1.08, 0.55), half=True)
+cone(0.5, 0.52, 0.05, (0, 0, 0.0), CLOTH_TEAL, seg=24)
+box((0.62, 0.32, 0.035), (0, -0.55, 0.0), CLOTH_TEAL, rot=(-0.15, 0, 0))
+cone(0.05, 0.05, 0.04, (0, 0, 0.32), LEATHER, seg=8)
+export("S2_Acc_SonCap")
+print("ALL DONE")

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224c96050be54239b036b3a3bba348b9, type: 3}
+  m_Name: Dlg_S2_HearthGuide
+  m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
+  lines:
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uC800\uAE30 \uBD10, \uD654\uB85C \uD14C\uB450\uB9AC\uAC00 \uBE5B\uB098\uACE0
+      \uC788\uC5B4. \uAD6C\uC5ED\uC744 \uD558\uB098 \uC9C0\uB0A0 \uB54C\uB9C8\uB2E4
+      \uC774\uB7F0 \uD654\uB85C\uAC00 \uAE68\uC5B4\uB098."
+    image: {fileID: 0}
+  - speaker: "\uBD88\uAF43"
+    portrait: {fileID: 21300000, guid: b285c307b750f4e488ae231b2eaedb28, type: 3}
+    text: "\uBD88\uC744 \uBD99\uC5EC \uB450\uBA74 \uACC1\uC5D0\uC11C \uB0B4 \uBD88\uC774
+      \uB2E4\uC2DC \uCC28\uC624\uB974\uACE0, \uC4F0\uB7EC\uC838\uB3C4 \uAC70\uAE30\uC11C
+      \uB2E4\uC2DC \uC2DC\uC791\uD560 \uC218 \uC788\uC5B4."
+    image: {fileID: 0}
+  objectiveAfter: "\uBE5B\uB098\uB294 \uD654\uB85C\uC5D0 \uBD88 \uBD99\uC774\uACE0
+    B2 \uD558\uC5ED\uC7A5\uC73C\uB85C"
+  startQuest: {fileID: 0}

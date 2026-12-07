@@ -126,10 +126,16 @@ namespace BelowTheFlame.Dialogue
         /// <summary>화자 머리 높이: 렌더러 범위 위쪽에서 조금 내려온 곳.</summary>
         private static Vector3 HeadPoint(Transform who)
         {
-            var rs = who.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return who.position + Vector3.up * 1.5f;
-            var b = rs[0].bounds;
-            foreach (var r in rs) b.Encapsulate(r.bounds);
+            // 보이는 몸체만 센다: 꺼진 렌더러, 파티클(꺼져 있으면 범위가 원점), 외곽선 껍질은 뺀다
+            bool any = false;
+            Bounds b = default;
+            foreach (var r in who.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r.name.StartsWith("_Outline")) continue;
+                if (!any) { b = r.bounds; any = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (!any) return who.position + Vector3.up * 1.5f;
             float h = b.size.y;
             return new Vector3(who.position.x, b.max.y - Mathf.Min(0.22f, h * 0.14f), who.position.z);
         }

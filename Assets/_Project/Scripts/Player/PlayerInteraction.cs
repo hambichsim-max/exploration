@@ -80,6 +80,7 @@ namespace BelowTheFlame.Player
 
         private string currentPrompt;
         private readonly RaycastHit[] rayHits = new RaycastHit[8];
+        private const int IgnoreRaycastLayer = 2;
         private Component highlighted;
         private Renderer[] highlightedRenderers;
         private MaterialPropertyBlock mpb;
@@ -169,6 +170,8 @@ namespace BelowTheFlame.Player
             for (int i = 0; i < n; i++)
             {
                 if (rayHits[i].collider.transform.IsChildOf(transform)) continue;
+                // 투명벽(Ignore Raycast 레이어)은 몸만 막고 조준은 막지 않는다
+                if (rayHits[i].collider.gameObject.layer == IgnoreRaycastLayer) continue;
                 if (rayHits[i].distance < behind) continue;
                 if (rayHits[i].distance < bestDist) { bestDist = rayHits[i].distance; best = rayHits[i]; }
             }

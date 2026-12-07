@@ -17,9 +17,9 @@ MonoBehaviour:
   sequential: 1
   objectives:
   - id: collect
-    text: "\uBD81\uCABD \uD68C\uB791\uC5D0\uC11C \uB4F1\uBD88 \uC0C1\uC790 \uCC3E\uAE30"
+    text: "\uBD81\uCABD \uD68C\uB791\uC5D0\uC11C \uC911\uC694 \uBB38\uC11C \uCC3E\uAE30"
     required: 1
   - id: deliver
-    text: "\uC774\uB808\uC758 \uAC8C\uC2DC\uD310\uC5D0 \uB4F1\uBD88 \uC0C1\uC790
+    text: "\uC774\uB808\uC758 \uAC8C\uC2DC\uD310\uC5D0 \uC911\uC694 \uBB38\uC11C
       \uB193\uAE30"
     required: 1

@@ -121,7 +121,7 @@ namespace BelowTheFlame.UI
             get
             {
                 var box = DialogueBox.Instance;
-                return box != null && box.IsPlaying ? aboveDialogueY : aloneY;
+                return box != null && box.IsPanelVisible ? aboveDialogueY : aloneY;
             }
         }
 

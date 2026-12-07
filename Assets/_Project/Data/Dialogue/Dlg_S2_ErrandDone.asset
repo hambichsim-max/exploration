@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speaker: "\uC774\uB808"
     portrait: {fileID: 0}
-    text: "\uACE0\uB9C8\uC6CC! \uC774\uAC78\uB85C \uD55C\uB3D9\uC548\uC740 \uBC84\uD2F8
-      \uC218 \uC788\uACA0\uC5B4."
+    text: "\uACE0\uB9C8\uC6CC! \uC774\uAC8C \uC5C6\uC5C8\uC73C\uBA74 \uC6B0\uB9AC
+      \uC9D1 \uAE30\uB85D\uC774 \uB2E4 \uC0AC\uB77C\uC9C8 \uBED4\uD588\uC5B4."
     image: {fileID: 0}
   - speaker: "\uC774\uB808"
     portrait: {fileID: 0}
