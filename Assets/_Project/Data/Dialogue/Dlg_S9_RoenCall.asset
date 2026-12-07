@@ -14,23 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
   lines:
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC5EC\uAE30\uC57C!"
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC5EC\uAE30\uAE4C\uC9C0 \uC628 \uAC78 \uBCF4\uBA74 \uB0B4\uB824\uAC00\uACE0
       \uC2F6\uC740 \uAC70\uC9C0??"
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uBBF8\uB9AC \uB9D0\uC774\uB77C\uB3C4 \uD574\uC8FC\uC9C0. \uADF8\uB7FC
       \uC774\uB807\uAC8C \uAE09\uD558\uAC8C \uC548 \uB0B4\uB824\uAC00\uB3C4 \uB420
       \uD150\uB370."
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC800 \uC544\uB798 \uD654\uBB3C \uD50C\uB7AB\uD3FC\uC774 \uBCF4\uC774\uC9C0?"
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC800\uAC78 \uD0C0\uBA74 \uC9C0\uC0C1\uC73C\uB85C \uB0B4\uB824\uAC08
       \uC218 \uC788\uC5B4!"
+    image: {fileID: 0}
   objectiveAfter: 
   startQuest: {fileID: 0}

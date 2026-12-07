@@ -14,24 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: BelowTheFlame::BelowTheFlame.Dialogue.DialogueData
   lines:
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC0B4\uC558\uB2E4\u2026\u2026 \uC815\uB9D0\uB85C."
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uADF8 \uBD88\uAF43 \uB300\uCCB4 \uBB50\uC57C? \uC5B4\uB514\uC11C \uC5BB\uC740
       \uAC70\uC57C?"
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\u2026\u2026\uB9D0\uC744 \uBABB \uD558\uB294\uAD6C\uB098."
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC5EC\uAE30\uB294 \uCC38 \uC0B4\uAE30 \uD3B8\uD55C\uB370 \uD798\uB4E4\uC5B4."
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC2E0\uC758 \uB9D0\uC744 \uC548 \uB4E4\uC73C\uBA74 \uC774\uB807\uAC8C
       \uB418\uC5B4\uBC84\uB9AC\uB2C8."
+    image: {fileID: 0}
   - speaker: "\uB85C\uC5D4"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 9b301bf34ce71c04b8670a3d2b7fd1f2, type: 3}
     text: "\uC0B4\uB824\uC918\uC11C \uC815\uB9D0 \uACE0\uB9C8\uC6CC."
+    image: {fileID: 0}
   objectiveAfter: 
   startQuest: {fileID: 0}
