@@ -61,6 +61,8 @@ namespace BelowTheFlame.Player
         [SerializeField] private Transform[] dropPoints = new Transform[0];
         [Tooltip("이 거리(m, 수평)보다 플레이어에 가까운 자리는 고르지 않는다 (발과 겹침 방지)")]
         [SerializeField, Min(0f)] private float minPlayerDistance = 0.6f;
+        [Tooltip("이 거리(m, 수평)보다 먼 자리는 손이 안 닿으므로 고르지 않는다 (없으면 발 앞 바닥을 찾는다)")]
+        [SerializeField, Min(0f)] private float maxReachDistance = 1.0f;
 
         [Header("망치 내려두기: 자리가 없을 때 쓰는 값 (발 앞 바닥을 찾아본다)")]
         [Tooltip("발 앞 몇 m에 내려둘지 (플레이어 정면 기준)")]
@@ -165,7 +167,7 @@ namespace BelowTheFlame.Player
 
         private void OnDisable()
         {
-            if (busy) { busy = false; busyCount = Mathf.Max(0, busyCount - 1); }
+            EndBusy();
         }
 
         private void Start()
@@ -201,6 +203,7 @@ namespace BelowTheFlame.Player
         {
             busy = true;
             busyCount++;
+            PlayerInputReader.Lock();   // 연출 동안 플레이어 조작을 받지 않는다
             var prev = Loadout;
 
             // 1) 화물선 바닥에 발이 닿을 때까지 (공중에서 대화 범위에 들어와도 기다린다)
@@ -208,41 +211,155 @@ namespace BelowTheFlame.Player
                 yield return null;
             if (settleDelay > 0f) yield return new WaitForSeconds(settleDelay);
 
-            // 2) 망치: 손에서 살짝 들어 올렸다가 정해 둔 자리에 눕힌다
+            var ik = EnsureIK();
+
+            // 2) 망치: 무릎을 굽혀 몸을 낮추고, 손에 쥔 채로 바닥 자리까지 가져가 눕힌 뒤 일어선다
             if (hammer != null)
             {
                 Transform parent;
                 Vector3 pos;
                 Quaternion rot;
                 if (!FindDropPointPose(out parent, out pos, out rot)) FindDropPose(out parent, out pos, out rot);
-                ReleaseConstraints(hammer);
-                hammer.SetParent(parent, true);
-                yield return MoveWorld(hammer, pos, rot, hammerMoveTime, 0.35f);
-                DouseHammerFlame();   // 바닥에 놓는 순간 망치 머리 불꽃이 꺼진다
+                if (ik != null && rightHand != null && hammer.IsChildOf(rightHand))
+                    yield return PlaceHammerByHand(ik, parent, pos, rot);
+                else
+                {
+                    ReleaseConstraints(hammer);
+                    hammer.SetParent(parent, true);
+                    yield return MoveWorld(hammer, pos, rot, hammerMoveTime, 0.35f);
+                    DouseHammerFlame();   // 바닥에 놓는 순간 망치 머리 불꽃이 꺼진다
+                }
             }
             if (betweenDelay > 0f) yield return new WaitForSeconds(betweenDelay);
 
-            // 3) 등 횃불 → 오른손
+            // 3) 등 횃불: 오른손을 뒤로 뻗어 잡고, 손을 앞으로 가져오며 쥔다
             if (torch != null && (handSocket != null || rightHand != null))
             {
-                ReleaseConstraints(torch);
-                if (handSocket != null)
-                {
-                    torch.SetParent(handSocket, true);
-                    yield return MoveLocal(torch, Vector3.zero, Quaternion.identity, torchMoveTime);
-                }
+                Transform grip = handSocket != null ? handSocket : rightHand;
+                Vector3 gripPos = handSocket != null ? Vector3.zero : handLocalPosition;
+                Quaternion gripRot = handSocket != null ? Quaternion.identity : Quaternion.Euler(handLocalEuler);
+                if (ik != null) yield return TakeTorchByHand(ik, grip, gripPos, gripRot);
                 else
                 {
-                    torch.SetParent(rightHand, true);
-                    yield return MoveLocal(torch, handLocalPosition, Quaternion.Euler(handLocalEuler), torchMoveTime);
+                    ReleaseConstraints(torch);
+                    torch.SetParent(grip, true);
+                    yield return MoveLocal(torch, gripPos, gripRot, torchMoveTime);
                 }
             }
+            if (ik != null) ik.Clear();
             Loadout = GearLoadout.TorchInHand;
             SetAnimatorFlag(true);
             if (endHold > 0f) yield return new WaitForSeconds(endHold);
+            EndBusy();
+            LoadoutChanged?.Invoke(prev, Loadout);
+        }
+
+        private void EndBusy()
+        {
+            if (!busy) return;
             busy = false;
             busyCount = Mathf.Max(0, busyCount - 1);
-            LoadoutChanged?.Invoke(prev, Loadout);
+            PlayerInputReader.Unlock();
+        }
+
+        private PlayerGearIK EnsureIK()
+        {
+            if (animator == null || !animator.isHuman) return null;
+            var ik = animator.GetComponent<PlayerGearIK>();
+            return ik != null ? ik : animator.gameObject.AddComponent<PlayerGearIK>();
+        }
+
+        // 망치를 쥔 손이 어디에 있어야 망치가 눕힌 자리(pos, rot)에 오는지 계산해 그 손 위치로 IK를 건다.
+        // 손이 닿는 만큼 몸이 내려가고, 남은 짧은 거리만 놓으면서 맞춘다.
+        private IEnumerator PlaceHammerByHand(PlayerGearIK ik, Transform parent, Vector3 pos, Quaternion rot)
+        {
+            ReleaseConstraints(hammer);
+            Matrix4x4 handInHammer = hammer.worldToLocalMatrix * rightHand.localToWorldMatrix;
+            Matrix4x4 goal = Matrix4x4.TRS(pos, rot, hammer.lossyScale) * handInHammer;
+            Vector3 goalPos = goal.GetColumn(3);
+            Quaternion goalRot = Quaternion.LookRotation(goal.GetColumn(2), goal.GetColumn(1));
+            ik.HandPos = goalPos;
+            ik.HandRot = goalRot;
+            ik.LookPos = pos;
+
+            float down = hammerMoveTime * 0.55f, up = hammerMoveTime * 0.45f;
+            for (float e = 0f; e < down; e += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, e / down);
+                ik.Crouch = k;
+                ik.HandWeight = k;
+                ik.HandRotWeight = k;
+                ik.LookWeight = 0.8f * k;
+                yield return null;
+            }
+            ik.Crouch = ik.HandWeight = ik.HandRotWeight = 1f;
+            yield return null;   // IK가 한 번 더 적용된 손 위치에서 놓는다
+
+            // 손을 놓는다: 망치는 바닥 자리에 남고 (못 닿은 만큼만 짧게 맞춘다) 불꽃이 꺼진다
+            hammer.SetParent(parent, true);
+            yield return MoveWorld(hammer, pos, rot, 0.12f, 0f);
+            DouseHammerFlame();
+            yield return new WaitForSeconds(0.15f);
+
+            for (float e = 0f; e < up; e += Time.deltaTime)
+            {
+                float k = 1f - Mathf.SmoothStep(0f, 1f, e / up);
+                ik.Crouch = k;
+                ik.HandWeight = k;
+                ik.HandRotWeight = k;
+                ik.LookWeight = 0.8f * k;
+                yield return null;
+            }
+            ik.Clear();
+        }
+
+        // 오른손을 횃불 손잡이까지 뻗었다가(손 회전은 애니메이션 그대로), 잡는 순간 손에 붙이고
+        // IK를 풀어 손이 원래 자세로 돌아오는 동안 횃불을 쥔 자리(grip)로 맞춘다.
+        private IEnumerator TakeTorchByHand(PlayerGearIK ik, Transform grip, Vector3 gripPos, Quaternion gripRot)
+        {
+            float reach = torchMoveTime * 0.45f, bring = torchMoveTime * 0.55f;
+            ik.HandRotWeight = 0f;
+            for (float e = 0f; e < reach; e += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, e / reach);
+                ik.HandPos = TorchGrabPoint();
+                ik.HandWeight = k;
+                ik.LookPos = ik.HandPos;
+                ik.LookWeight = 0.35f * k;
+                yield return null;
+            }
+            ik.HandWeight = 1f;
+            yield return null;
+
+            ReleaseConstraints(torch);
+            torch.SetParent(grip, true);
+            Vector3 p0 = torch.localPosition;
+            Quaternion r0 = torch.localRotation;
+            for (float e = 0f; e < bring; e += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, e / bring);
+                ik.HandWeight = 1f - k;
+                ik.LookWeight = 0.35f * (1f - k);
+                torch.localPosition = Vector3.Lerp(p0, gripPos, k);
+                torch.localRotation = Quaternion.Slerp(r0, gripRot, k);
+                yield return null;
+            }
+            torch.localPosition = gripPos;
+            torch.localRotation = gripRot;
+            ik.Clear();
+        }
+
+        // 손이 잡을 곳: 횃불 메시의 가운데 (없으면 횃불 기준점)
+        private Vector3 TorchGrabPoint()
+        {
+            bool any = false;
+            var b = new Bounds();
+            foreach (var r in torch.GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            return any ? b.center : torch.position;
         }
 
         // 발(캐릭터 컨트롤러 바닥) 바로 아래가 landingFloor(또는 그 자식)인지
@@ -269,7 +386,8 @@ namespace BelowTheFlame.Player
             Transform fallback = null;
             foreach (var p in order)
             {
-                if (Flat(p.position - me).magnitude < minPlayerDistance) continue;
+                float d = Flat(p.position - me).magnitude;
+                if (d < minPlayerDistance || d > maxReachDistance) continue;
                 if (fallback == null) fallback = p;
                 Vector3 pp; Quaternion pr;
                 RestPose(p, out pp, out pr);
