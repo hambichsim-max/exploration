@@ -123,9 +123,13 @@ namespace BelowTheFlame.Dialogue
             StartCoroutine(PlayRoutine(data, onFinished));
         }
 
+        /// <summary>지금 보여 주는 대화 (없으면 null). 연출 스크립트가 특정 대화가 뜨는 순간을 알 때 쓴다.</summary>
+        public DialogueData Current { get; private set; }
+
         private IEnumerator PlayRoutine(DialogueData data, Action onFinished)
         {
             IsPlaying = true;
+            Current = data;
             var gm = GameManager.Instance;
             gm?.SetState(GameState.Dialogue);
 
@@ -177,6 +181,7 @@ namespace BelowTheFlame.Dialogue
 
             if (gm != null && gm.State == GameState.Dialogue) gm.SetState(GameState.Playing);
             IsPlaying = false;
+            Current = null;
             onFinished?.Invoke();
         }
 

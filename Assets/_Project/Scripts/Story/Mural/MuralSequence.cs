@@ -45,10 +45,17 @@ namespace BelowTheFlame.Story.Mural
         [Tooltip("말풍선 높이 (화면 기준)")]
         public float bubbleY = -350f;
         [Tooltip("말풍선이 뜬 뒤 다음 벽화가 나타나기까지")]
-        public float teaserDelay = 1.4f;
+        public float teaserDelay = 0.6f;
 
         [Header("안내 문구")]
         public CanvasGroup hintGroup;
+        [Tooltip("비워 두면 hintGroup 오브젝트의 TMP를 쓴다")]
+        public TMP_Text hintText;
+        [Tooltip("다음 벽화가 나타나 기다리는 동안 보여 줄 문구")]
+        [TextArea(1, 3)] public string nextHint = "빛나는 다음 벽화로 불빛을 옮겨 보세요";
+
+        private bool startHintShowing;
+        private Coroutine hintRoutine;
 
         [Header("피날레")]
         public Image background;
@@ -93,7 +100,12 @@ namespace BelowTheFlame.Story.Mural
             }
             CurrentIndex = 0;
             strip.anchoredPosition = new Vector2(PageX(0), 0f);
-            if (hintGroup != null) StartCoroutine(Fade(hintGroup, 0f, 1f, 1.2f, 0.8f));
+            if (hintGroup != null)
+            {
+                if (hintText == null) hintText = hintGroup.GetComponentInChildren<TMP_Text>();
+                startHintShowing = true;
+                hintRoutine = StartCoroutine(Fade(hintGroup, 0f, 1f, 0.8f, 0.3f));
+            }
         }
 
         /// <summary>페이지 구성대로 벽화를 띠 위에 배치한다.</summary>
@@ -130,8 +142,12 @@ namespace BelowTheFlame.Story.Mural
             for (int i = 0; i < panels.Length; i++)
                 panels[i].TickLight(pos, null, i == CurrentIndex && slideRoutine == null);
 
-            if (hintGroup != null && hintGroup.alpha > 0f && panels[0].Progress > 0.15f)
-                hintGroup.alpha = Mathf.MoveTowards(hintGroup.alpha, 0f, Time.deltaTime * 1.5f);
+            // 처음 안내는 첫 벽화를 조금 밝히면 사라진다
+            if (startHintShowing && panels[0].Progress > 0.15f)
+            {
+                startHintShowing = false;
+                SetHint(null, false);
+            }
 
             if (waitingForNext && Time.time >= nextReadyTime)
             {
@@ -178,13 +194,15 @@ namespace BelowTheFlame.Story.Mural
                 MoveBubbleBy(x - strip.anchoredPosition.x, 1.1f);
             }
             waitingForNext = true;
-            nextReadyTime = Time.time + 0.6f;
+            nextReadyTime = Time.time + 0.3f;
+            SetHint(nextHint, true);
         }
 
         private void GoToNext()
         {
             waitingForNext = false;
             HideBubble();
+            SetHint(null, false);
             int prevPage = pageOf[CurrentIndex];
             CurrentIndex++;
             panels[CurrentIndex].SetState(MuralPanel.State.Active);
@@ -263,6 +281,22 @@ namespace BelowTheFlame.Story.Mural
             if (bubbleGroup == null) return;
             if (bubbleRoutine != null) StopCoroutine(bubbleRoutine);
             bubbleRoutine = StartCoroutine(Fade(bubbleGroup, bubbleGroup.alpha, 0f, 0.35f, 0f));
+        }
+
+        // ── 안내 문구 ───────────────────────────────────────
+
+        /// <summary>안내 문구를 바꿔 띄우거나(show) 감춘다. text가 null이면 문구는 그대로 둔다.</summary>
+        private void SetHint(string text, bool show)
+        {
+            if (hintGroup == null) return;
+            if (hintRoutine != null) StopCoroutine(hintRoutine);
+            if (show)
+            {
+                startHintShowing = false;
+                if (text != null && hintText != null) hintText.text = text;
+                hintRoutine = StartCoroutine(Fade(hintGroup, hintGroup.alpha, 1f, 0.5f, 0.6f));
+            }
+            else hintRoutine = StartCoroutine(Fade(hintGroup, hintGroup.alpha, 0f, 0.4f, 0f));
         }
 
         // ── 피날레 ─────────────────────────────────────────
